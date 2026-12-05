@@ -27,8 +27,8 @@ JavaScript puro com Canvas 2D. Scripts clássicos (`<script>`) que **compartilha
 | `js/core.js` | constantes (`TS=16`, `W=600`, `H=440`, `DAY=720`, `VERSION`), entrada (`B` botões, `I.p` pressionados, `buf` buffer, `kp`, `DEFPAD`), áudio, utilidades |
 | `js/data.js` | tabelas base: itens `IT`, ícones `ICON`, nós `ND`, receitas `RC`, comida `COOK`, armas `WP`/`CLS`/`ARM`, inimigos `EN`, lojas `SHOPS`, NPCs, lore `LORE`, `MIRANTE`, totens `TL`, objetivos `GOALS`, ilhas `ISL`/`ISLB` |
 | `js/data5.js` | v0.5: ilhas 5 e 6, `JOURNEY=[1,2,3,5,6]`, 32 peixes (`FISH`, `NF`), iscas, varas, inimigos e chefes novos, projetos da vila `PJ`, boatos `RUM`, museu, metas novas |
-| `js/sprites.js` | pixel art: `SP` (sprites via `mk()`), `ICV`/`IMG` (ícones 8x8 gerados de `ICON`) |
-| `js/world.js` | `genWorld(seed)`: terreno, trilhas (`TRAILS`), covis (`ARENA`), totens, POIs, grupos (`GROUPS`), vegetação; render de terreno em pedaços (chunks); `moveEnt`, `walkFor`, `pWalk` |
+| `js/sprites.js` | pixel art: `SP` (sprites via `mk()`), `ICV`/`IMG` (ícones 8x8 gerados de `ICON`). v0.6.5: `pxs()` (desenho em grade com contorno automático), `canopy()` (copa/pedra feita de bolas sombreadas), `olSp()` (põe contorno escuro num desenho pronto), névoas `FOG`/`FOGB` |
+| `js/world.js` | `genWorld(seed)`: terreno, trilhas (`TRAILS`), covis (`ARENA`), totens, POIs, grupos (`GROUPS`), vegetação; render de terreno em pedaços (chunks) por pixel: paleta `TPAL` (3 tons por tile), altura visual `TRANK`, borda orgânica por ruído `wn()` só nos tiles de transição (`uni`), barrancos/espuma, detalhes por bioma; `prefetchChunks` prepara 1 pedaço vizinho por quadro; `moveEnt`, `walkFor`, `pWalk` |
 | `js/entities.js` | lógica principal: jogador (`P`, `updPlayer`, ataques, esquiva, bloqueio, aparo), inimigos (`updEnemy`), chefes (`BOSS`, `updBoss`), dano (`swingHits`, `damageEnemy`, `posture`, `breakPosture`, `execHit`, `hurtPlayer`), construção, interações, dia e noite, invasões |
 | `js/city.js` | v0.5: Porto Remendo (`genCity`), lote e `canPlace`, telhado automático (`calcRoofs`/`drawRoofs`), projetos, rotinas e conversas dos NPCs (`npcTalk`), mercado, museu, torneio, barco, `NACT`/`NLAB` (ações e rótulos de objetos), lava e fogo (`v5Tick`, `fires`), `FX` (dados de móveis no save) |
 | `js/fish.js` | pesca: `envAt`, `pickFish`, `updFish` (briga por espécie: calm, dart, heavy, jerk), varas e iscas, `catchFish` |
@@ -63,6 +63,12 @@ Playwright em Python, em `tests/`. Veja `tests/README.md`. Cada script imprime e
 - **v0.4:** menu novo, receitas progressivas, combate em grupo, itens de base. **v0.4.1:** correção da jangada.
 - **v0.5:** Porto Remendo 3x maior (bairros, lojas, rotinas, projetos da vila, lote com telhado automático, móveis), pesca com 32 peixes (caderno, lendários, torneio, mar aberto), Recife das Gaivotas e Ilha das Cinzas, nível 4, desafio do boneco. **v0.5.1:** jangada conhecida desde o início.
 - **v0.6:** mapa com zoom, cozinhar em qualquer fogo, seta-guia nova, esquiva ágil, investida, Fúria e especiais, chefes com 3 fases e perigos de arena, bênçãos. Depois: botão **Importar save**.
+- **v0.6.5 (Visual):** estilo escuro e natural, com a paleta do pacote Pixel Crawler como referência: bordas orgânicas entre terrenos, barrancos e espuma na água, detalhes no chão por bioma, árvores/arbustos/pedras novos com contorno e sombreado, Brejo com vitórias-régias, poças e névoa esverdeada. Só visual: mapa, saves e jogabilidade iguais.
+
+## Direção de arte (decidida com o Caio)
+- **Caminho A:** a arte continua feita em código, inspirada em referências; pacotes prontos servem de modelo.
+- **Estilo escuro e natural.** Referência principal: Pixel Crawler (Anokolisa, uso livre, sem revenda). Modelos secundários: The Fan-tasy Tileset (barrancos, rio, vila) e Seasons of Forest (CC0, água com ilhotas). Modern Interiors não combina (moderno). Nada isométrico nem medieval.
+- Próximos passos visuais combinados: menus com moldura de madeira/pergaminho; cidade (caminhos de pedra, barracas, moradores variados); inimigos redesenhados; retratos nas conversas.
 
 ## O que o Caio já disse (feedbacks)
 - Quase não constrói. Por isso, nada importante pode depender de construir (foi assim que ele ficou preso sem jangada duas vezes).
