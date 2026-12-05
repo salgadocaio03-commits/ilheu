@@ -200,11 +200,12 @@ function drawDecals(){
   if(e.state==='chargeTele'||e.state==='tongueTele'){const L=e.state==='tongueTele'?145:180,oy=e.state==='tongueTele'?9:4;ctx.save();ctx.translate(e.x,e.y-oy);ctx.rotate(Math.atan2(e.dir.y,e.dir.x));ctx.fillStyle=`rgba(255,60,40,${.18+.18*Math.sin(T*30)})`;ctx.fillRect(0,-8,L,16);ctx.restore()}}}
 function drawRaft(){const b=Math.sin(T*2.2)*.7;spr(SP.jangada[0],raft.x,raft.y+b);if(Math.random()<.04)parts.push({x:raft.x+rnd(-14,14),y:raft.y+5,vx:rnd(-4,4),vy:0,g:0,life:.6,max:.6,col:'#cdeef6',s:1})}
 function render(){
- ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#1f5f8b';ctx.fillRect(0,0,cv.width,cv.height);if(!tiles)return;
- chunkTick++;LIGHTS=[];const Sz=S*cam.z,vw=cv.width/Sz,vh=cv.height/Sz,sx=shake>0?rnd(-shake,shake)*.6:0,sy=shake>0?rnd(-shake,shake)*.6:0;
+ ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#1d4f74';ctx.fillRect(0,0,cv.width,cv.height);if(!tiles)return;
+ chunkTick++;chunkMade=0;LIGHTS=[];const Sz=S*cam.z,vw=cv.width/Sz,vh=cv.height/Sz,sx=shake>0?rnd(-shake,shake)*.6:0,sy=shake>0?rnd(-shake,shake)*.6:0;
  const L=Math.round((cam.x-vw/2+sx)*Sz)/Sz,Tp=Math.round((cam.y-vh/2+sy)*Sz)/Sz;ctx.setTransform(Sz,0,0,Sz,-L*Sz,-Tp*Sz);
  const cx0=Math.floor(L/(CS*TS)),cy0=Math.floor(Tp/(CS*TS)),cx1=Math.floor((L+vw)/(CS*TS)),cy1=Math.floor((Tp+vh)/(CS*TS));
  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){if(cx<-1||cy<-1||cx*CS>W||cy*CS>H)continue;ctx.drawImage(chunkCanvas(cx,cy),cx*CS*TS,cy*CS*TS)}
+ prefetchChunks(cx0,cy0,cx1,cy1);
  const tx0=Math.max(0,Math.floor(L/TS)-1),ty0=Math.max(0,Math.floor(Tp/TS)-1),tx1=Math.min(W-1,Math.ceil((L+vw)/TS)+1),ty1=Math.min(H-1,Math.ceil((Tp+vh)/TS)+2);
  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){const k=ty*W+tx,t=tiles[k];if(floorG[k]){const X=tx*TS,Y=ty*TS;ctx.fillStyle='#a0703c';ctx.fillRect(X,Y,TS,TS);ctx.fillStyle='#8a5a2e';for(let p=3;p<TS;p+=4)ctx.fillRect(X,Y+p,TS,1);ctx.fillRect(X+((ty%2)?4:11),Y,1,TS)}
   if(t===14){if((tx*7+ty*13)%9===0&&LIGHTS.length<40)LIGHTS.push([tx*TS+8,ty*TS+8,26]);const q=Math.sin(T*2.2+tx*1.3+ty*.7);if(q>.7){ctx.fillStyle=`rgba(255,220,90,${(q-.7)*1.6})`;ctx.fillRect(tx*TS+((tx*5+ty*3)%11),ty*TS+((tx*3+ty*7)%12),4,2)}if(Math.random()<.004)parts.push({x:tx*TS+rnd(2,14),y:ty*TS+rnd(2,14),vx:0,vy:-14,g:0,life:.6,max:.6,col:'#ffd23f',s:1});continue}
@@ -232,7 +233,7 @@ function render(){
  ctx.setTransform(1,0,0,1,0,0);
  const il=P&&state!=='title'?islAt(P.x,P.y):0;
  if(il===2){ctx.fillStyle='rgba(40,60,20,.16)';ctx.fillRect(0,0,cv.width,cv.height)}else if(il===6){ctx.fillStyle='rgba(90,30,10,.13)';ctx.fillRect(0,0,cv.width,cv.height)}else if(il===3){ctx.fillStyle='rgba(50,50,90,.18)';ctx.fillRect(0,0,cv.width,cv.height)}
- const fogA=il===2?.95:il===3&&isNight()?.5:0;if(fogA>0){ctx.globalAlpha=fogA;const fs=256*Sz*1.6,ox=((-L*Sz*.9-T*9*Sz)%fs+fs)%fs-fs,oy=((-Tp*Sz*.9-T*4*Sz)%fs+fs)%fs-fs;for(let y=oy;y<cv.height;y+=fs)for(let x=ox;x<cv.width;x+=fs)ctx.drawImage(FOG,x,y,fs,fs);ctx.globalAlpha=1}
+ const fogA=il===2?.6:il===3&&isNight()?.5:0,FG=il===2?FOGB:FOG;if(fogA>0){ctx.globalAlpha=fogA;const fs=256*Sz*1.6,ox=((-L*Sz*.9-T*9*Sz)%fs+fs)%fs-fs,oy=((-Tp*Sz*.9-T*4*Sz)%fs+fs)%fs-fs;for(let y=oy;y<cv.height;y+=fs)for(let x=ox;x<cv.width;x+=fs)ctx.drawImage(FG,x,y,fs,fs);ctx.globalAlpha=1}
  const dk=state==='title'||!P?0:darkness();
  if(dk>.01){dctx.setTransform(1,0,0,1,0,0);dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,dark.width,dark.height);dctx.fillStyle=`rgba(10,16,48,${dk})`;dctx.fillRect(0,0,dark.width,dark.height);dctx.globalCompositeOperation='destination-out';
   const light=(wx,wy,r)=>{const X=(wx-L)*Sz,Y=(wy-Tp)*Sz,R=r*Sz;if(X<-R||Y<-R||X>dark.width+R||Y>dark.height+R)return;const gr=dctx.createRadialGradient(X,Y,0,X,Y,R);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=gr;dctx.fillRect(X-R,Y-R,R*2,R*2)};
