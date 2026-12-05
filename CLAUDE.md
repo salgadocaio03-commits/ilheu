@@ -35,6 +35,7 @@ JavaScript puro com Canvas 2D. Scripts clássicos (`<script>`) que **compartilha
 | `js/foes.js` | inimigos novos (`AI` por tipo, `baseAI`), Arraia-Mãe e Ferreiro em `BOSS`, desenhos `DRAW`, bombas (`lobs`), `onParry` |
 | `js/v6.js` | v0.6: seta-guia (`calcGuide`/`drawGuide`), fogueiras para cozinhar, Fúria (`gainFury`), golpe de investida (`startDash`, `DASHA`), especiais (`startSpecial`/`updSpecial`), 3 fases de chefe (`bossPhaseCheck`, `onPhase`), perigos de arena (`hz`, `bossHazards`, `drawHazards`), sinais no chão (`drawBossMarks`), bênçãos (`BLESS`, `bless()`, `blessOffer`) |
 | `js/render.js` | desenho do mundo, entidades, chefes, luzes, HUD no canvas |
+| `js/v66.js` | v0.6.6: contorno escuro em criaturas, pessoas e chefes (`outlined`, desenha num quadro à parte; por isso `ctx` é `let` e `MCTX` guarda a tela), tons `sh(cor,k)`, `drawHuman` novo com estilos por pessoa (`hs` cabelo, `beard`, `hatS`, `apron`, `skirt`, `coat`, `scarf`, `mask`, `hood`, `glasses`, `ts`), retratos das conversas (`portraitFor`, `showPortrait`), enfeites do porto (`PROPS`, `genProps`, `drawProp`; não bloqueiam e não vão para o save), contorno nos objetos do mundo |
 | `js/ui.js` | menus em HTML: sistema `SCR` (telas com abas, linhas, painel de detalhe), HUD, mapa, salvar e carregar |
 | `js/ui5.js` | telas e extensões novas: caderno de pesca, projetos, museu, barco, baú grande, mapa com zoom (`mapV`, `drawMapInto`, `mapInput`), bênçãos, importar save |
 | `js/main.js` | laço principal (`frame`), máquina de estados (`title`, `play`, `scr`, `dialog`, `contemplate`, `dead`...), `ambient`, `update`, `scrInput` |
@@ -64,11 +65,13 @@ Playwright em Python, em `tests/`. Veja `tests/README.md`. Cada script imprime e
 - **v0.5:** Porto Remendo 3x maior (bairros, lojas, rotinas, projetos da vila, lote com telhado automático, móveis), pesca com 32 peixes (caderno, lendários, torneio, mar aberto), Recife das Gaivotas e Ilha das Cinzas, nível 4, desafio do boneco. **v0.5.1:** jangada conhecida desde o início.
 - **v0.6:** mapa com zoom, cozinhar em qualquer fogo, seta-guia nova, esquiva ágil, investida, Fúria e especiais, chefes com 3 fases e perigos de arena, bênçãos. Depois: botão **Importar save**.
 - **v0.6.5 (Visual):** estilo escuro e natural, com a paleta do pacote Pixel Crawler como referência: bordas orgânicas entre terrenos, barrancos e espuma na água, detalhes no chão por bioma, árvores/arbustos/pedras novos com contorno e sombreado, Brejo com vitórias-régias, poças e névoa esverdeada. Só visual: mapa, saves e jogabilidade iguais.
+- **v0.6.6 (Visual 2):** menus com moldura de madeira e painel de detalhe em papel (estilo C), retratos nas conversas, pessoas redesenhadas (cada morador com cabelo, barba, chapéu, avental próprios), saqueadores com lenço, capuz e o chefe de casaco, contorno escuro em todas as criaturas e chefes, slime/caranguejo/javali/sapo redesenhados, Porto Remendo com praça de pedra, rosa dos ventos, calçadas, barracas, bancos, barris, vasos, varais e secador de peixe. Só visual: saves e jogabilidade iguais.
 
 ## Direção de arte (decidida com o Caio)
 - **Caminho A:** a arte continua feita em código, inspirada em referências; pacotes prontos servem de modelo.
 - **Estilo escuro e natural.** Referência principal: Pixel Crawler (Anokolisa, uso livre, sem revenda). Modelos secundários: The Fan-tasy Tileset (barrancos, rio, vila) e Seasons of Forest (CC0, água com ilhotas). Modern Interiors não combina (moderno). Nada isométrico nem medieval.
-- Próximos passos visuais combinados: menus com moldura de madeira/pergaminho; cidade (caminhos de pedra, barracas, moradores variados); inimigos redesenhados; retratos nas conversas.
+- Menus: moldura C (madeira escura, aba ativa dourada, detalhe em papel), feita só com CSS no fim do `<style>` do `index.html`.
+- Feito na v0.6.6: menus com moldura, cidade, moradores variados, inimigos com contorno, retratos. Ainda dá para melhorar: casas do porto com telhado novo, inimigos das ilhas 3, 5 e 6 redesenhados à mão.
 
 ## O que o Caio já disse (feedbacks)
 - Quase não constrói. Por isso, nada importante pode depender de construir (foi assim que ele ficou preso sem jangada duas vezes).

@@ -173,7 +173,7 @@ function cookDo(r,n){if(!r)return;let made=0;for(let i=0;i<n;i++){if(!hasNeed(r.
 
 /* ===== diálogo ===== */
 let dlg=null;
-function dialog(t,txt,ch){dlg={ch:ch||[{t:'Continuar'}],i:0};$('dtitle').textContent=t;$('dtext').innerHTML=txt;renderDlg();$('dialog').hidden=false;$('ui').hidden=true;state='dialog'}
+function dialog(t,txt,ch){dlg={ch:ch||[{t:'Continuar'}],i:0};$('dtitle').textContent=t;showPortrait(t);$('dtext').innerHTML=txt;renderDlg();$('dialog').hidden=false;$('ui').hidden=true;state='dialog'}
 function renderDlg(){$('dchoices').innerHTML=dlg.ch.map((c,i)=>`<button class="choice${i===dlg.i?' on':''}" data-i="${i}">${c.t}</button>`).join('');$('dfoot').innerHTML=`${g('ok')} Escolher`}
 function pickDlg(i){const c=dlg&&dlg.ch[i];$('dialog').hidden=true;state='play';dlg=null;buf={};if(c&&c.f)c.f()}
 $('dchoices').addEventListener('click',e=>{const b=e.target.closest('.choice');if(b&&dlg)pickDlg(+b.dataset.i)});
