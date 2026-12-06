@@ -41,7 +41,7 @@ function update(dt){
   if(it.t>.45&&P.state!=='dead'){const dx=P.x-it.x,dy=P.y-5-it.y,d=hyp(dx,dy),n=it.n||1;
    if(it.full){if(d<14&&it.id!=='concha'&&canTake(it.id,1)){it.full=false;it.t=.45}}
    else if(d<46){if(it.id!=='concha'&&!canTake(it.id,1)){it.full=true;if(T-fullT>4){fullT=T;toast('Mochila cheia')}}else{const s=70+(46-d)*9;it.x+=dx/d*s*dt;it.y+=dy/d*s*dt;if(d<7){it.gone=true;give(it.id,n,false,it.d)}}}}
-  if(it.t>(it.full?600:240))it.gone=true}
+  if(!it.keep&&it.t>(it.full?600:240))it.gone=true}
  if(items.some(i=>i.gone))items=items.filter(i=>!i.gone);
  for(const p of projs){p.life-=dt;if(p.homing&&!p.friendly&&p.life>4-p.homing){const ta=Math.atan2(P.y-6-p.y,P.x-p.x),ca=Math.atan2(p.vy,p.vx),na=ca+clamp(angDiff(ca,ta),-2.4*dt,2.4*dt),s=hyp(p.vx,p.vy);p.vx=Math.cos(na)*s;p.vy=Math.sin(na)*s}
   p.x+=p.vx*dt;p.y+=p.vy*dt;

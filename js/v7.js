@@ -207,7 +207,7 @@ if(typeof genCity==='function'){const _genCity7=genCity;genCity=function(){const
 /* trouxa de saqueador: guarda o saque, some em 300 s ou quando esvazia */
 function raiderBundle(e,loot){if(!loot.length)return false;let tx=Math.floor(e.x/TS),ty=Math.floor(e.y/TS);
  for(let r=0;r<3&&nodeGrid[ty*W+tx];r++){tx+=r%2?1:-1}if(nodeGrid[ty*W+tx])return false;
- const n=addNode('trouxasaq',tx,ty,0,{born:T});const g=contGrid(n);for(const[id,q]of loot){const l=gAdd(g,id,q);if(l)drop(id,e.x,e.y-4,l)}return true}
+ const n=addNode('trouxasaq',tx,ty,0,{born:T});const g=contGrid(n);for(const[id,q]of loot){const l=gAdd(g,id,q);if(l)drop(id,e.x,e.y-4,l)}bundleWeapon(g);return true}
 function v7Tick(dt){for(let i=nodes.length-1;i>=0;i--){const n=nodes[i];if(n.type==='trouxasaq'&&(T-n.born>300||(n.grid&&!n.grid.items.length&&!(state==='scr'&&scr.node===n))))removeNode(n)}}
 
 /* ===== material: mochila + baús a até 80 px (5 tiles) ===== */

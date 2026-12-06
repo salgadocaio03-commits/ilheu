@@ -110,3 +110,24 @@ function v8Tick(dt){for(const e of enemies){const s=e.st;if(!s||e.dead)continue;
  if(s.pois>0){s.pois-=dt;d+=s.poisD*dt;if(Math.random()<dt*6)fxParts(e.x,e.y-6,FXD.pois.col,1,12)}
  if(s.burn>0){s.burn-=dt;d+=s.burnD*dt;if(Math.random()<dt*10)fxParts(e.x,e.y-6,FXD.burn.col,1,18)}
  s.acc+=d;if(s.acc>=1){const n=Math.floor(s.acc);s.acc-=n;fxDmg(e,n,s.burn>0?FXD.burn.col:FXD.pois.col)}}}
+
+/* --- saque: armas sorteadas, materiais raros, lendárias --- */
+function wDrop(id,x,y,d,keep){items.push({id,n:1,d:d||{},x:x+rnd(-3,3),y:y+rnd(-3,3),vx:rnd(-40,40),vy:rnd(-30,30),z:2,vz:rnd(60,90),t:0,keep:keep?1:0})}
+const legOfBoss=b=>Object.keys(LEG).find(k=>LEG[k].boss===b);
+function wLoot(e){if(e.type==='dummy'||e.summoned||e.clone||e.raid&&!e.elite&&Math.random()<.5)return;const d=EN[e.type],bi=d.boss;
+ if(bi){const k=legOfBoss(bi);if(k&&!flags['lg'+bi]){flags['lg'+bi]=1;wDrop(k,e.x,e.y-4,{r:'l'},1);setTimeout(()=>toast(`<b style="color:${RAR.l.col}">${LEG[k].n}</b> caiu no chão. Uma arma lendária!`),1200)}return}
+ const isl=islAt(e.x,e.y);if(e.elite&&RMAT[isl]&&Math.random()<.3)drop(RMAT[isl],e.x,e.y-4,1);
+ if(e.type.startsWith('saq'))return;
+ if(Math.random()<(e.elite?.25:.04)){const w=rollWeapon(IARM[isl]!==undefined?IARM[isl]+1:islTier());wDrop(w.id,e.x,e.y-4,w.d,w.d.r==='r');if(w.d.r)setTimeout(()=>ftext(e.x,e.y-26,RAR[w.d.r].n+'!',RAR[w.d.r].col,9),300)}}
+function chestWeapon(n,g){const isl=islAt(n.x,n.y);
+ for(const k in LEG){const h=LEG[k].hide;if(h&&h===isl&&n.tier===CHT[isl]+1&&!flags['lgh'+h]){flags['lgh'+h]=1;gAdd(g,k,1,{r:'l'});setTimeout(()=>toast(`No fundo do baú: <b style="color:${RAR.l.col}">${LEG[k].n}</b>!`),900)}}
+ if(RMAT[isl])gAdd(g,RMAT[isl],1);
+ if(Math.random()<.35){const w=rollWeapon(IARM[isl]!==undefined?IARM[isl]+1:1);gAdd(g,w.id,1,w.d)}}
+function bundleWeapon(g){if(Math.random()<.15){const w=rollWeapon(islTier());gAdd(g,w.id,1,w.d)}}
+/* quem já venceu chefes num save antigo recebe as lendárias no Baú do cais, uma vez */
+function lgCatchUp(){let n=0;for(const k in LEG){const b=LEG[k].boss;if(b&&flags['boss'+b]&&!flags['lg'+b]){flags['lg'+b]=1;dockAdd(k,1,{r:'l'});n++}}
+ if(n)setTimeout(()=>toast(`${n>1?n+' armas lendárias esperam':'Uma arma lendária espera'} por você no <b>Baú do cais</b>.`),1500)}
+RUM.push({t:'Um pescador do Recife jura que um baú de acampamento por lá guarda uma lâmina leve como pena. Os saqueadores nem sabem o que têm.'},
+ {t:'Dizem que na Ilha dos Ossos tem uma âncora quebrada que virou arma. Fica no baú mais bem guardado dos saqueadores de lá.'});
+if(LORE.b3)LORE.b3[1]+=' <i>Na margem, alguém rabiscou: "a âncora ficou com eles, no acampamento".</i>';
+if(LORE.b5)LORE.b5[1]+=' <i>Num canto: "o dente da gaivota está no baú do acampamento. Leve e afiado".</i>';

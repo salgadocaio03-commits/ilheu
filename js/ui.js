@@ -205,7 +205,7 @@ function loadGame(d,i){if((d.v||0)<5){oldSave(d,i);return}const mig=d.v<6;if(mig
  known.jangada=1;
  P=mkPlayer(d.p.x,d.p.y);P.fome=d.p.fome;P.ws=d.p.ws===2?2:1;P.boat=!!(d.p.boat&&raft);spawnPoint=d.spawn||{x:startPt.x,y:startPt.y};
  for(const[t,x,y,ex]of d.furn||[])placeFurn(t,x,y,ex||FURNX(t));for(const k of d.floors||[])floorG[k]=1;animals=(d.animals||[]).map(([x,y,hx,hy])=>({type:'galinha',x,y,hx,hy,r:3,t:0,st:'walk',vx:0,vy:0,f:1}));
- for(const n of nodes)if(n.type==='bau'&&opened[key(n)])n.open=true;loadBag(d);if(d.exp)decExp(d.exp);
+ for(const n of nodes)if(n.type==='bau'&&opened[key(n)])n.open=true;loadBag(d);lgCatchUp();if(d.exp)decExp(d.exp);
  begin();startWorld();P.hp=Math.min(d.p.hp,P.maxHp);P.isl=islAt(P.x,P.y);applyStats();toast(mig?`Bem-vindo à v0.7! Suas coisas foram para a mochila${dockPages.length?' e o que não coube está no <b>Baú do cais</b>, no Porto Remendo':''}.`:`Dia ${day}. Bem-vindo de volta.`)}
 function toTitle(){state='title';$('hud').hidden=true;$('title').hidden=false;P=null;resetRun();npcs=[];animals=[];bossBar(null);genWorld(12345);titleNote();MU.want='titulo'}
 let tFocus=0;
