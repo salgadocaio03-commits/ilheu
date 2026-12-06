@@ -2,7 +2,7 @@
 /* ===== Ilhéu v0.7 · Mochila: tamanho, pilha e peso dos itens, grade, peso ===== */
 
 /* mochilas novas: [largura, altura, kg a mais no limite] */
-const BAGS={trouxa:[6,4,5],mochfibra:[7,5,10],mochcouro:[9,6,15],mochmerc:[10,7,20]};
+const BAGS={trouxa:[8,5,15],mochfibra:[9,6,25],mochcouro:[10,7,40],mochmerc:[12,8,60]};
 Object.assign(IT,{trouxa:{n:'Trouxa velha',v:3,bag:1},mochfibra:{n:'Mochila de fibra',v:20,bag:1},
  mochcouro:{n:'Mochila de couro',v:45,bag:1},mochmerc:{n:'Mochila do mercador',v:120,bag:1}});
 
@@ -13,13 +13,13 @@ Object.assign(ICON,{trouxa:r=>{r(3,0,2,2,'#8a6a3a');r(1,2,6,5,'#c9a35a');r(2,3,4
 for(const k of['trouxa','mochfibra','mochcouro','mochmerc']){const s=mk(8,8,0,0,r=>ICON[k](r));ICV[k]=s.c;IMG[k]=s.c.toDataURL()}
 
 /* padrão por categoria: [largura, altura, pilha, kg] */
-const ICAT={mat:[1,1,10,.8],small:[1,1,50,.05],food:[1,1,10,.2],fish:[1,2,5,1],weapon:[1,3,1,2.5],tool:[1,2,1,1],
+const ICAT={mat:[1,1,25,.4],small:[1,1,50,.05],food:[1,1,20,.2],fish:[1,2,5,1],weapon:[1,3,1,2.5],tool:[1,2,1,1],
  armor:[2,3,1,6],place:[2,2,1,5],bag:[2,2,1,1.5],quest:[1,1,99,0]};
 /* exceções por item (só o que muda em relação à categoria) */
-const ISZ={madeira:{stack:20,kg:.5},pedra:{stack:20,kg:.8},
+const ISZ={madeira:{stack:50,kg:.3},pedra:{stack:50,kg:.5},
  fibra:{stack:50,kg:.05},isca:{cat:'small'},flecha:{cat:'small'},minhoca:{cat:'small'},camarao:{cat:'small'},
  couro:{kg:.5},casco:{kg:.8},osso:{kg:.6},ferro:{kg:1},pedralua:{kg:.7},nacar:{kg:.5},obsidiana:{kg:1},
- machado:{w:2,h:2,kg:2},picareta:{w:2,h:2,kg:2},vara:{h:4,kg:2},varaforte:{h:4,kg:2.5},varamestre:{h:4,kg:3},
+ machado:{kg:2},picareta:{kg:2},vara:{h:4,kg:2},varaforte:{h:4,kg:2.5},varamestre:{h:4,kg:3},
  arco:{w:2,h:3,kg:1},estilingue:{w:1,h:2,kg:1},
  gibao:{kg:4},couraca:{kg:6},cota:{kg:9},manto:{kg:7},escamas:{kg:10},
  jangada:{w:3,h:3,kg:10},cama:{w:2,h:3,kg:8},arca:{kg:6},baugrande:{w:2,h:3,kg:8},mesa:{w:2,h:3,kg:6},
@@ -124,9 +124,9 @@ function mkToolsProxy(){return new Proxy({},{
  getOwnPropertyDescriptor(t,id){return{value:hasItem(id),enumerable:true,configurable:true,writable:true}}})}
 function resetBag(){bag=mkGrid(4,3);eq={a1:null,a2:null,arm:null,moch:null};questItems={};dockPages=[];inv=mkInvProxy();tools=mkToolsProxy()}
 
-function bagDims(){const b=eq.moch&&BAGS[eq.moch.id];return b?[b[0],b[1]]:[4,3]}
+function bagDims(){const b=eq.moch&&BAGS[eq.moch.id];return b?[b[0],b[1]]:[5,4]}
 function kgNow(){let s=gKg(bag);for(const k of EQS)if(eq[k])s+=itemInfo(eq[k].id).kg;return s}
-function kgMax(){const b=eq.moch&&BAGS[eq.moch.id];return 40+(b?b[2]:0)}
+function kgMax(){const b=eq.moch&&BAGS[eq.moch.id];return 60+(b?b[2]:0)}
 const overKg=()=>kgNow()>kgMax();
 function wSpeed(){const w=kgNow(),l=kgMax();return w<=l?1:Math.max(.5,1-(w-l)/l*.5)}
 

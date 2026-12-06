@@ -46,7 +46,7 @@ Referência dele: a tela de inventário do Kenshi (imagem enviada): grade de moc
 
 ### A grade e as mochilas
 
-- Sem mochila, só os **bolsos**: grade 4×3.
+- Sem mochila, só os **bolsos**: grade 4×3. *(v0.7.1, depois de jogar: 5×4; trouxa 8×5, fibra 9×6, couro 10×7, mercador 12×8.)*
 - Mochilas são itens de equipamento:
   - Trouxa velha 6×4, achada nos destroços do avião logo no começo (garante que ninguém começa sem espaço).
   - Mochila de fibra 7×5, de fabricar.
@@ -79,7 +79,7 @@ Referência dele: a tela de inventário do Kenshi (imagem enviada): grade de moc
 
 ### Peso
 
-- Limite base de 40 kg. *(Decisão do Claude)* Cada mochila soma ao limite: trouxa velha +5, fibra +10, couro +15, mercador +20 kg. A armadura não muda o limite.
+- Limite base de 40 kg. *(Decisão do Claude)* Cada mochila soma ao limite: trouxa velha +5, fibra +10, couro +15, mercador +20 kg. A armadura não muda o limite. *(v0.7.1, depois de jogar: base 60 kg; trouxa +15, fibra +25, couro +40, mercador +60.)*
 - O que está equipado (armas, armadura, mochila) também conta no peso.
 - Acima do limite o jogador fica mais lento, até metade da velocidade com o dobro do peso. A esquiva gasta mais fôlego quando está pesado. Nunca trava de vez.
 - O peso aparece na tela da mochila ("24/40 kg") e, quando passa do limite, um aviso discreto no HUD.

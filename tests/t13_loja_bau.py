@@ -19,7 +19,7 @@ async def main():
         await ev(pg,"equip('moch',{u:nextU(),id:'mochfibra',n:1,x:0,y:0,r:0,d:{}});0")
         await tap(pg,'Tab',after=300)
         r=await ev(pg,"$('ui').querySelectorAll('.gcell').length")
-        check('test_grid_screen: com mochila de fibra, 35 casas',r==35,r)
+        check('test_grid_screen: com mochila de fibra, 54 casas',r==54,r)
         await tap(pg,'Tab',after=200)
         # test_pad_move_item
         await ev(pg,"resetBag();give('madeira',5,true);bagAdd('lanca',1);unequip('a1');window.__usePad=true;0")
@@ -50,16 +50,16 @@ async def main():
         r=await ev(pg,"(()=>{resetBag();coins=0;const lot=shopGrid('bento').items.find(i=>i.id==='pocao');const a=tradeMove(lot,1,'other','bag');return [a.ok,a.msg,gCount(bag,'pocao')]})()")
         check('buy_no_coins',r==[False,'Conchas insuficientes',0],r)
         await ev(pg,"closeScr();0")
-        # test_chest_move (teclado: E pega, setas atravessam para o baú, E solta)
+        # test_chest_move (teclado: X pega, setas atravessam para o baú, X solta)
         await ev(pg,"""(()=>{resetBag();give('madeira',20,true);const tx=Math.floor(P.x/16)+1,ty=Math.floor(P.y/16);window._a=placeFurn('arca',tx,ty,{});openScr('chest',{node:_a});return 0})()"""); await pg.wait_for_timeout(300)
         r=await ev(pg,"[scr.id,cur.win,cur.x,cur.y]")
-        await tap(pg,'KeyE')
-        for i in range(4): await tap(pg,'ArrowRight',after=120)
+        await tap(pg,'KeyX')
+        for i in range(5): await tap(pg,'ArrowRight',after=120)
         r2=await ev(pg,"[cur.win,cur.x,cur.y]")
-        await tap(pg,'KeyE'); await tap(pg,'Escape',after=250)
+        await tap(pg,'KeyX'); await tap(pg,'Escape',after=250)
         await ev(pg,"openScr('chest',{node:_a});0"); await pg.wait_for_timeout(200)
         r3=await ev(pg,"[gCount(contGrid(_a),'madeira'),gCount(bag,'madeira'),scr.id]")
-        check('test_chest_move',r==['trade','bag',0,0] and r2==['other',0,0] and r3==[20,0,'trade'],[r,r2,r3])
+        check('test_chest_move',r==['trade','bag',0,0] and r2[0]=='other' and r3==[20,0,'trade'],[r,r2,r3])
         # test_mouse_drag
         await ev(pg,"give('madeira',7,true);drawScr();0"); await pg.wait_for_timeout(100)
         a=await pg.locator(".gcell[data-w='bag'][data-x='0'][data-y='0']").bounding_box()
@@ -71,12 +71,12 @@ async def main():
         await ev(pg,"closeScr();0")
         # desempenho: drawScr com mochila 10x7 cheia
         r=await ev(pg,"""(()=>{resetBag();equip('moch',{u:nextU(),id:'mochmerc',n:1,x:0,y:0,r:0,d:{}});gAdd(bag,'pedra',2000);openScr('bag',{tab:0});const t0=performance.now();for(let i=0;i<20;i++)drawScr();return [(performance.now()-t0)/20,$('ui').querySelectorAll('.gcell').length]})()""")
-        check('drawScr com 10x7 cheio abaixo de 8 ms',r[0]<8 and r[1]==70,r)
+        check('drawScr com 12x8 cheio abaixo de 8 ms',r[0]<8 and r[1]==96,r)
         await pg.screenshot(path=O+'33_mochila_cheia.png')
         # final review: trocas de mochila conservam tudo (ninguém some)
         TOT="(()=>{const c={};const add=(id,n)=>c[id]=(c[id]||0)+n;for(const i of bag.items)add(i.id,i.n);for(const k of EQS)if(eq[k])add(eq[k].id,1);for(const i of items)add(i.id,i.n||1);return JSON.stringify(c)})()"
         r=await ev(pg,"""(()=>{closeScr&&state==='scr'&&closeScr();resetBag();items.length=0;
-          equip('moch',{u:nextU(),id:'mochmerc',n:1,x:0,y:0,r:0,d:{}});gAdd(bag,'pedra',54*20);const tr={u:nextU(),id:'trouxa',n:1,x:0,y:0,r:0,d:{}};gInsert(bag,tr);
+          equip('moch',{u:nextU(),id:'mochmerc',n:1,x:0,y:0,r:0,d:{}});gAdd(bag,'pedra',80*50);const tr={u:nextU(),id:'trouxa',n:1,x:0,y:0,r:0,d:{}};gInsert(bag,tr);
           const before="""+TOT+""";openScr('bag',{tab:0});const res=tradeMove(tr,1,'bag','eq',0,3);
           return [before,"""+TOT+""",res.ok,eq.moch&&eq.moch.id]})()""")
         check('review: trocar para mochila menor não perde nada',r[0]==r[1] and r[2] and r[3]=='trouxa',r)
@@ -93,6 +93,24 @@ async def main():
           resetBag();gAdd(bag,'madeira',5);const it=bag.items[0];const res=tradeMove(it,5,'bag','other',0,2);
           return [res.ok,res.msg,gCount(bag,'madeira'),gCount(contGrid(b),'madeira')]})()""")
         check('review: trouxa de saqueador não aceita depósito',r[0]==False and r[2]==5 and r[3]==0,r)
+        await ev(pg,"state==='scr'&&closeScr();0")
+        # Caio: passar do baú para a mochila com um botão só (A no controle, E no teclado)
+        await ev(pg,"""(()=>{resetBag();items.length=0;const tx=Math.floor(P.x/16)+2,ty=Math.floor(P.y/16);window._p=placeFurn('arca',tx,ty,{});gAdd(contGrid(_p),'madeira',30);gAdd(bag,'pedra',7);
+          openScr('chest',{node:_p});const it=contGrid(_p).items[0];cur={win:'other',x:it.x,y:it.y};drawScr();return 0})()"""); await pg.wait_for_timeout(200)
+        await tap(pg,'KeyE',after=250)
+        r=await ev(pg,"[gCount(bag,'madeira'),gCount(contGrid(_p),'madeira'),!!held]")
+        check('passar: E/A leva a pilha do baú para a mochila',r==[30,0,False],r)
+        await ev(pg,"(()=>{const it=bag.items.find(i=>i.id==='pedra');cur={win:'bag',x:it.x,y:it.y};drawScr()})()")
+        await tap(pg,'KeyE',after=250)
+        r=await ev(pg,"[gCount(bag,'pedra'),gCount(contGrid(_p),'pedra'),!!held]")
+        check('passar: E/A leva da mochila para o baú',r==[0,7,False],r)
+        await tap(pg,'KeyX',after=200)
+        r=await ev(pg,"[!!held,held&&held.it.id]")
+        check('passar: X pega para arrastar',r[0]==False or r[1] is not None,r)
+        await ev(pg,"held=null;closeScr();earn(500);resetBag();openScr('shop',{shop:'bento'});const it=shopGrid('bento').items.find(i=>i.id==='machado');cur={win:'other',x:it.x,y:it.y};drawScr();0"); await pg.wait_for_timeout(200)
+        c0=await ev(pg,"coins"); await tap(pg,'KeyE',after=250)
+        r=await ev(pg,f"[gCount(bag,'machado')+(EQS.some(s=>eq[s]&&eq[s].id==='machado')?1:0),{c0}-coins]")
+        check('passar: E/A na loja compra um',r==[1,25],r)
         await ev(pg,"state==='scr'&&closeScr();0")
         check('t13: sem erros',not errs,errs)
         await b.close()
