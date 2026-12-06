@@ -214,3 +214,12 @@ function v7Tick(dt){for(let i=nodes.length-1;i>=0;i--){const n=nodes[i];if(n.typ
 function nearChests(){if(!P)return[];const o=[];for(const n of nodes)if((n.type==='arca'||n.type==='baugrande'||n.type==='baucais')&&hyp(n.x-P.x,n.y-P.y)<=80){if(n.type==='baucais')o.push(...(dockPages.length?dockPages:[contGrid(n)]));else o.push(contGrid(n))}return o}
 function matCount(id){let n=inv[id]||0;for(const g of nearChests())n+=gCount(g,id);return n}
 function matUse(id,n){if(matCount(id)<n)return false;n-=gRemove(bag,id,n);for(const g of nearChests()){if(n<=0)break;n-=gRemove(g,id,n)}hudDirty=true;return true}
+
+/* ===== mochilas novas: receitas, loja, objetivos ===== */
+RC.push({id:'mochfibra',tab:'ferr',need:{fibra:20,madeira:4},d:'Mochila trançada de fibra: grade 7×5 e +10 kg no limite.'},
+ {id:'mochcouro',tab:'ferr',need:{couro:8,fibra:10},d:'Mochila de couro costurado: grade 9×6 e +15 kg no limite.'});
+(LEARN.item.fibra=LEARN.item.fibra||[]).push('mochfibra');LEARN.item.couro.push('mochcouro');
+/* o essencial nunca some: o Bento sempre vende ferramentas e a jangada pronta */
+SHOPS.bento.buy.push(['machado',25],['picareta',30],['vara',15],['jangada',40],['mochmerc',120]);
+GOALS.unshift({t:()=>'Revire os destroços do hidroavião, na praia: deve ter algo para carregar suas coisas',d:()=>flags.wreck||!!eq.moch});
+{const gj=GOALS.find(q=>String(q.t).includes('Fabrique a jangada'));if(gj)gj.t=()=>`Fabrique a jangada (menu ${g('bag')}, aba Fabricar; ela ocupa 3×3 na mochila) e coloque-a na água com ${g('use')}`}

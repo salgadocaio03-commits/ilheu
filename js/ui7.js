@@ -133,6 +133,7 @@ function cellAt(e){const t=document.elementFromPoint(e.clientX,e.clientY),c=t&&t
  L.addEventListener('dblclick',e=>{if(!scr||scr.id!=='bag'||scr.tab!==0)return;const c=cellAt(e);if(c){held=null;cur=c;gUse();if(scr)drawScr()}})}
 
 /* --- telas --- */
+SRC.trouxa='Nos destroços do hidroavião, na praia onde você acordou.';SRC.mochmerc='O Bento vende, no Porto Remendo.';
 SCR.bag=Object.assign({},SCR.bag,{grid:chk=>chk?scr.tab===0:drawGridScr(),gin:gridInput});
 SCR.trade={title:()=>isTrade()&&scr.other.kind==='shop'?'Loja':'Guardar e pegar',grid:chk=>chk?true:drawGridScr(),gin:gridInput,rows:recRows,
  act(r){if(r&&r.id){shopDo(r,1);scr._sgK=null}},det:r=>SCR.shop.det(r)};

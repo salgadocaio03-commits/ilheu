@@ -17,7 +17,7 @@ Mundo sandbox no estilo Kenshi, meio sombrio, com mapa grande e vários biomas. 
 ## Como rodar
 - Não tem build. Abra `index.html` no navegador, ou use o GitHub Pages do repositório.
 - `index.html#dev` expõe `window.__dev`, com getters, setters e ajudantes como `tp(x,y)` (teleporte), `spawnEnemy`, `give` e `learn`, usados nos testes.
-- Os saves ficam no `localStorage`: chaves `ilheu-v3-slot1..3` e `ilheu-v3-last`, mais `ilheu-settings` para as opções. Formato `v:5`; saves com `v<5` são do mapa antigo (v0.4) e não carregam (`oldSave`). **Pausa → Exportar save** copia o JSON, e **Importar save** (botão no título) cola esse JSON num espaço.
+- Os saves ficam no `localStorage`: chaves `ilheu-v3-slot1..3` e `ilheu-v3-last`, mais `ilheu-settings` para as opções. Formato `v:6` (mochila em grade `bag`, equipamento `eq`, itens de missão `quest`, páginas do Baú do cais `dock`, baús do tesouro `cont`). Saves `v:5` são convertidos na hora por `migrate5to6` (nada se perde: o que não cabe vai para o Baú do cais). Saves com `v<5` são do mapa antigo (v0.4) e não carregam (`oldSave`). **Pausa → Exportar save** copia o JSON, e **Importar save** (botão no título) cola esse JSON num espaço.
 
 ## Arquitetura
 JavaScript puro com Canvas 2D. Scripts clássicos (`<script>`) que **compartilham o escopo global**. A ordem de carga, definida em `index.html`, importa:
@@ -36,8 +36,10 @@ JavaScript puro com Canvas 2D. Scripts clássicos (`<script>`) que **compartilha
 | `js/v6.js` | v0.6: seta-guia (`calcGuide`/`drawGuide`), fogueiras para cozinhar, Fúria (`gainFury`), golpe de investida (`startDash`, `DASHA`), especiais (`startSpecial`/`updSpecial`), 3 fases de chefe (`bossPhaseCheck`, `onPhase`), perigos de arena (`hz`, `bossHazards`, `drawHazards`), sinais no chão (`drawBossMarks`), bênçãos (`BLESS`, `bless()`, `blessOffer`) |
 | `js/render.js` | desenho do mundo, entidades, chefes, luzes, HUD no canvas |
 | `js/v66.js` | v0.6.6: contorno escuro em criaturas, pessoas e chefes (`outlined`, desenha num quadro à parte; por isso `ctx` é `let` e `MCTX` guarda a tela), tons `sh(cor,k)`, `drawHuman` novo com estilos por pessoa (`hs` cabelo, `beard`, `hatS`, `apron`, `skirt`, `coat`, `scarf`, `mask`, `hood`, `glasses`, `ts`), retratos das conversas (`portraitFor`, `showPortrait`), enfeites do porto (`PROPS`, `genProps`, `drawProp`; não bloqueiam e não vão para o save), contorno nos objetos do mundo |
+| `js/v7.js` | v0.7 Mochila: tamanho/pilha/peso dos itens (`ISZ`, `ICAT`, `itemInfo`), grade (`mkGrid`, `gFits`, `gPut`, `gAdd`, `gRemove`, `gArrange`, `gKg`), mochila do jogador (`bag`, `eq` com `a1`/`a2`/`arm`/`moch`, `questItems`), `inv` e `tools` viram *proxies* sobre a grade (o código antigo continua funcionando), peso (`kgNow`, `kgMax`, `wSpeed`), `bagAdd`/`canTake`/`equip`, baús em grade (`contGrid`), Baú do cais com páginas (`dockPages`, `dockAdd`), save v6 (`serGrid`, `saveBag`, `loadBag`, `migrate5to6`), trouxa de saqueador, `matCount`/`matUse` (fabricar com baús a até 5 tiles), `wield(id)` para testes |
 | `js/ui.js` | menus em HTML: sistema `SCR` (telas com abas, linhas, painel de detalhe), HUD, mapa, salvar e carregar |
 | `js/ui5.js` | telas e extensões novas: caderno de pesca, projetos, museu, barco, baú grande, mapa com zoom (`mapV`, `drawMapInto`, `mapInput`), bênçãos, importar save |
+| `js/ui7.js` | v0.7: tela em grade da aba Mochila (equipamento + grade + peso) e `SCR.trade` (mochila ao lado de baú, cais ou loja); cursor `cur`, item na mão `held`, `tradeMove` (regras de comprar, vender e mover), `shopGrid`, mouse (arrastar, botão direito gira, Shift pega um). `openScr('chest'|'shop')` abre a troca |
 | `js/main.js` | laço principal (`frame`), máquina de estados (`title`, `play`, `scr`, `dialog`, `contemplate`, `dead`...), `ambient`, `update`, `scrInput` |
 
 ### Regras importantes do código
@@ -65,6 +67,7 @@ Playwright em Python, em `tests/`. Veja `tests/README.md`. Cada script imprime e
 - **v0.5:** Porto Remendo 3x maior (bairros, lojas, rotinas, projetos da vila, lote com telhado automático, móveis), pesca com 32 peixes (caderno, lendários, torneio, mar aberto), Recife das Gaivotas e Ilha das Cinzas, nível 4, desafio do boneco. **v0.5.1:** jangada conhecida desde o início.
 - **v0.6:** mapa com zoom, cozinhar em qualquer fogo, seta-guia nova, esquiva ágil, investida, Fúria e especiais, chefes com 3 fases e perigos de arena, bênçãos. Depois: botão **Importar save**.
 - **v0.6.5 (Visual):** estilo escuro e natural, com a paleta do pacote Pixel Crawler como referência: bordas orgânicas entre terrenos, barrancos e espuma na água, detalhes no chão por bioma, árvores/arbustos/pedras novos com contorno e sombreado, Brejo com vitórias-régias, poças e névoa esverdeada. Só visual: mapa, saves e jogabilidade iguais.
+- **v0.7 (Mochila):** inventário estilo Kenshi: grade com tamanho e peso, quatro espaços de equipamento (Arma 1, Arma 2, Armadura, Mochila), mochilas (trouxa velha nos destroços, fibra, couro, mercador), cada arma/ferramenta é um item único (afiação fica na arma), baús e lojas em grade lado a lado (arrastar para comprar e vender), Baú do cais no porto, fabricar usando baús por perto, trouxas de saqueador, peso deixa mais lento (até metade). Save v6 com conversão do v5.
 - **v0.6.6 (Visual 2):** menus com moldura de madeira e painel de detalhe em papel (estilo C), retratos nas conversas, pessoas redesenhadas (cada morador com cabelo, barba, chapéu, avental próprios), saqueadores com lenço, capuz e o chefe de casaco, contorno escuro em todas as criaturas e chefes, slime/caranguejo/javali/sapo redesenhados, Porto Remendo com praça de pedra, rosa dos ventos, calçadas, barracas, bancos, barris, vasos, varais e secador de peixe. Só visual: saves e jogabilidade iguais.
 
 ## Direção de arte (decidida com o Caio)
@@ -79,15 +82,20 @@ Playwright em Python, em `tests/`. Veja `tests/README.md`. Cada script imprime e
 - Gosta da cidade como respiro, de pescar e de contemplar.
 - Na v0.5 achou as lutas de chefe chatas, e o sapo com vida demais para uma luta que muda pouco. Daí veio a v0.6, que manteve a vida dos chefes.
 
-## Próxima versão proposta (v0.7: Ruínas da Maré), ainda não aprovada
-1. **Masmorra em rodadas no estilo Hades:** entrada na gruta sob o farol depois do 1º chefe; salas fechadas com ondas de inimigos; escolha de porta pelo prêmio (conchas, material, cura ou Eco); Ecos são bênçãos que valem só na descida; guardião a cada 4 salas; chefe novo no fundo (Coração da Maré, 3 fases); ao morrer, guarda as Pérolas da Maré; Altar da Maré no porto com melhorias permanentes. Construir como área separada para o save continuar.
-2. **Habilidades por arma** que sobem com o uso e destravam golpes.
-3. **Ajustes** a partir do feedback dele sobre a v0.6.
+## Direção aprovada: mais RPG e sandbox (três versões em sequência)
+O Caio pediu um jogo mais RPG e sandbox, no estilo Kenshi: começar sem nada, descobrir sozinho, inventário com peso e espaço, e muitas armas diferentes. Aprovou três versões, nesta ordem:
+1. **v0.7 Mochila** (feita): inventário em grade com peso, equipamento, baús e lojas lado a lado. Especificação em `docs/superpowers/specs/2026-12-06-mochila-design.md`.
+2. **v0.8 Armas**: espadas variadas com desenho próprio, raridade e efeitos (veneno, fogo, gelo e outros). Cada arma já é um item único com dados (`item.d`), pronto para isso.
+3. **v0.9 Descoberta**: tirar a seta-guia e a lista de 27 objetivos; o jogador descobre por boatos, bilhetes e o Diário.
 
-Antes de começar, pergunte ao Caio como foi jogar a v0.6.
+Cada uma passa por proposta e aprovação antes de construir.
 
 ## Backlog de Evolução
+- Ruínas da Maré: masmorra em rodadas no estilo Hades sob o farol (salas com ondas, portas por prêmio, Ecos, guardião a cada 4 salas, chefe Coração da Maré, Pérolas da Maré e Altar no porto). Era a v0.7 proposta antes da mudança de direção.
+- Habilidades por arma que sobem com o uso e destravam golpes.
+- Força que sobe com o peso carregado (como no Kenshi): mais limite de kg com o tempo.
+- Largar itens no chão direto pela tela da mochila.
 - v0.8 Mergulho: pérolas, naufrágios, grutas submersas.
 - v0.9 Terra Firme: o barco de pedra do Ferreiro leva a um continente; primeiro pedaço do mundo estilo Kenshi (biomas novos, segunda cidade, estradas).
 - Facções com reputação; companheiros recrutáveis.
-- Arena de desafio em rodadas (vira a masmorra da v0.7, se aprovada).
+- Arena de desafio em rodadas (pode virar as Ruínas da Maré).
