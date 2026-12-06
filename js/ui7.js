@@ -67,6 +67,10 @@ function gPick(one){const it=pieceAt(cur);if(!it){if(cur.win==='rec'){const r=re
 function gDrop(){if(!held)return;const c=cur;if(c.win==='rec')return;
  const res=tradeMove(held.it,held.n,held.win,c.win,c.win==='eq'?0:c.x,c.y,held.r);
  if(res.ok){held=null;if(res.msg)say(res.msg)}else{if(res.msg)say(res.msg);sfx('deny')}}
+/* passa a peça sob o cursor para o outro lado (mochila <-> baú/loja), sem arrastar; na loja compra um lote */
+function gPass(){if(cur.win==='rec'){gPick(false);return}const it=pieceAt(cur);if(!it){sfx('deny');return}
+ const from=cur.win,to=from==='other'?'bag':'other',S_=shopId(),n=from==='other'&&S_?(it.lot||1):it.n;
+ const res=tradeMove(it,n,from,to);if(res.msg)say(res.msg);if(!res.ok)sfx('deny');else if(!S_)sfx('pick');}
 function gRotate(){if(held){held.r^=1;sfx('blip');return}const it=pieceAt(cur),g=gridOf(cur.win);if(it&&g&&g.items.includes(it)&&!it.shop){if(gFits(g,it,it.x,it.y,it.r^1)){it.r^=1;sfx('blip')}else{say('Sem espaço para girar');sfx('deny')}}}
 function gUse(){const it=pieceAt(cur);if(!it||cur.win!=='bag')return;const c=itemInfo(it.id).cat;
  if(IT[it.id].eat){eat(it.id);hudDirty=true;return}
@@ -113,12 +117,15 @@ function drawGridScr(){
   const rr=scr.rows;if(o.kind!=='shop')h+=`<button class="gbtn" data-act="mats">Guardar materiais</button>`;if(rr.length)h+=`<h4>Receitas</h4><div class="grec">${rr.map((r,i)=>`<div class="rc${cur.win==='rec'&&cur.y===i?' on':''}${r.dis?' dis':''}" data-i="${i}">${r.h}</div>`).join('')}</div>`;h+='</div>'}
  $('uiList').innerHTML=h;$('uiDet').innerHTML=gDetHTML()+(gMsg&&T-gMsgT<3?`<p class="gmsg">${gMsg}</p>`:'');
  const tk=lastInput==='pad'?chip('X'):'<b class="k">Shift</b>';
- $('uiHint').innerHTML=isTrade()&&shopId()?'Arraste da loja para a mochila para comprar, e da mochila para a loja para vender.':isTrade()?'Arraste entre a mochila e o baú.':`Peso ${kgNow().toFixed(1).replace('.',',')} de ${kgMax()} kg. Acima do limite você anda mais devagar.`;
- $('uiFoot').innerHTML=`<span>${g('ok')} ${held?'Soltar':'Pegar'}</span><span>${tk} Pegar um</span><span>${lastInput==='pad'?chip('Y'):'<b class="k">F</b>'} Girar</span>${isTrade()?(shopId()?'':`<span>${lastInput==='pad'?chip('LT'):'<b class="k">Z</b>'} Guardar materiais</span>`):`<span>${lastInput==='pad'?chip('RT'):'<b class="k">X</b>'} Usar</span><span>${lastInput==='pad'?chip('LT'):'<b class="k">Z</b>'} Organizar</span>`}<span>${g('back')} ${held?'Cancelar':'Fechar'}</span>`}
+ $('uiHint').innerHTML=isTrade()&&shopId()?`${g('ok')} compra ou vende na hora. Também dá para arrastar.`:isTrade()?`${g('ok')} passa o item para o outro lado. Também dá para arrastar.`:`Peso ${kgNow().toFixed(1).replace('.',',')} de ${kgMax()} kg. Acima do limite você anda mais devagar.`;
+ $('uiFoot').innerHTML=isTrade()?`<span>${g('ok')} ${held?'Soltar':shopId()?'Comprar / vender':'Passar'}</span><span>${lastInput==='pad'?chip('X'):'<b class="k">X</b>'} ${held?'Soltar':'Pegar e arrastar'}</span>`:`<span>${g('ok')} ${held?'Soltar':'Pegar'}</span><span>${tk} Pegar um</span>`;$('uiFoot').innerHTML+=`<span>${lastInput==='pad'?chip('Y'):'<b class="k">F</b>'} Girar</span>${isTrade()?(shopId()?'':`<span>${lastInput==='pad'?chip('LT'):'<b class="k">Z</b>'} Guardar materiais</span>`):`<span>${lastInput==='pad'?chip('RT'):'<b class="k">X</b>'} Usar</span><span>${lastInput==='pad'?chip('LT'):'<b class="k">Z</b>'} Organizar</span>`}<span>${g('back')} ${held?'Cancelar':'Fechar'}</span>`}
 
 /* --- entrada: controle e teclado --- */
 function gridInput(dt){const[dv,dh]=navAxes(dt);if(dv||dh){gNav(dh,dv);sfx('blip');drawScr()}
- const p=I.p,one=p.take||(keys.ShiftLeft||keys.ShiftRight)&&p.ok;
+ const p=I.p,sh=keys.ShiftLeft||keys.ShiftRight,one=p.take||sh&&p.ok;
+ if(isTrade()){/* troca: A/E passa direto para o outro lado; X pega para arrastar */
+  if(p.ok&&!held&&!sh){gPass();if(scr)drawScr();return}
+  if(p.take||p.zin){if(held)gDrop();else gPick(false);drawScr();return}}
  if(p.ok||p.take){if(held)gDrop();else gPick(!!one);drawScr();return}
  if(p.alt){gRotate();drawScr();return}
  if(!isTrade()&&p.zin){gUse();if(scr)drawScr();return}
@@ -139,7 +146,9 @@ function cellAt(e){const t=document.elementFromPoint(e.clientX,e.clientY),c=t&&t
  addEventListener('pointermove',e=>{if(!held||!scr||state!=='scr')return;const c=cellAt(e);if(c&&(c.win!==cur.win||c.x!==cur.x||c.y!==cur.y)){cur=c;drawScr()}});
  addEventListener('pointerup',e=>{if(!gDrag||!held||!scr)return;const c=cellAt(e);if(c&&(c.win!==gDrag.win||c.x!==gDrag.x||c.y!==gDrag.y)){cur=c;gDrop();drawScr()}gDrag=null});
  L.addEventListener('contextmenu',e=>{if(!scr||!SCR[scr.id].grid||!SCR[scr.id].grid(true))return;e.preventDefault();const c=cellAt(e);if(c&&!held)cur=c;gRotate();drawScr()});
- L.addEventListener('dblclick',e=>{if(!scr||scr.id!=='bag'||scr.tab!==0)return;const c=cellAt(e);if(c){held=null;cur=c;gUse();if(scr)drawScr()}})}
+ L.addEventListener('dblclick',e=>{if(!scr)return;const c=cellAt(e);if(!c)return;
+  if(scr.id==='trade'){held=null;gDrag=null;cur=c;gPass();if(scr)drawScr();return}
+  if(scr.id!=='bag'||scr.tab!==0)return;held=null;cur=c;gUse();if(scr)drawScr()})}
 
 /* --- telas --- */
 SRC.trouxa='Nos destroços do hidroavião, na praia onde você acordou.';SRC.mochmerc='O Bento vende, no Porto Remendo.';
