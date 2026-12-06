@@ -5,8 +5,11 @@ async def main():
         b,pg,errs=await boot(p)
         # colocar quadro e troféu no chão não pode travar (o HUD procurava o nome com o tipo do nó)
         for k,id in enumerate(['pintura1','trofeu1','fogueira']):
-            await ev(pg,f"(()=>{{give('{id}',1,true);selId='{id}';__dev.tp(startPt.x+{k}*48,startPt.y);P.fx=1;P.fy=0}})()")
-            await pg.wait_for_timeout(150); await tap(pg,'KeyF',after=500)
+            await ev(pg,f"give('{id}',1,true);0")
+            for tries in range(8):  # o terreno em volta do início muda a cada jogo: tenta outro lugar se não couber
+                await ev(pg,f"(()=>{{selId='{id}';__dev.tp(startPt.x+{k}*48+{tries}*20,startPt.y+({tries}%2)*32);P.fx=1;P.fy=0}})()")
+                await pg.wait_for_timeout(150); await tap(pg,'KeyF',after=500)
+                if await ev(pg,f"gCount(bag,'{id}')")==0: break
         r=await ev(pg,"[state,nodes.filter(n=>['pintura','trofeu','fogueira'].includes(n.type)&&!n.gone).length]")
         check('colocar quadro, troféu e fogueira não trava',r[1]==3 and not errs,[r,errs[:2]])
         await pg.screenshot(path=O+'60_quadro_trofeu.png')

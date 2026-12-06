@@ -13,7 +13,7 @@ function spend(n){coins-=n;if(stats)stats.spent+=n;hudDirty=true}
 function learn(ids,src,quiet){const nw=[];for(const id of ids){if(known[id])continue;known[id]=1;newRec[id]=1;nw.push(id)}if(nw.length&&!quiet){toast(`<b style="color:var(--gold)">${nw.length>1?'Novas receitas':'Nova receita'}:</b> ${nw.map(i=>IT[i].n).join(', ')}${src?`<br><span style="opacity:.8">${src}</span>`:''}`);sfx('page')}if(nw.length)hudDirty=true;return nw.length}
 function learnEv(ev,src,quiet){return learn(LEARN.ev[ev]||[],src,quiet)}
 function learnCook(ids,quiet){const nw=ids.filter(i=>!knownC[i]);for(const i of nw)knownC[i]=1;if(nw.length&&!quiet)toast(`<b style="color:var(--gold)">Receitas de fogueira:</b> ${nw.map(i=>IT[i].n).join(', ')}`);return nw.length}
-function wtier(w){w=w||curWeapon();return WP[w].t||0}
+function wtier(w){if(!w){const it=curItem();if(it&&WP[it.id])return itTier(it)}w=w||curWeapon();return WP[w].t||0}
 function tierMul(e,t){const need=(e.arm||0)+1;return t>=need?1:t===need-1?.5:.3}
 function tierNote(e,t){if(e.type==='dummy'||t>=(e.arm||0)+1)return;if(!flags.tipTier||T-(flags.tipTierT||0)>40){flags.tipTier=1;flags.tipTierT=T;const need=(e.arm||0)+1;toast(`Sua arma mal arranha essa criatura. Aqui você precisa de arma de nível ${need} (${TIERN[need]}).`)}}
 
@@ -29,9 +29,9 @@ function onLevel(k,l){if(k==='coleta'&&l>=3)setTimeout(()=>learnEv('coleta3','Vo
 function mkPlayer(x,y){return{x,y,r:5,isP:true,fx:0,fy:1,state:'idle',t:0,combo:0,queued:false,qRoll:false,hitSet:new Set(),inv:0,rollIF:0,perfect:false,hp:100,maxHp:100,fome:85,sta:100,maxSta:100,staDelay:0,walk:0,vx:0,vy:0,rdx:0,rdy:1,qAtk:false,lastHurt:-9,kbx:0,kby:0,ws:1,boat:false,lock:null,lockCD:0,blockT:0,ct:0,rcd:0,isl:0,poisonT:0,atkA:null,fish:null,counterT:0,counterOn:false}}
 function curWeapon(){const it=curItem();return it&&WP[it.id]?it.id:'punho'}
 const wset=()=>WP[curWeapon()].set;
-function moveset(){const s=wset(),m=MS[s].slice();if(s==='espada'&&curWeapon()!=='punho'&&sk('espada')>=10)m.push(MS4);if(s==='lanca'&&sk('lanca')>=10)m[2]=Object.assign({},m[2],{range:52});if(s==='clava'&&sk('clava')>=10)m[m.length-1]=Object.assign({},m[m.length-1],{quake:1});return m}
+function moveset(){const s=wset(),m=MS[s].slice();if(s==='espada'&&curWeapon()!=='punho'&&sk('espada')>=10)m.push(MS4);if(s==='lanca'&&sk('lanca')>=10)m[2]=Object.assign({},m[2],{range:52});if(s==='clava'&&sk('clava')>=10)m[m.length-1]=Object.assign({},m[m.length-1],{quake:1});return wMods(m)}
 const dmgMul=()=>(flags.totem3?1.15:1)*(flags.totem6?1.1:1)*(buffs.forca>0?1.15:1);
-function wdmg(){const w=curWeapon(),s=WP[w].set;return WP[w].dmg*(1+.03*(sk(s)-1))*(1+.12*((curItem()&&curItem().d.sh)||0))*dmgMul()}
+function wdmg(){const w=curWeapon(),s=WP[w].set;return wBase(curItem(),w)*(1+.03*(sk(s)-1))*(1+.12*((curItem()&&curItem().d.sh)||0))*dmgMul()}
 function armor(){return eq.arm&&ARM[eq.arm.id]||0}
 function armorId(){return eq.arm?eq.arm.id:null}
 function applyStats(){if(!P)return;const rs=buffs.descansado>0;P.maxHp=100+(flags.totem1?20:0)+(flags.totem5?20:0)+(comfortLv>=3?20:0)+(rs?10+5*comfortLv:0);P.maxSta=100+(flags.totem2?25:0)+(rs?20:0);P.hp=Math.min(P.hp,P.maxHp);P.sta=Math.min(P.sta,P.maxSta)}
@@ -111,7 +111,7 @@ function swingHits(A){
   if((e.type==='saq'||e.type==='saql')&&e.state==='chase'&&P.combo>=2&&!A.heavy&&!A.spin&&e.gcd<=0&&Math.random()<(e.type==='saql'?.3:.18)){e.gcd=3;sfx('parry');ftext(e.x,e.y-24,'Aparado!','#ff8a6a',10);P.state='hurt';P.t=.5;P.kbx=-P.fx*120;P.kby=-P.fy*120;burst((P.x+e.x)/2,(P.y+e.y)/2-6,'#fff3b0',10,80);e.state='swingTele';e.si=0;e.sn=1;e.t=.3;e.dir={x:-dx/(d||1),y:-dy/(d||1)};hitstop=.08;return}
   const t=wtier(),tm=tierMul(e,t),ctr=P.counterOn;let dmg=wdmg()*A.mul*tm,crit=false,lab=null;if(e.dbl&&T<e.dbl){dmg*=2;crit=true;lab='Em dobro!'}if(e.state==='stun'||e.state==='stuck'){dmg*=1.6;crit=true}if(ctr){dmg*=1.6;crit=true;lab='Contra-ataque!'}
   const dd=Math.max(1,Math.round(dmg*rnd(.9,1.1)));if(tm<1){tierNote(e,t);if(!lab&&Math.random()<.4)lab='Resistente'}
-  damageEnemy(e,dd,crit,P.x,P.y,A,lab?lab+' '+dd:null);posture(e,dd*(A.heavy?1.3:A.big?1:.6)*(ctr?1.8:1)*(tm<1?.6:1)*(bless('posturaBruta')?1.3:1)*(A.spec?2:1));if(!A.spec)gainFury(Math.min(6,dd*.22));if(crit&&bless('critCura'))P.hp=Math.min(P.maxHp,P.hp+3);if(ctr&&bless('contraRaio'))chainBolt(e);if(A.stunE&&!EN[e.type].boss&&!e.dead)stunEnemy(e,A.stunE);
+  damageEnemy(e,dd,crit,P.x,P.y,A,lab?lab+' '+dd:null);wHit(e,dd,A);posture(e,dd*(A.heavy?1.3:A.big?1:.6)*(ctr?1.8:1)*(tm<1?.6:1)*(bless('posturaBruta')?1.3:1)*(A.spec?2:1));if(!A.spec)gainFury(Math.min(6,dd*.22));if(crit&&bless('critCura'))P.hp=Math.min(P.maxHp,P.hp+3);if(ctr&&bless('contraRaio'))chainBolt(e);if(A.stunE&&!EN[e.type].boss&&!e.dead)stunEnemy(e,A.stunE);
   if(e.type!=='dummy')xp(curWeapon()==='punho'?'espada':wset(),EN[e.type].boss?3:2)}
  if(P.counterOn&&P.hitSet.size)P.counterOn=false;
  for(const p of projs){if(p.friendly||P.hitSet.has(p))continue;const dx=p.x-P.x,dy=p.y-cy,d=hyp(dx,dy);if(d>A.range+p.r+4)continue;if(!A.spin&&Math.abs(angDiff(a,Math.atan2(dy,dx)))>A.arc/2+.3)continue;P.hitSet.add(p);reflect(p)}
@@ -153,7 +153,7 @@ function killEnemy(e,heavy){
  e.dead=true;hitstop=Math.max(hitstop,.1);sfx('die');burst(e.x,e.y-6,EN[e.type].gore,18,110,1,.7);burst(e.x,e.y-6,'#fff',8,60);
  const d=EN[e.type],dm=e.elite?2:1,lt=[];for(const[id,a,b]of d.drop)lt.push([id,ri(a,b)*dm]);if(e.elite)lt.push([pick(['couro','ferro','osso','pedralua']),ri(1,2)]);if(e.loot)for(const k of e.loot)lt.push([k,1]);const lq=lt.filter(x=>x[1]>0);
  if(!(e.type.startsWith('saq')&&raiderBundle(e,lq)))for(const[id,q]of lq)drop(id,e.x,e.y-4,q);if(bless('vampiro')&&e.type!=='dummy'&&!e.summoned&&!e.clone)P.hp=Math.min(P.maxHp,P.hp+4);
- const c=ri(d.coin[0],d.coin[1])*(e.elite?2:1)+(e.raid?2:0);if(c>0)drop('concha',e.x,e.y-4,Math.min(c,12)),c>12&&(coinsPending(c-12));if(stats){stats.kills[e.type]=(stats.kills[e.type]||0)+1;const w=curWeapon();stats.wk[w]=(stats.wk[w]||0)+1}
+ wLoot(e);const c=ri(d.coin[0],d.coin[1])*(e.elite?2:1)+(e.raid?2:0);if(c>0)drop('concha',e.x,e.y-4,Math.min(c,12)),c>12&&(coinsPending(c-12));if(stats){stats.kills[e.type]=(stats.kills[e.type]||0)+1;const w=curWeapon();stats.wk[w]=(stats.wk[w]||0)+1}
  if(P.lock===e)P.lock=null;xp(curWeapon()==='punho'?'espada':wset(),d.boss?40:e.elite?10:4);
  for(const ct of contracts){if(ct.claimed)continue;if(ct.k==='caca'&&ct.ty===e.type)ct.prog=Math.min(ct.n,ct.prog+1);if(ct.k==='elite'&&e.elite)ct.prog=1}
  const bi=d.boss;if(bi){flags['boss'+bi]=true;setTimeout(()=>{give('trofeu'+bi,1,true);toast(`Você ganhou: <b>${IT['trofeu'+bi].n}</b>. Pendure em casa.`)},2600);shake=10;rumble(.6,1,1);sfx('boom');bossBar(null);setTimeout(()=>toast(`${d.n} caiu! Leve o fragmento até o totem.`),600);save()}}
@@ -397,7 +397,7 @@ function interactWith(it){
  else if(n.type==='mirante')startContemplate(n);
  else if(n.type==='bilhete'){const L=LORE[n.lore];readN[key(n)]=1;sfx('page');dialog(L[0],L[1])}
  else if(n.type==='placa'){sfx('page');const I=ISLB[n.isl];dialog(I.n,n.isl===4?'Porto Remendo. Quem naufraga, fica. Lojas, comida, contratos e uma rede pra descansar.':'A trilha leva ao interior da ilha. Quanto mais fundo, mais perigoso. Uma fogueira de descanso espera antes do covil.')}
- else if(n.type==='bau'){if(n.open){if(n.grid&&n.grid.items.length)openScr('chest',{node:n});return}n.open=true;opened[key(n)]=1;sfx('chest');const tier=n.tier||1,c=ri(6,12)*Math.ceil(tier);drop('concha',n.x,n.y-6,Math.min(12,Math.round(c/3)));earn(c-Math.min(12,Math.round(c/3)));const pool=LEARN.proj[Math.min(3,Math.floor(tier))]||[],pj=pool.find(r=>!known[r]);if(pj)setTimeout(()=>learn([pj],'Projeto encontrado no baú'),700);const loot=tier<2?[['couro',2],['flecha',4],['pocao',1]]:tier<3?[['ferro',3],['isca',4],['pocao',1]]:[['pedralua',2],['osso',4],['pocao',2]];const g=contGrid(n);for(const[id,q]of loot){const l=gAdd(g,id,q);if(l)drop(id,n.x,n.y-6,l)}burst(n.x,n.y-8,'#ffd23f',14,60);toast(`Baú aberto: ${c} conchas`);hudDirty=true;save();setTimeout(()=>{if(state==='play')openScr('chest',{node:n})},350)}
+ else if(n.type==='bau'){if(n.open){if(n.grid&&n.grid.items.length)openScr('chest',{node:n});return}n.open=true;opened[key(n)]=1;sfx('chest');const tier=n.tier||1,c=ri(6,12)*Math.ceil(tier);drop('concha',n.x,n.y-6,Math.min(12,Math.round(c/3)));earn(c-Math.min(12,Math.round(c/3)));const pool=LEARN.proj[Math.min(3,Math.floor(tier))]||[],pj=pool.find(r=>!known[r]);if(pj)setTimeout(()=>learn([pj],'Projeto encontrado no baú'),700);const loot=tier<2?[['couro',2],['flecha',4],['pocao',1]]:tier<3?[['ferro',3],['isca',4],['pocao',1]]:[['pedralua',2],['osso',4],['pocao',2]];const g=contGrid(n);for(const[id,q]of loot){const l=gAdd(g,id,q);if(l)drop(id,n.x,n.y-6,l)}chestWeapon(n,g);burst(n.x,n.y-8,'#ffd23f',14,60);toast(`Baú aberto: ${c} conchas`);hudDirty=true;save();setTimeout(()=>{if(state==='play')openScr('chest',{node:n})},350)}
  else if(n.type==='quadro'){if(!contracts.length)for(let i=0;i<3;i++)contracts.push(genContract());openScr('board')}
  else if(n.type==='canteiro'){if(!n.crop){const s=selSeed();if(!s){toast('Compre sementes com o Bento ou procure nos arbustos');sfx('deny');return}inv[s]--;n.crop=IT[s].seed;n.g=0;n.wd=day;sfx('place');xp('agricultura',3);burst(n.x,n.y-4,'#7a5a3a',6,30,1);toast(`${CROP[n.crop].n} plantado. Regue uma vez por dia.`);hudDirty=true}
   else if(n.g>=1){const q=ri(2,3)+(sk('agricultura')>=5?1:0);give(n.crop,q);if(Math.random()<.5)give('sem_'+n.crop,1);xp('agricultura',8);n.crop=null;n.g=0;burst(n.x,n.y-8,'#ffd23f',8,40,1)}

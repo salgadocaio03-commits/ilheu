@@ -13,9 +13,9 @@ function otherGrid(){const o=scr.other;if(o.kind==='shop')return shopGrid(o.shop
 function gridOf(w){return w==='bag'?bag:w==='other'?otherGrid():null}
 function recRows(){const S_=shopId();if(!S_)return[];const t=scr.tab;scr.tab=0;const r=SCR.shop.rows().filter(r=>r.id.startsWith('proj:')||r.id.startsWith('up:'));scr.tab=t;return r}
 /* loja: um lote de cada coisa à venda, estoque sem fim */
-function shopGrid(id){const t=scr.tab;scr.tab=0;const rows=SCR.shop.rows().filter(r=>!r.id.startsWith('proj:')&&!r.id.startsWith('up:')&&IT[r.id]);scr.tab=t;
+function shopGrid(id){const t=scr.tab;scr.tab=0;const rows=SCR.shop.rows().filter(r=>!r.id.startsWith('proj:')&&!r.id.startsWith('up:')&&IT[r.id]);scr.tab=t;if(id==='bento')for(const w of shopWeapons())rows.push({id:w.id,pr:w.pr,q:1,wd:w.d,one:w});
  const k=id+':'+rows.map(r=>r.id).join();if(scr._sgK===k)return scr._sg;
- let g;for(let h=3;h<40;h++){g=mkGrid(8,h);let ok=true;for(const r of rows){const it={u:-1,id:r.id,n:r.q||1,x:0,y:0,r:0,d:{},pr:r.pr,lot:r.q||1,shop:1},f=gFree(g,it);if(!f){ok=false;break}it.x=f.x;it.y=f.y;it.r=f.r;g.items.push(it)}if(ok)break}
+ let g;for(let h=3;h<40;h++){g=mkGrid(8,h);let ok=true;for(const r of rows){const it={u:-1,id:r.id,n:r.q||1,x:0,y:0,r:0,d:r.wd||{},pr:r.pr,lot:r.q||1,shop:1,one:r.one},f=gFree(g,it);if(!f){ok=false;break}it.x=f.x;it.y=f.y;it.r=f.r;g.items.push(it)}if(ok)break}
  scr._sgK=k;scr._sg=g;return g}
 function canSell(S_,id){const s=SHOPS[S_].sell;return!!(s&&IT[id]&&IT[id].v&&!isQuest(id)&&(s==='all'||((s==='fish'||s==='market')&&IT[id].fish)||(s==='food'&&IT[id].eat)))}
 const slotOk=(slot,id)=>{const c=itemInfo(id).cat;return slot==='a1'||slot==='a2'?c==='weapon':slot==='arm'?c==='armor':c==='bag'};
@@ -42,10 +42,10 @@ function tradeMove(it,n,fromWin,toWin,x,y,r){
  if(fromWin==='other'&&S_){if(toWin==='other')return{ok:false,msg:''};
   const lot=it.lot||1,lots=Math.max(1,Math.ceil(n/lot)),cost=lots*(it.pr||0);
   if(coins<cost)return{ok:false,msg:'Conchas insuficientes'};
-  const pc={u:nextU(),id:it.id,n:lots*lot,x:0,y:0,r:r===undefined?0:r,d:{}};
+  const pc={u:nextU(),id:it.id,n:lots*lot,x:0,y:0,r:r===undefined?0:r,d:it.one?Object.assign({},it.d):{}};
   if(lots*lot>itemInfo(it.id).stack&&x!==undefined)return{ok:false,msg:'Não cabe'};
   const m=placePiece(pc,toWin,x,y,r);if(m)return{ok:false,msg:m};
-  spend(cost);sfx('coin');if(!flags['got_'+it.id]){flags['got_'+it.id]=1;firstGot(it.id)}hudDirty=true;return{ok:true,msg:`-${cost} conchas`}}
+  spend(cost);sfx('coin');if(it.one){const L=shopWeapons();if(L.includes(it.one))L.splice(L.indexOf(it.one),1);scr._sgK=null}if(!flags['got_'+it.id]){flags['got_'+it.id]=1;firstGot(it.id)}hudDirty=true;return{ok:true,msg:`-${cost} conchas`}}
  if(toWin==='other'&&S_){if(!canSell(S_,it.id))return{ok:false,msg:'Não compra isso'};
   const d=detach(it,n,fromWin);if(!d)return{ok:false,msg:''};const pr=sellPrice(S_,it.id)*n;earn(pr);sfx('coin');hudDirty=true;return{ok:true,msg:`+${pr} conchas`}}
  if(toWin==='other'&&fromWin!=='other'&&scr.other&&scr.other.node&&scr.other.node.type==='trouxasaq')return{ok:false,msg:'Só dá para pegar daqui'};
@@ -88,7 +88,7 @@ function gNav(dx,dy){const ws=wins();let w=cur.win;
 
 /* --- desenho --- */
 function itemHTML(it,dim,cls){const[w,h]=iDim(it.id,it.r),s=Math.min(w,h)*GCS-6;
- return`<div class="gitem${cls||''}" style="left:${it.x*GCS}px;top:${it.y*GCS}px;width:${w*GCS}px;height:${h*GCS}px"><img src="${IMG[it.id]||''}" style="width:${s}px;height:${s}px${it.r?';transform:rotate(90deg)':''}"><b>${it.shop?(it.lot>1?'×'+it.lot:'∞'):it.n>1?it.n:''}</b>${it.d&&it.d.sh?`<u>+${it.d.sh}</u>`:''}</div>`}
+ return`<div class="gitem${cls||''}${rarCls(it)}" style="left:${it.x*GCS}px;top:${it.y*GCS}px;width:${w*GCS}px;height:${h*GCS}px"><img src="${IMG[it.id]||''}" style="width:${s}px;height:${s}px${it.r?';transform:rotate(90deg)':''}"><b>${it.shop?(it.lot>1?'×'+it.lot:'∞'):it.n>1?it.n:''}</b>${it.d&&it.d.sh?`<u>+${it.d.sh}</u>`:''}</div>`}
 function gridHTML(win,g){let h=`<div class="ggrid" style="width:${g.w*GCS}px;height:${g.h*GCS}px;grid-template-columns:repeat(${g.w},${GCS}px)">`;
  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)h+=`<div class="gcell" data-w="${win}" data-x="${x}" data-y="${y}"></div>`;
  for(const it of g.items)h+=itemHTML(it,0,held&&held.it===it&&held.n>=it.n?' src':'');
@@ -99,12 +99,12 @@ function gridHTML(win,g){let h=`<div class="ggrid" style="width:${g.w*GCS}px;hei
   h+=`<div class="gcur${cls}" style="left:${x*GCS}px;top:${y*GCS}px;width:${w*GCS}px;height:${hh*GCS}px"></div>`}
  return h+'</div>'}
 function eqHTML(){let h='<div class="geq"><h4>Equipado</h4>';EQL.forEach(([k,n],i)=>{const it=eq[k],on=cur.win==='eq'&&cur.y===i;
-  h+=`<div class="gslot${on?' on':''}${held&&on?(slotOk(k,held.it.id)?' ok':' bad'):''}" data-w="eq" data-x="0" data-y="${i}"><span>${n}</span>${it?`<img src="${IMG[it.id]}"${held&&held.it===it?' class="src"':''}>${it.d&&it.d.sh?`<u>+${it.d.sh}</u>`:''}`:''}${k===(P.ws===2?'a2':'a1')&&it?'<i>em uso</i>':''}</div>`});return h+'</div>'}
+  h+=`<div class="gslot${on?' on':''}${it?rarCls(it):''}${held&&on?(slotOk(k,held.it.id)?' ok':' bad'):''}" data-w="eq" data-x="0" data-y="${i}"><span>${n}</span>${it?`<img src="${IMG[it.id]}"${held&&held.it===it?' class="src"':''}>${it.d&&it.d.sh?`<u>+${it.d.sh}</u>`:''}`:''}${k===(P.ws===2?'a2':'a1')&&it?'<i>em uso</i>':''}</div>`});return h+'</div>'}
 function kgHTML(){const k=kgNow(),m=kgMax(),o=k>m;return`<div class="gkg${o?' over':''}"><i style="width:${Math.min(100,k/m*100)}%"></i><span>${k.toFixed(1).replace('.',',').replace(',0','')}/${m} kg${o?' · pesado':''}</span></div>`}
 function gDetHTML(){const u=held?held.it:pieceAt(cur);if(!u){if(cur.win==='rec'){const r=recRows()[cur.y];if(r)return SCR.shop.det(r)}return'<p class="empty">Passe o cursor sobre um item.</p>'}
- const id=u.id,i=itemInfo(id),S_=shopId();let x=`<div class="dh">${icb(id)}<div><h3>${IT[id].n}${u.d&&u.d.sh?' +'+u.d.sh:''}</h3><p class="sub">${i.w}×${i.h} · ${String(i.kg).replace('.',',')} kg${i.stack>1?' cada · pilha de '+i.stack:''}</p></div></div>`;
+ const id=u.id,i=itemInfo(id),S_=shopId();let x=`<div class="dh">${icb(id)}<div><h3${WP[id]?` style="color:${RAR[rarOf(u)].col}"`:''}>${IT[id].n}${u.d&&u.d.sh?' +'+u.d.sh:''}</h3><p class="sub">${i.w}×${i.h} · ${String(i.kg).replace('.',',')} kg${i.stack>1?' cada · pilha de '+i.stack:''}</p></div></div>`;
  if(u.shop)x+=`<p><b>Preço:</b> ${u.pr} conchas${u.lot>1?' (×'+u.lot+')':''}</p>`;else if(S_)x+=canSell(S_,id)?`<p><b>Vende por:</b> ${sellPrice(S_,id)} conchas${u.n>1?' cada':''}</p>`:'<p class="mut">Esta loja não compra isso.</p>';
- if(!u.shop&&u.n>1)x+=`<p class="sub">Você tem ${u.n} nesta pilha.</p>`;x+=`<p>${itemDesc(id)}</p>`;const us=usedIn(id);if(us.length)x+=`<p class="mut">Usado em: ${us.join(', ')}.</p>`;return x}
+ if(!u.shop&&u.n>1)x+=`<p class="sub">Você tem ${u.n} nesta pilha.</p>`;x+=WP[id]&&id!=='punho'?wInfoHTML(u):`<p>${itemDesc(id)}</p>`;const us=usedIn(id);if(us.length)x+=`<p class="mut">Usado em: ${us.join(', ')}.</p>`;return x}
 function drawGridScr(){
  const box=$('ui').firstElementChild;box.classList.add('two','gridv');box.classList.remove('mapv');$('uiMapW').hidden=true;$('uiBody').hidden=false;$('uiDet').hidden=false;
  scr.rows=recRows();let h='';
