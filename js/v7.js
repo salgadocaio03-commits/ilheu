@@ -143,11 +143,11 @@ function bagAdd(id,n,d){
  if(n>0)n=gAdd(bag,id,n,d);hudDirty=true;return n}
 function canTake(id,n){if(isQuest(id))return true;let k=n||1;if(slotFor(id))k--;if(k<=0)return true;
  const g={w:bag.w,h:bag.h,items:bag.items.map(i=>Object.assign({},i))};return gAdd(g,id,k)===0}
-function equip(slot,it){
+function equip(slot,it,noBack){
  if(it){const k=bag.items.indexOf(it);if(k>=0)bag.items.splice(k,1)}
  const old=eq[slot];eq[slot]=it||null;let left=[];
  if(slot==='moch'){const olds=bag.items;bag=mkGrid(...bagDims());bag.items=olds;left=gArrange(bag)}
- if(old&&!gInsert(bag,old))left.push(old);
+ if(old&&!noBack&&!gInsert(bag,old))left.push(old);
  if(left.length){const x=P?P.x:0,y=P?P.y:0;for(const o of left)items.push({id:o.id,n:o.n,d:Object.keys(o.d||{}).length?o.d:undefined,x:x+rnd(-8,8),y:y+rnd(2,10),vx:0,vy:0,z:0,vz:0,t:0,full:true});
   toast('Não coube tudo: algumas coisas caíram no chão.')}
  hudDirty=true;return old}

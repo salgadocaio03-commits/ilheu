@@ -65,7 +65,7 @@ function update(dt){
 }
 function titleCam(rdt){titleA+=rdt*.03;const I1=ISLB[1];cam.x=I1.cx*TS+Math.cos(titleA)*I1.r*TS*.45;cam.y=I1.cy*TS+Math.sin(titleA*1.3)*I1.r*TS*.3}
 function camFollow(rdt){let tx,ty;if(P.lock){tx=P.x+(P.lock.x-P.x)*.35;ty=P.y-8+(P.lock.y-P.y)*.35}else{tx=P.x+P.fx*12;ty=P.y-8+P.fy*10}const k=1-Math.pow(.002,rdt);cam.x+=(tx-cam.x)*k+camKick.x;cam.y+=(ty-cam.y)*k+camKick.y;camKick.x*=Math.pow(.0005,rdt);camKick.y*=Math.pow(.0005,rdt);cam.z+=(1-cam.z)*(1-Math.pow(.02,rdt));if(Math.abs(cam.z-1)<.002)cam.z=1}
-function scrInput(dt){const D=SCR[scr.id];
+function scrInput(dt){const D=SCR[scr.id];if(D.gin&&D.grid&&D.grid(true)&&!scr.wait){D.gin(dt);return}
  if(scr.wait){if(I.p.esc||I.p.back&&lastInput==='kb'){scr.wait=null;drawScr();return}
   if(padNew>=0){const b=padNew;if(b===9||(b>=12&&b<=16)){sfx('deny');return}const a=scr.wait,old=settings.pad[a];for(const k in settings.pad)if(k!==a&&settings.pad[k]===b)settings.pad[k]=old;settings.pad[a]=b;scr.wait=null;saveSettings();sfx('craft');hudDirty=true;drawScr()}return}
  const mapOn=D.map&&D.map();if(mapOn)mapInput(dt);const[dv,dh]=mapOn?[0,0]:navAxes(dt),rows=scr.rows||[];

@@ -84,7 +84,7 @@ function readInput(){
  B={atk:b('atk')||K('KeyJ'),shoot:b('shoot')||K('KeyI'),block:b('block')||K('KeyL'),roll:b('roll')||K('KeyK')||K('Space'),act:b('act')||K('KeyE')||K('Enter'),use:b('use')||K('KeyF'),wswap:b('wswap')||K('KeyZ'),lock:b('lock')||K('KeyU'),grab:b('grab')||K('KeyG'),bag:b('bag')||K('Tab')||K('KeyC'),map:K('KeyM'),pause:bi(9)||K('Escape')||K('KeyP'),build:bi(13)||K('KeyB'),
   prev:bi(14)||K('KeyQ'),next:bi(15)||K('KeyR'),help:K('KeyH'),
   ok:bi(0)||K('KeyE')||K('Enter')||K('Space'),back:bi(1)||K('Escape')||K('Backspace'),alt:bi(3)||K('KeyF'),tabL:bi(4)||K('KeyQ'),tabR:bi(5)||K('KeyR'),up:bi(12)||K('ArrowUp')||K('KeyW'),down:bi(13)||K('ArrowDown')||K('KeyS'),
-  left:bi(14)||K('ArrowLeft')||K('KeyA'),right:bi(15)||K('ArrowRight')||K('KeyD'),start:bi(9)||K('KeyP'),sel:bi(8)||K('Tab')||K('KeyC')||K('KeyM'),esc:K('Escape'),zin:bi(7)||K('KeyX')||K('Equal')||K('NumpadAdd'),zout:bi(6)||K('KeyZ')||K('Minus')||K('NumpadSubtract')};
+  left:bi(14)||K('ArrowLeft')||K('KeyA'),right:bi(15)||K('ArrowRight')||K('KeyD'),start:bi(9)||K('KeyP'),take:bi(2),sel:bi(8)||K('Tab')||K('KeyC')||K('KeyM'),esc:K('Escape'),zin:bi(7)||K('KeyX')||K('Equal')||K('NumpadAdd'),zout:bi(6)||K('KeyZ')||K('Minus')||K('NumpadSubtract')};
  const p={};for(const k in B){p[k]=B[k]&&!prevB[k];if(p[k])buf[k]=true}
  if(pad&&padNew>=0&&lastInput!=='pad'){lastInput='pad';hudDirty=true}
  prevB=B;I={mx,my,rx,ry,rm:Math.hypot(rx,ry),p};kp.clear();

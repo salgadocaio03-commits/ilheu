@@ -57,14 +57,15 @@ function doCraft(r){if(!r||!r.rc)return;const R=r.rc;if(owned(R)||!hasNeed(R.nee
  sfx('craft');rumble(.06,0,.3);applyStats();hudDirty=true;save()}
 
 /* ===== telas ===== */
-let scr=null,lastBagTab=1;
+let scr=null,lastBagTab=0;
 function openScr(id,o){const fr=state==='scr'&&scr?scr.from:state==='dialog'?'play':state;scr=Object.assign({id,tab:0,idx:0,from:fr},o||{});if(id==='bag'&&!(o&&o.tab!==undefined))scr.tab=lastBagTab;state='scr';$('ui').hidden=false;$('dialog').hidden=true;drawScr();sfx('blip')}
 function closeScr(){$('ui').hidden=true;const f=scr&&scr.from;if(scr&&scr.id==='bag')lastBagTab=scr.tab;scr=null;state=f==='title'?'title':'play';buf={};hudDirty=true}
 function backScr(){const D=SCR[scr.id];if(D.parent){const f=scr.from;openScr(D.parent,{from:f})}else closeScr()}
-function drawScr(){if(!scr)return;const D=SCR[scr.id],rows=D.rows();scr.rows=rows;scr.idx=clamp(scr.idx,0,Math.max(0,rows.length-1));
+function drawScr(){if(!scr)return;const D=SCR[scr.id],gm=D.grid&&D.grid(true),rows=gm?[]:D.rows();if(!gm)scr.rows=rows;scr.idx=clamp(scr.idx,0,Math.max(0,rows.length-1));
  $('uiT').textContent=D.title();$('uiW').innerHTML=D.noWallet?'':`${ic('concha')}${coins}`;
  const tl=lastInput==='pad'?chip('LB'):'<b class="k">Q</b>',tr=lastInput==='pad'?chip('RB'):'<b class="k">R</b>',tabs=D.tabs?D.tabs():null;
  $('uiTabs').innerHTML=tabs&&tabs.length>1?tl+tabs.map((t,i)=>`<span class="tab${i===scr.tab?' on':''}" data-t="${i}">${t}</span>`).join('')+tr:'';
+ if(gm){D.grid();return}$('ui').firstElementChild.classList.remove('gridv');
  const box=$('ui').firstElementChild,map=D.map&&D.map(),det=!map&&D.det;box.classList.toggle('two',!!det);box.classList.toggle('mapv',!!map);
  $('uiMapW').hidden=!map;$('uiBody').hidden=!!map;
  if(map)drawMapInto($('uiMapC'));
@@ -80,12 +81,6 @@ const OPT=[['mus','Volume da música'],['sfx','Volume dos efeitos'],['vib','Vibr
 const RMAP=[['atk','Atacar'],['shoot','Atirar'],['block','Bloquear / aparar'],['roll','Esquivar'],['act','Interagir'],['use','Usar item'],['wswap','Trocar de arma'],['lock','Travar mira'],['grab','Recolher'],['bag','Menu do sobrevivente']];
 const row=(o)=>o;
 function bagRows(){const t=scr.tab,out=[];
- if(t===0){
-  const eq=[];for(const c of['espada','lanca','clava'])for(const w of CLS[c])if(tools[w])eq.push(w);for(const id of['estilingue','arco','machado','picareta','vara'])if(tools[id])eq.push(id);for(const id in ARM)if(tools[id])eq.push(id);
-  for(const id of eq){const use=(WP[id]&&curWeapon()===id)||(ARM[id]&&armorId()===id);out.push({cat:'Equipamento',id,k:'eq',h:`${ic(id)}<span class="n">${IT[id].n}${wlvl[id]?' +'+wlvl[id]:''}</span><span class="rt">${use?'<i class="ok">em uso</i>':WP[id]?'nv '+wtier(id):''}</span>`})}
-  const grp=[['Comida e cura',id=>IT[id].eat],['Para colocar',id=>IT[id].place],['Peixes',id=>IT[id].fish],['Materiais',()=>true]],seen=new Set();
-  for(const[cat,f]of grp)for(const id in IT){if(seen.has(id)||!(inv[id]>0)||IT[id].tool||id==='concha')continue;if(!f(id))continue;seen.add(id);out.push({cat,id,k:cat,h:`${ic(id)}<span class="n">${IT[id].n}</span><span class="rt">×${inv[id]}</span>`})}
-  return out}
  if(t===1){for(const[tab,nm]of TABS)for(const R of RC){if(R.tab!==tab||!known[R.id])continue;const o=owned(R),can=!o&&hasNeed(R.need);out.push({cat:nm,rc:R,dis:!o&&!can,h:`${ic(R.id)}<span class="n">${IT[R.id].n}${R.qty?' ×'+R.qty:''}${newRec[R.id]?' <i class="nw">novo</i>':''}</span><span class="rt">${o?'<i class="ok">já tem</i>':can?'<i class="ok">pronto</i>':'<i class="no">falta</i>'}</span>`})}return out}
  if(t===2){
   const gi=GOALS.findIndex(q=>!q.d());out.push({cat:'Objetivo',k:'goal',h:`<span class="n">${gi<0?'O arquipélago é seu':'Objetivo '+(gi+1)+' de '+GOALS.length}</span>`});
@@ -96,10 +91,6 @@ function bagRows(){const t=scr.tab,out=[];
   out.push({cat:'Estatísticas',k:'stats',h:`<span class="n">Resumo da sua jornada</span>`});return out}
  return[]}
 function bagDet(r){const t=scr.tab;
- if(t===0){const id=r.id;let x=`<div class="dh">${icb(id)}<div><h3>${IT[id].n}${wlvl[id]?' +'+wlvl[id]:''}</h3><p class="sub">${r.k==='eq'?'Equipamento':r.cat}${inv[id]?' · você tem '+inv[id]:''}</p></div></div><p>${itemDesc(id)}</p>`;
-  if(WP[id])x+=`<p class="mut">A melhor arma de cada tipo é usada automaticamente. Troque de tipo com ${g('wswap')}.</p>`;
-  if(r.k==='Materiais'||r.k==='Peixes'){const u=usedIn(id);if(u.length)x+=`<p class="mut">Usado em: ${u.join(', ')}.</p>`}
-  if(r.k==='Para colocar')x+=`<p class="mut">${g('ok')} seleciona na barra. Depois, ${g('use')} coloca na sua frente.</p>`;if(r.k==='Comida e cura')x+=`<p class="mut">${g('ok')} come agora.</p>`;if(r.k==='eq'&&WP[id])x+=`<p class="mut">${g('ok')} passa a usar este tipo de arma.</p>`;return x}
  if(t===1){const R=r.rc,id=R.id,o=owned(R);let x=`<div class="dh">${icb(id)}<div><h3>${IT[id].n}${R.qty?' ×'+R.qty:''}</h3><p class="sub">${TABS.find(q=>q[0]===R.tab)[1]}${o?' · você já tem':''}</p></div></div><p>${itemDesc(id)}</p>`;
   if(WP[id])x+=`<p class="mut">Nível ${WP[id].t}: ${['','bom na Ilha do Naufrágio','feito para o Brejo','feito para a Ilha dos Ossos'][WP[id].t]}. Armas abaixo do nível da ilha batem fraco.</p>`;
   x+=`<div class="needs">${needL(R.need)}</div>`;return x}
@@ -113,9 +104,7 @@ function bagDet(r){const t=scr.tab;
    (tk?`<p class="mut">Mais derrotados: ${top(S.kills,3).map(([k,v])=>`${EN[k]?EN[k].n:k} ${v}`).join(' · ')}</p>`:'')+(Object.keys(S.wk).length?`<p class="mut">Armas que mais usou: ${top(S.wk,3).map(([k,v])=>`${IT[k]?IT[k].n:'Punhos'} ${v}`).join(' · ')}</p>`:'')+(Object.keys(S.deaths).length?`<p class="mut">Desmaios: ${top(S.deaths,3).map(([k,v])=>`${EN[k]?EN[k].n:k==='fome'?'fome':k==='veneno'?'veneno':k} ${v}`).join(' · ')}</p>`:'')+
    `<p class="mut">Tempo em cada ilha: ${[1,4,2,3].filter(i=>S.isl[i]).map(i=>ISLB[i].n.replace('Ilha do ','').replace('Ilha dos ','')+' '+tm(S.isl[i])).join(' · ')||'—'}</p>`}}
  return''}
-function bagAct(r){if(!r)return;const t=scr.tab;
- if(t===0){if(r.k==='eq'&&WP[r.id]){const it=bag.items.find(i=>i.id===r.id);if(it)equip(P.ws===2?'a2':'a1',it);else P.ws=eq.a2&&eq.a2.id===r.id?2:1;sfx('blip');toast(`Usando ${IT[curWeapon()].n}`);hudDirty=true}else if(r.k==='Comida e cura'){eat(r.id);hudDirty=true}else if(r.k==='Para colocar'){selId=r.id;hudDirty=true;closeScr();toast(`${IT[r.id].n} na mão. ${g('use')} coloca na sua frente.`)}else sfx('deny')}
- else if(t===1)doCraft(r)}
+function bagAct(r){if(!r)return;if(scr.tab===1)doCraft(r)}
 const SCR={
  bag:{title:()=>'Menu do sobrevivente',tabs:()=>['Mochila','Fabricar','Diário','Mapa'],rows:()=>scr.tab===3?[]:bagRows(),det:bagDet,map:()=>scr.tab===3,act:bagAct,
   alt(r){if(scr.tab===1&&r&&r.rc&&!IT[r.rc.id].tool){for(let i=0;i<4;i++){if(!hasNeed(r.rc.need))break;doCraft(r)}}},
@@ -149,9 +138,6 @@ const SCR={
  cook:{title:()=>'Cozinhar',rows(){return COOK.filter(R=>knownC[R.id]).map(R=>({rc:R,dis:!hasNeed(R.need),h:`${ic(R.id)}<span class="n">${IT[R.id].n}</span><span class="rt">${hasNeed(R.need)?'<i class="ok">pronto</i>':'<i class="no">falta</i>'}</span>`}))},
   det(r){const R=r.rc;return`<div class="dh">${icb(R.id)}<div><h3>${IT[R.id].n}</h3><p class="sub">${inv[R.id]?'Você tem '+inv[R.id]:''}</p></div></div><p>${R.d}</p><div class="needs">${needL(R.need)}</div>`},
   act(r){cookDo(r,1)},alt(r){cookDo(r,5)},hint:()=>`Culinária nível ${sk('culinaria')}. A Dona Nena, no porto, ensina mais receitas.`,foot:()=>`<span>${g('ok')} Cozinhar 1</span><span>${g('alt')} Cozinhar 5</span><span>${g('back')} Sair</span>`},
- chest:{title:()=>'Baú',noWallet:1,tabs:()=>['Guardar','Retirar'],
-  rows(){const g=contGrid(scr.node),st={};for(const i of g.items)st[i.id]=(st[i.id]||0)+i.n;if(scr.tab===0)return Object.keys(IT).filter(id=>(inv[id]||0)>0&&!IT[id].tool&&id!=='fragmento').map(id=>({id,h:`${ic(id)}<span class="n">${IT[id].n}</span><span class="rt">×${inv[id]}${st[id]?' · no baú '+st[id]:''}</span>`}));return Object.keys(st).filter(id=>st[id]>0).map(id=>({id,h:`${ic(id)}<span class="n">${IT[id].n}</span><span class="rt">×${st[id]}</span>`}))},
-  act(r){chestMove(r,1)},alt(r){chestMove(r,999)},empty:'Vazio.',foot:()=>`<span>${g('ok')} Mover 1</span><span>${g('alt')} Mover todos</span><span>${g('back')} Fechar</span>`},
  travel:{title:()=>'Viajar para...',noWallet:1,rows(){return travelDests().map(d=>({d,h:`${ic(d.ic)}<span class="n">${d.n}</span>`}))},
   act(r){if(!r)return;closeScr();travelTo(r.d)},empty:'Você ainda não tem outro lugar para onde viajar. Monte acampamentos nas ilhas.',
   hint:()=>'A viagem leva cerca de uma hora e meia. Sua jangada vai junto.',foot:()=>`<span>${g('ok')} Viajar</span><span>${g('back')} Voltar</span>`},
@@ -159,7 +145,6 @@ const SCR={
   act(r){if(!r)return;if(scr.mode==='new'){if(r.d&&scr.confirm!==r.i){scr.confirm=r.i;sfx('deny');return}closeScr();newGame(r.i)}else{if(!r.d){closeScr();newGame(r.i)}else{closeScr();loadGame(r.d,r.i)}}},
   alt(r){if(!r||!r.d)return;if(scr.confirm!==-r.i){scr.confirm=-r.i;toast('Aperte de novo para apagar este save');return}try{localStorage.removeItem(SKEY(r.i))}catch(e){}scr.confirm=0;sfx('die');titleNote()},
   foot:()=>`<span>${g('ok')} ${scr.mode==='new'?'Começar':'Carregar'}</span>${scr.mode==='new'?'':`<span>${g('alt')} Apagar</span>`}<span>${g('back')} Voltar</span>`}};
-function chestMove(r,n){if(!r)return;const g=contGrid(scr.node);if(scr.tab===0){const q=Math.min(n,inv[r.id]||0);if(!q)return;const l=gAdd(g,r.id,q);gRemove(bag,r.id,q-l);if(l)toast('Não cabe no baú')}else{const q=gRemove(g,r.id,n);if(!q)return;const l=gAdd(bag,r.id,q);if(l){gAdd(g,r.id,l);toast('Não cabe na mochila')}}sfx('pick');hudDirty=true;save()}
 function travelDests(){const out=[],far=(x,y)=>hyp(x-P.x,y-P.y)>120;if(VIL&&flags.metIara&&far(VIL.x,VIL.y+30))out.push({n:'Porto Remendo',x:VIL.x,y:VIL.y+30,ic:'concha'});
  for(const f of furn){if(f.type==='cama'&&far(f.x,f.y))out.push({n:'Sua cama · '+(ISLB[islAt(f.x,f.y)]||{n:'?'}).n,x:f.x,y:f.y+14,ic:'cama'});if(f.type==='acamp'&&far(f.x,f.y))out.push({n:'Acampamento · '+(ISLB[islAt(f.x,f.y)]||{n:'?'}).n,x:f.x,y:f.y+16,ic:'acamp'})}return out}
 function shopDo(r,n){if(!r)return;if(r.sell){const q=Math.min(n,inv[r.id]||0);if(q<=0){sfx('deny');return}inv[r.id]-=q;earn(q*r.pr);sfx('coin');ftext(P.x,P.y-24,`+${q*r.pr} conchas`,'#f6e6d4',8)}
