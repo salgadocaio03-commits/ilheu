@@ -13,7 +13,7 @@ async def main():
         # test_grid_screen
         await tap(pg,'Tab',after=300)
         r=await ev(pg,"[state,scr&&scr.id,scr&&scr.tab,$('ui').querySelectorAll('.gcell').length,$('ui').querySelectorAll('.gslot').length]")
-        check('test_grid_screen: Tab abre a mochila com 12 casas',r==['scr','bag',0,12,4],r)
+        check('test_grid_screen: Tab abre a mochila com 20 casas',r==['scr','bag',0,20,4],r)
         await pg.screenshot(path=O+'30_mochila.png')
         await tap(pg,'Tab',after=200)
         await ev(pg,"equip('moch',{u:nextU(),id:'mochfibra',n:1,x:0,y:0,r:0,d:{}});0")

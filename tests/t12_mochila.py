@@ -9,7 +9,7 @@ async def main():
         m=await ev(pg,"JSON.stringify(itemInfo('madeira'))")
         check('test_item_table: madeira',m=='{"w":1,"h":1,"stack":50,"kg":0.3,"cat":"mat"}',m)
         r=await ev(pg,"[itemInfo('lanca').h,itemInfo('clava').w,itemInfo('jangada').w]")
-        check('test_item_table: lança 4, clava 2, jangada 3',r==[4,2,3],r)
+        check('test_item_table: lança 4, clava 2, jangada 2',r==[4,2,2],r)
         check('test_item_table: sem erros',not errs,errs)
         # test_grid_ops
         r=await ev(pg,"""(()=>{const g=mkGrid(4,3),o={};

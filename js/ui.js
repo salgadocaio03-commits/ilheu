@@ -33,7 +33,7 @@ function hud(){
   setH($('hotbar'),'hot',l.length?l.map(id=>`<div class="slot${id===sel?' on':''}">${ic(id)}<b>${inv[id]}</b></div>`).join(''):`<span class="empty">${P.build?'Fabrique peças de construção no menu':'Comida e itens de colocar aparecem aqui'}</span>`);
   setH($('hl'),'hl',l.length>1?g('prev'):'');setH($('hr'),'hr',l.length>1?g('next'):'');
   setH($('hotname'),'hn',P.build?`<b class="bm">Modo construção</b> ${sel?IT[sel].n+' · ':''}segure ${g('use')} e ande de lado para fazer fileiras · ${g('grab')} recolhe · ${g('build')} sai`:sel?`${IT[sel].n} · ${g('use')} ${IT[sel].eat?'Comer':'Colocar'}`:'');hc.goal=''}
- let pr='';const brk=state==='play'&&enemies.find(e=>e.broken&&!e.dead&&e.state==='stun'&&hyp(e.x-P.x,e.y-P.y)<60);if(brk)pr=`${g('atk')} <b style="color:var(--gold)">Golpe de misericórdia</b>`;else if(P.state!=='dead'&&P.state!=='fish'&&state==='play'){const it=findInteract();if(it)pr=`${g('act')} ${it.l}`;if(!P.boat&&!it||it&&it.k!=='raft'){const{tx,ty}=frontTile(),fn=nodeGrid[ty*W+tx];if(fn&&(ND[fn.type].fur||ND[fn.type].build)&&!fn.gone)pr+=(pr?' &nbsp; ':'')+`${g('grab')} Recolher ${IT[fn.type].n.toLowerCase()}`}if(it&&it.k==='raft')pr+=` &nbsp; ${g('grab')} Recolher jangada`}
+ let pr='';const brk=state==='play'&&enemies.find(e=>e.broken&&!e.dead&&e.state==='stun'&&hyp(e.x-P.x,e.y-P.y)<60);if(brk)pr=`${g('atk')} <b style="color:var(--gold)">Golpe de misericórdia</b>`;else if(P.state!=='dead'&&P.state!=='fish'&&state==='play'){const it=findInteract();if(it)pr=`${g('act')} ${it.l}`;if(!P.boat&&!it||it&&it.k!=='raft'){const{tx,ty}=frontTile(),fn=nodeGrid[ty*W+tx];if(fn&&(ND[fn.type].fur||ND[fn.type].build)&&!fn.gone)pr+=(pr?' &nbsp; ':'')+`${g('grab')} Recolher ${((IT[fn.it]||IT[fn.type]||{n:'isso'}).n).toLowerCase()}`}if(it&&it.k==='raft')pr+=` &nbsp; ${g('grab')} Recolher jangada`}
  const pe_=$('prompt');if(pr){pe_.hidden=false;setH(pe_,'pr',pr)}else pe_.hidden=true;
  const F=P.fish;if(F&&F.ph==='reel'){$('fprog').style.width=(F.prog*100)+'%';$('ften').style.width=(Math.min(1,F.ten)*100)+'%';$('fishui').classList.toggle('surge',F.surge>0);setH($('fhint'),'fh',(F.lbl?F.lbl+' · ':'')+(F.surge>0?`Tranco! Solte ${g('act')}`:`Segure ${g('act')} para puxar`))}
 }
@@ -77,7 +77,7 @@ function drawScr(){if(!scr)return;const D=SCR[scr.id],gm=D.grid&&D.grid(true),ro
  $('uiHint').innerHTML=D.hint?D.hint():'';$('uiFoot').innerHTML=D.foot?D.foot():`<span>${g('ok')} Escolher</span><span>${g('back')} Voltar</span>`}
 $('uiList').addEventListener('click',e=>{const r=e.target.closest('.rc');if(!r||!scr)return;const i=+r.dataset.i;if(i!==scr.idx){scr.idx=i;drawScr();return}const D=SCR[scr.id];if(D.act)D.act(scr.rows[scr.idx]);if(scr)drawScr()});
 $('uiTabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t||!scr)return;scr.tab=+t.dataset.t;scr.idx=0;drawScr()});
-const OPT=[['mus','Volume da música'],['sfx','Volume dos efeitos'],['vib','Vibração do controle'],['raids','Ataques de saqueadores à sua casa']];
+const OPT=[['mus','Volume da música'],['sfx','Volume dos efeitos'],['vib','Vibração do controle'],['raids','Ataques de saqueadores à sua casa'],['guia','Seta-guia apontando o objetivo']];
 const RMAP=[['atk','Atacar'],['shoot','Atirar'],['block','Bloquear / aparar'],['roll','Esquivar'],['act','Interagir'],['use','Usar item'],['wswap','Trocar de arma'],['lock','Travar mira'],['grab','Recolher'],['bag','Menu do sobrevivente']];
 const row=(o)=>o;
 function bagRows(){const t=scr.tab,out=[];
