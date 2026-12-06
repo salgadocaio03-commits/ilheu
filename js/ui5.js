@@ -34,7 +34,7 @@ const MATS=['madeira','pedra','fibra','couro','casco','ferro','osso','pedralua',
 const _chest=SCR.chest;
 SCR.chest=Object.assign({},_chest,{title:()=>scr.node&&scr.node.type==='baugrande'?'Baú grande':'Baú',
  rows(){const r=_chest.rows();if(scr.node.type==='baugrande'&&scr.tab===0&&MATS.some(k=>inv[k]>0))r.unshift({all:1,h:`${ic('baugrande')}<span class="n"><b>Guardar todos os materiais</b></span>`});return r},
- act(r){if(r&&r.all){const st=scr.node.store||(scr.node.store={});let n=0;for(const k of MATS)if(inv[k]>0){st[k]=(st[k]||0)+inv[k];n+=inv[k];inv[k]=0}sfx('pick');toast(`${n} materiais guardados`);hudDirty=true;save();drawScr();return}_chest.act(r)},
+ act(r){if(r&&r.all){const g=contGrid(scr.node);let n=0;for(const k of MATS){const q=inv[k];if(q>0){const l=gAdd(g,k,q);gRemove(bag,k,q-l);n+=q-l}}sfx('pick');toast(`${n} materiais guardados`);hudDirty=true;save();drawScr();return}_chest.act(r)},
  alt(r){if(r&&r.all)return SCR.chest.act(r);_chest.alt(r)}});
 function oldSave(d,i){toast('Esse save é da v0.4. A v0.5 tem um mapa novo e maior, então ele não continua. Comece um jogo novo: o save antigo fica guardado no espaço dele.');openScr('slots',{mode:'new'})}
 SCR.slots.hint=()=>[1,2,3].some(i=>{const d=readSlot(i);return d&&(d.v||0)<5})?'Saves da v0.4 são de um mapa antigo e não continuam na v0.5. Comece um jogo novo: o save antigo fica guardado até você usar o espaço.':'';

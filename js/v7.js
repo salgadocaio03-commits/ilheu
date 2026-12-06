@@ -102,7 +102,7 @@ function gArrange(g){
 function gKg(g){let s=0;for(const it of g.items)s+=it.n*itemInfo(it.id).kg;return s}
 
 /* ===== mochila do jogador, equipamento e peso ===== */
-let bag=mkGrid(4,3),eq={a1:null,a2:null,arm:null,moch:null},questItems={},fullT=-9;
+let dockPages=[],bag=mkGrid(4,3),eq={a1:null,a2:null,arm:null,moch:null},questItems={},fullT=-9;
 const EQS=['a1','a2','arm','moch'];
 const isQuest=id=>itemInfo(id).cat==='quest';
 function hasItem(id){return bag.items.some(i=>i.id===id)||EQS.some(s=>eq[s]&&eq[s].id===id)}
@@ -122,7 +122,7 @@ function mkToolsProxy(){return new Proxy({},{
  has(t,id){return typeof id==='string'&&hasItem(id)},
  ownKeys(){const s=new Set();for(const i of bag.items)if(IT[i.id].tool)s.add(i.id);for(const k of EQS)if(eq[k])s.add(eq[k].id);return[...s]},
  getOwnPropertyDescriptor(t,id){return{value:hasItem(id),enumerable:true,configurable:true,writable:true}}})}
-function resetBag(){bag=mkGrid(4,3);eq={a1:null,a2:null,arm:null,moch:null};questItems={};inv=mkInvProxy();tools=mkToolsProxy()}
+function resetBag(){bag=mkGrid(4,3);eq={a1:null,a2:null,arm:null,moch:null};questItems={};dockPages=[];inv=mkInvProxy();tools=mkToolsProxy()}
 
 function bagDims(){const b=eq.moch&&BAGS[eq.moch.id];return b?[b[0],b[1]]:[4,3]}
 function kgNow(){let s=gKg(bag);for(const k of EQS)if(eq[k])s+=itemInfo(eq[k].id).kg;return s}
@@ -153,9 +153,59 @@ function equip(slot,it){
  hudDirty=true;return old}
 function unequip(slot){return equip(slot,null)}
 function curItem(){if(!P)return null;return(P.ws===2?eq.a2||eq.a1:eq.a1||eq.a2)||null}
-/* carregar save v5 (provisório: a etapa 4 troca pela conversão completa) */
-function loadBag5(d){for(const k in d.tools||{})if(d.tools[k]&&IT[k])bagAdd(k,1,WP[k]&&d.wlvl&&d.wlvl[k]?{sh:d.wlvl[k]}:null);
- for(const k in d.inv||{})if(IT[k]&&d.inv[k]>0){const l=bagAdd(k,d.inv[k]);if(l)dropFull(k,l)}}
 /* equipa uma arma na Arma 1 (usado nos testes e no modo dev) */
 function wield(id){let it=bag.items.find(i=>i.id===id);if(!it&&!EQS.some(s=>eq[s]&&eq[s].id===id))it={u:nextU(),id,n:1,x:0,y:0,r:0,d:{}};
  if(it)equip('a1',it);else P.ws=eq.a2&&eq.a2.id===id?2:1;if(it)P.ws=1;hudDirty=true}
+
+/* ===== baús em grade, baú do cais, save v6 e conversão do v5 ===== */
+const CONT={arca:[8,6],baugrande:[10,8],baucais:[10,8],bau:[6,4],trouxasaq:[4,3]};
+function contGrid(n){if(n.type==='baucais'){if(!dockPages.length)dockPages.push(mkGrid(10,8));return dockPages[Math.min(n.page||0,dockPages.length-1)]}
+ if(!n.grid){const c=CONT[n.type]||[6,4];n.grid=mkGrid(c[0],c[1])}return n.grid}
+/* o cais nunca recusa: abre uma página nova quando precisa */
+function dockAdd(id,n,d,pages){pages=pages||dockPages;
+ for(const g of pages){if(n<=0)break;n=gAdd(g,id,n,d)}
+ while(n>0){const g=mkGrid(10,8);pages.push(g);const l=gAdd(g,id,n,d);if(l===n)break;n=l}return 0}
+const serIt=i=>[i.id,i.n,i.x,i.y,i.r,Object.keys(i.d||{}).length?i.d:0];
+const deIt=a=>({u:nextU(),id:a[0],n:a[1],x:a[2],y:a[3],r:a[4],d:a[5]?Object.assign({},a[5]):{}});
+function serGrid(g){return{w:g.w,h:g.h,items:g.items.map(serIt)}}
+function deGrid(o){if(!o)return null;return{w:o.w,h:o.h,items:(o.items||[]).filter(a=>IT[a[0]]).map(a=>Array.isArray(a)?deIt(a):a)}}
+function migrate5to6(d0){
+ const d=JSON.parse(JSON.stringify(d0)),inv5=d.inv||{},tl=d.tools||{},wl=d.wlvl||{},pages=[];
+ const own=k=>!!tl[k]&&!!IT[k],mkI=(id,sh)=>({u:nextU(),id,n:1,x:0,y:0,r:0,d:sh?{sh}:{}});
+ const cls=['espada','lanca','clava'],wc=cls.includes(d.p&&d.p.wc)?d.p.wc:'espada',e={a1:null,a2:null,arm:null,moch:mkI('trouxa')},used={};
+ const best=c=>CLS[c].find(w=>own(w));
+ let w=best(wc)||cls.map(best).find(Boolean);if(w){e.a1=mkI(w,wl[w]);used[w]=1}
+ for(const c of cls){if(e.a2)break;const b=best(c);if(b&&!used[b]&&WP[b].set!==(w&&WP[w].set)){e.a2=mkI(b,wl[b]);used[b]=1}}
+ let ba=0;for(const k in ARM)if(own(k)&&ARM[k]>ba){ba=ARM[k];e.arm=mkI(k)}if(e.arm)used[e.arm.id]=1;
+ const g=mkGrid(6,4),q={};
+ for(const k in tl)if(own(k)&&!used[k]){const l=gAdd(g,k,1,WP[k]&&wl[k]?{sh:wl[k]}:null);if(l)dockAdd(k,l,WP[k]&&wl[k]?{sh:wl[k]}:null,pages)}
+ for(const k in inv5){const n=inv5[k]|0;if(!IT[k]||n<=0||k==='concha')continue;if(itemInfo(k).cat==='quest'){q[k]=n;continue}const l=gAdd(g,k,n);if(l)dockAdd(k,l,null,pages)}
+ for(const it of gArrange(g))dockAdd(it.id,it.n,Object.keys(it.d).length?it.d:null,pages);
+ for(const f of d.furn||[]){const ex=f[3]||{};if((f[0]==='arca'||f[0]==='baugrande')&&ex.store){const c=CONT[f[0]],cg=mkGrid(c[0],c[1]);
+  for(const k in ex.store){const n=ex.store[k]|0;if(!IT[k]||n<=0)continue;const l=gAdd(cg,k,n);if(l)dockAdd(k,l,null,pages)}delete ex.store;ex.grid=serGrid(cg);f[3]=ex}}
+ d.bag=serGrid(g);d.eq={};for(const k of EQS)d.eq[k]=e[k]?serIt(e[k]):0;d.quest=q;d.dock=pages.map(serGrid);
+ if(d.p)d.p.ws=1;delete d.inv;delete d.tools;delete d.wlvl;if(d.p)delete d.p.wc;d.v=6;return d}
+function saveBag(){const o={bag:serGrid(bag),eq:{},quest:questItems,dock:dockPages.map(serGrid),cont:{}};for(const k of EQS)o.eq[k]=eq[k]?serIt(eq[k]):0;
+ for(const n of nodes)if(n.type==='bau'&&n.grid&&n.grid.items.length)o.cont[key(n)]=serGrid(n.grid);return o}
+function loadBag(d){bag=deGrid(d.bag)||mkGrid(4,3);eq={a1:null,a2:null,arm:null,moch:null};for(const k of EQS)if(d.eq&&d.eq[k])eq[k]=deIt(d.eq[k]);
+ questItems=Object.assign({},d.quest||{});dockPages=(d.dock||[]).map(deGrid);
+ const[w,h]=bagDims();if(bag.w!==w||bag.h!==h){const o=bag.items;bag=mkGrid(w,h);bag.items=o;for(const it of gArrange(bag))dockAdd(it.id,it.n,Object.keys(it.d).length?it.d:null)}
+ for(const n of nodes){if(n.grid&&!n.grid.items.every(i=>i.u))n.grid=deGrid(n.grid);if(n.type==='bau'&&d.cont&&d.cont[key(n)])n.grid=deGrid(d.cont[key(n)])}}
+
+/* baú do cais: sempre aceita tudo (páginas) */
+Object.assign(ND,{baucais:{solid:1,r:7,act:'Abrir',sh:9,mc:'#6e4325'},trouxasaq:{solid:0,r:4,act:'Revirar',sh:4}});
+NLAB.baucais=()=>'Baú do cais';NLAB.trouxasaq=n=>'Revirar trouxa';
+NACT.baucais=n=>{n.page=0;openScr('chest',{node:n})};NACT.trouxasaq=n=>openScr('chest',{node:n});
+const SPTRX=mk(10,8,5,7,r=>{r(1,2,8,5,'#8a6a3a');r(2,1,6,2,'#a8833a');r(2,3,6,1,'#c9a35a');r(4,0,2,2,'#6b4423');r(1,6,8,1,'#5a4024');r(3,4,1,1,'#3a2414');r(6,4,1,1,'#3a2414')});
+DN.baucais=n=>{shadow(n.x,n.y,11,3);spr(SP.baugrande[0],n.x,n.y);return true};
+DN.trouxasaq=n=>{shadow(n.x,n.y,5,2);spr(SPTRX,n.x,n.y);return true};
+function placeDock(){if(!VIL)return;const lx=VIL.lx,ty=VIL.ty;
+ for(let r=0;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=lx+4+dx,y=ty-2+dy,t=tiles[y*W+x];
+  if(t>1&&t!==14&&!nodeGrid[y*W+x]&&!(typeof PROPS!=='undefined'&&PROPS.some(p=>p.tx===x&&p.ty===y))){addNode('baucais',x,y);return}}}
+if(typeof genCity==='function'){const _genCity7=genCity;genCity=function(){const r=_genCity7.apply(this,arguments);try{placeDock()}catch(e){console.warn(e)}return r}}
+
+/* trouxa de saqueador: guarda o saque, some em 300 s ou quando esvazia */
+function raiderBundle(e,loot){if(!loot.length)return false;let tx=Math.floor(e.x/TS),ty=Math.floor(e.y/TS);
+ for(let r=0;r<3&&nodeGrid[ty*W+tx];r++){tx+=r%2?1:-1}if(nodeGrid[ty*W+tx])return false;
+ const n=addNode('trouxasaq',tx,ty,0,{born:T});const g=contGrid(n);for(const[id,q]of loot){const l=gAdd(g,id,q);if(l)drop(id,e.x,e.y-4,l)}return true}
+function v7Tick(dt){for(let i=nodes.length-1;i>=0;i--){const n=nodes[i];if(n.type==='trouxasaq'&&(T-n.born>300||(n.grid&&!n.grid.items.length&&!(state==='scr'&&scr.node===n))))removeNode(n)}}

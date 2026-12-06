@@ -150,7 +150,7 @@ const SCR={
   det(r){const R=r.rc;return`<div class="dh">${icb(R.id)}<div><h3>${IT[R.id].n}</h3><p class="sub">${inv[R.id]?'Você tem '+inv[R.id]:''}</p></div></div><p>${R.d}</p><div class="needs">${needL(R.need)}</div>`},
   act(r){cookDo(r,1)},alt(r){cookDo(r,5)},hint:()=>`Culinária nível ${sk('culinaria')}. A Dona Nena, no porto, ensina mais receitas.`,foot:()=>`<span>${g('ok')} Cozinhar 1</span><span>${g('alt')} Cozinhar 5</span><span>${g('back')} Sair</span>`},
  chest:{title:()=>'Baú',noWallet:1,tabs:()=>['Guardar','Retirar'],
-  rows(){const st=scr.node.store||(scr.node.store={});if(scr.tab===0)return Object.keys(IT).filter(id=>(inv[id]||0)>0&&!IT[id].tool&&id!=='fragmento').map(id=>({id,h:`${ic(id)}<span class="n">${IT[id].n}</span><span class="rt">×${inv[id]}${st[id]?' · no baú '+st[id]:''}</span>`}));return Object.keys(st).filter(id=>st[id]>0).map(id=>({id,h:`${ic(id)}<span class="n">${IT[id].n}</span><span class="rt">×${st[id]}</span>`}))},
+  rows(){const g=contGrid(scr.node),st={};for(const i of g.items)st[i.id]=(st[i.id]||0)+i.n;if(scr.tab===0)return Object.keys(IT).filter(id=>(inv[id]||0)>0&&!IT[id].tool&&id!=='fragmento').map(id=>({id,h:`${ic(id)}<span class="n">${IT[id].n}</span><span class="rt">×${inv[id]}${st[id]?' · no baú '+st[id]:''}</span>`}));return Object.keys(st).filter(id=>st[id]>0).map(id=>({id,h:`${ic(id)}<span class="n">${IT[id].n}</span><span class="rt">×${st[id]}</span>`}))},
   act(r){chestMove(r,1)},alt(r){chestMove(r,999)},empty:'Vazio.',foot:()=>`<span>${g('ok')} Mover 1</span><span>${g('alt')} Mover todos</span><span>${g('back')} Fechar</span>`},
  travel:{title:()=>'Viajar para...',noWallet:1,rows(){return travelDests().map(d=>({d,h:`${ic(d.ic)}<span class="n">${d.n}</span>`}))},
   act(r){if(!r)return;closeScr();travelTo(r.d)},empty:'Você ainda não tem outro lugar para onde viajar. Monte acampamentos nas ilhas.',
@@ -159,7 +159,7 @@ const SCR={
   act(r){if(!r)return;if(scr.mode==='new'){if(r.d&&scr.confirm!==r.i){scr.confirm=r.i;sfx('deny');return}closeScr();newGame(r.i)}else{if(!r.d){closeScr();newGame(r.i)}else{closeScr();loadGame(r.d,r.i)}}},
   alt(r){if(!r||!r.d)return;if(scr.confirm!==-r.i){scr.confirm=-r.i;toast('Aperte de novo para apagar este save');return}try{localStorage.removeItem(SKEY(r.i))}catch(e){}scr.confirm=0;sfx('die');titleNote()},
   foot:()=>`<span>${g('ok')} ${scr.mode==='new'?'Começar':'Carregar'}</span>${scr.mode==='new'?'':`<span>${g('alt')} Apagar</span>`}<span>${g('back')} Voltar</span>`}};
-function chestMove(r,n){if(!r)return;const st=scr.node.store||(scr.node.store={});if(scr.tab===0){const q=Math.min(n,inv[r.id]||0);if(!q)return;inv[r.id]-=q;st[r.id]=(st[r.id]||0)+q}else{const q=Math.min(n,st[r.id]||0);if(!q)return;st[r.id]-=q;if(!st[r.id])delete st[r.id];inv[r.id]=(inv[r.id]||0)+q}sfx('pick');hudDirty=true;save()}
+function chestMove(r,n){if(!r)return;const g=contGrid(scr.node);if(scr.tab===0){const q=Math.min(n,inv[r.id]||0);if(!q)return;const l=gAdd(g,r.id,q);gRemove(bag,r.id,q-l);if(l)toast('Não cabe no baú')}else{const q=gRemove(g,r.id,n);if(!q)return;const l=gAdd(bag,r.id,q);if(l){gAdd(g,r.id,l);toast('Não cabe na mochila')}}sfx('pick');hudDirty=true;save()}
 function travelDests(){const out=[],far=(x,y)=>hyp(x-P.x,y-P.y)>120;if(VIL&&flags.metIara&&far(VIL.x,VIL.y+30))out.push({n:'Porto Remendo',x:VIL.x,y:VIL.y+30,ic:'concha'});
  for(const f of furn){if(f.type==='cama'&&far(f.x,f.y))out.push({n:'Sua cama · '+(ISLB[islAt(f.x,f.y)]||{n:'?'}).n,x:f.x,y:f.y+14,ic:'cama'});if(f.type==='acamp'&&far(f.x,f.y))out.push({n:'Acampamento · '+(ISLB[islAt(f.x,f.y)]||{n:'?'}).n,x:f.x,y:f.y+16,ic:'acamp'})}return out}
 function shopDo(r,n){if(!r)return;if(r.sell){const q=Math.min(n,inv[r.id]||0);if(q<=0){sfx('deny');return}inv[r.id]-=q;earn(q*r.pr);sfx('coin');ftext(P.x,P.y-24,`+${q*r.pr} conchas`,'#f6e6d4',8)}
@@ -196,8 +196,8 @@ const SKEY=i=>'ilheu-v3-slot'+i;
 function encExp(){let s='';for(let i=0;i<explored.length;i+=8){let b=0;for(let k=0;k<8;k++)if(explored[i+k])b|=1<<k;s+=String.fromCharCode(b)}return btoa(s)}
 function decExp(str){try{const s=atob(str),mc=mapCv.getContext('2d');for(let i=0;i<s.length;i++){const b=s.charCodeAt(i);if(!b)continue;for(let k=0;k<8;k++){const j=i*8+k;if(b&(1<<k)&&j<explored.length){explored[j]=1;paintTile(mc,j%W,Math.floor(j/W))}}}}catch(e){}}
 function saveData(){const fl=[];for(let i=0;i<floorG.length;i++)if(floorG[i])fl.push(i);
- return{v:5,seed,dayT,day,T,pt:playTime,p:{x:P.x,y:P.y,hp:P.hp,fome:P.fome,wc:P.wc,boat:P.boat},inv,tools,flags,coins,skills,wlvl,buffs,contracts,opened,readN,spawn:spawnPoint,raft,weather:{from:weather.from,to:weather.to},
-  known,knownC,newRec,stats,furn:furn.map(f=>[f.type,f.tx,f.ty,FX(f)]),floors:fl,animals:animals.map(a=>[a.x,a.y,a.hx,a.hy]),exp:encExp(),isl:islAt(P.x,P.y),at:Date.now()}}
+ return Object.assign(saveBag(),{v:6,seed,dayT,day,T,pt:playTime,p:{x:P.x,y:P.y,hp:P.hp,fome:P.fome,ws:P.ws,boat:P.boat},flags,coins,skills,buffs,contracts,opened,readN,spawn:spawnPoint,raft,weather:{from:weather.from,to:weather.to},
+  known,knownC,newRec,stats,furn:furn.map(f=>[f.type,f.tx,f.ty,FX(f)]),floors:fl,animals:animals.map(a=>[a.x,a.y,a.hx,a.hy]),exp:encExp(),isl:islAt(P.x,P.y),at:Date.now()})}
 function save(){if(!P||state==='title')return;try{localStorage.setItem(SKEY(slot),JSON.stringify(saveData()));localStorage.setItem('ilheu-v3-last',String(slot))}catch(e){}}
 function exportSave(){save();let txt='';try{txt=localStorage.getItem(SKEY(slot))||JSON.stringify(saveData())}catch(e){txt=JSON.stringify(saveData())}
  let ok=false;try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}
@@ -213,15 +213,15 @@ function newGame(i){unlock();slot=i||1;seed=(Math.random()*1e9)|0;genWorld(seed)
  known={};knownC={};newRec={};stats=mkStats();for(const id of START_KNOWN)known[id]=1;for(const id of START_COOK)knownC[id]=1;
  P=mkPlayer(startPt.x,startPt.y);spawnPoint={x:P.x,y:P.y};begin();startWorld();explore();save();
  dialog('Ilhéu',`Você acorda na areia, ao lado dos destroços do hidroavião. A cabeça lateja e o rádio não responde.<br><br>Vá com calma: a praia é segura, e a ilha fica mais perigosa conforme a trilha entra no interior. Novas receitas aparecem conforme você joga.<br><br>${lastInput==='pad'?`Menu do sobrevivente no ${chip(BTN[settings.pad.bag])}, pausa no ${chip('Start')}.`:'Menu do sobrevivente no <b class="k">Tab</b>, mapa no <b class="k">M</b>, pausa no <b class="k">Esc</b>.'}`)}
-function loadGame(d,i){if((d.v||0)<5){oldSave(d,i);return}unlock();slot=i;seed=d.seed;genWorld(seed);resetBag();flags=d.flags||{};coins=d.coins||0;skills=d.skills||{};wlvl=d.wlvl||{};buffs=d.buffs||{};contracts=d.contracts||[];opened=d.opened||{};readN=d.readN||{};
+function loadGame(d,i){if((d.v||0)<5){oldSave(d,i);return}const mig=d.v<6;if(mig)d=migrate5to6(d);unlock();slot=i;seed=d.seed;genWorld(seed);resetBag();flags=d.flags||{};coins=d.coins||0;skills=d.skills||{};wlvl={};buffs=d.buffs||{};contracts=d.contracts||[];opened=d.opened||{};readN=d.readN||{};
  furn=[];raft=d.raft||null;day=d.day||1;dayT=d.dayT||0;T=d.T||0;playTime=d.pt||0;lastHour=-1;weather.from=d.weather?d.weather.from:-1;weather.to=d.weather?d.weather.to:-1;weather.rain=0;
  known=d.known||{};knownC=d.knownC||{};newRec=d.newRec||{};stats=Object.assign(mkStats(),d.stats||{});
  if(!d.v||d.v<4){for(const R of RC)known[R.id]=1;for(const c of COOK)knownC[c.id]=1;newRec={};if(flags.boss1){flags.iara2=1}if(flags.boss2||inv.ferro||tools.espadaferro||tools.lancaferro)flags.ruteT2=1;if(flags.boss3||tools.martelo)flags.ruteT3=1;flags.metNena=1;flags.metTiao=1;flags.wreck=1;for(const k of['pedra','couro','casco','ferro','osso','pedralua','fibra','madeira'])if(inv[k])flags['got_'+k]=1}
  known.jangada=1;
- P=mkPlayer(d.p.x,d.p.y);P.fome=d.p.fome;loadBag5(d);P.boat=!!(d.p.boat&&raft);spawnPoint=d.spawn||{x:startPt.x,y:startPt.y};
+ P=mkPlayer(d.p.x,d.p.y);P.fome=d.p.fome;P.ws=d.p.ws===2?2:1;P.boat=!!(d.p.boat&&raft);spawnPoint=d.spawn||{x:startPt.x,y:startPt.y};
  for(const[t,x,y,ex]of d.furn||[])placeFurn(t,x,y,ex||FURNX(t));for(const k of d.floors||[])floorG[k]=1;animals=(d.animals||[]).map(([x,y,hx,hy])=>({type:'galinha',x,y,hx,hy,r:3,t:0,st:'walk',vx:0,vy:0,f:1}));
- for(const n of nodes)if(n.type==='bau'&&opened[key(n)])n.open=true;if(d.exp)decExp(d.exp);
- begin();startWorld();P.hp=Math.min(d.p.hp,P.maxHp);P.isl=islAt(P.x,P.y);applyStats();toast(d.v<4?`Bem-vindo à v0.4! Seu save da v0.3 veio com todas as receitas liberadas.`:`Dia ${day}. Bem-vindo de volta.`)}
+ for(const n of nodes)if(n.type==='bau'&&opened[key(n)])n.open=true;loadBag(d);if(d.exp)decExp(d.exp);
+ begin();startWorld();P.hp=Math.min(d.p.hp,P.maxHp);P.isl=islAt(P.x,P.y);applyStats();toast(mig?`Bem-vindo à v0.7! Suas coisas foram para a mochila${dockPages.length?' e o que não coube está no <b>Baú do cais</b>, no Porto Remendo':''}.`:`Dia ${day}. Bem-vindo de volta.`)}
 function toTitle(){state='title';$('hud').hidden=true;$('title').hidden=false;P=null;resetRun();npcs=[];animals=[];bossBar(null);genWorld(12345);titleNote();MU.want='titulo'}
 let tFocus=0;
 function titleBtns(){return['bCont','bSlots','bNew','bHelp','bImp'].map($).filter(b=>!b.hidden)}
