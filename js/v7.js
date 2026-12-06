@@ -209,3 +209,8 @@ function raiderBundle(e,loot){if(!loot.length)return false;let tx=Math.floor(e.x
  for(let r=0;r<3&&nodeGrid[ty*W+tx];r++){tx+=r%2?1:-1}if(nodeGrid[ty*W+tx])return false;
  const n=addNode('trouxasaq',tx,ty,0,{born:T});const g=contGrid(n);for(const[id,q]of loot){const l=gAdd(g,id,q);if(l)drop(id,e.x,e.y-4,l)}return true}
 function v7Tick(dt){for(let i=nodes.length-1;i>=0;i--){const n=nodes[i];if(n.type==='trouxasaq'&&(T-n.born>300||(n.grid&&!n.grid.items.length&&!(state==='scr'&&scr.node===n))))removeNode(n)}}
+
+/* ===== material: mochila + baús a até 80 px (5 tiles) ===== */
+function nearChests(){if(!P)return[];const o=[];for(const n of nodes)if((n.type==='arca'||n.type==='baugrande'||n.type==='baucais')&&hyp(n.x-P.x,n.y-P.y)<=80){if(n.type==='baucais')o.push(...(dockPages.length?dockPages:[contGrid(n)]));else o.push(contGrid(n))}return o}
+function matCount(id){let n=inv[id]||0;for(const g of nearChests())n+=gCount(g,id);return n}
+function matUse(id,n){if(matCount(id)<n)return false;n-=gRemove(bag,id,n);for(const g of nearChests()){if(n<=0)break;n-=gRemove(g,id,n)}hudDirty=true;return true}

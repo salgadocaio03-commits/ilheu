@@ -40,10 +40,10 @@ function hud(){
 
 /* ===== helpers de receita ===== */
 const needH=need=>Object.entries(need).map(([k,v])=>{const have=k==='peixe'?fishCount():(inv[k]||0);return`<span class="${have>=v?'ok':'no'}">${k==='peixe'?ic('tainha')+'peixe ':ic(k)}${have}/${v}</span>`}).join('');
-const needL=need=>Object.entries(need).map(([k,v])=>{const have=k==='peixe'?fishCount():(inv[k]||0);return`<div class="nl ${have>=v?'ok':'no'}">${k==='peixe'?ic('tainha'):ic(k)}<span>${k==='peixe'?'Qualquer peixe':IT[k].n}</span><b>${have}/${v}</b></div>`}).join('');
+const needL=need=>Object.entries(need).map(([k,v])=>{const have=k==='peixe'?fishCount():matCount(k);return`<div class="nl ${have>=v?'ok':'no'}">${k==='peixe'?ic('tainha'):ic(k)}<span>${k==='peixe'?'Qualquer peixe':IT[k].n}</span><b>${have}/${v}</b></div>`}).join('');
 const fishCount=()=>FISHL.reduce((a,f)=>a+(inv[f]||0),0);
-function hasNeed(need){for(const k in need){const have=k==='peixe'?fishCount():(inv[k]||0);if(have<need[k])return false}return true}
-function takeNeed(need){for(const k in need){if(k==='peixe'){let n=need[k];for(const f of FISHL.slice().sort((a,b)=>IT[a].v-IT[b].v)){while(n>0&&inv[f]>0){inv[f]--;n--}}}else inv[k]-=need[k]}}
+function hasNeed(need){for(const k in need){const have=k==='peixe'?fishCount():matCount(k);if(have<need[k])return false}return true}
+function takeNeed(need){for(const k in need){if(k==='peixe'){let n=need[k];for(const f of FISHL.slice().sort((a,b)=>IT[a].v-IT[b].v)){while(n>0&&inv[f]>0){inv[f]--;n--}}}else matUse(k,need[k])}}
 const owned=r=>(IT[r.id].tool&&tools[r.id])||(r.id==='jangada'&&(raft||inv.jangada>0));
 const TIPS={lanca:'Lança: estocadas longas, ótima para manter distância.',clava:'Clava: lenta, mas quebra guardas, derruba e enche a postura do inimigo rápido.',estilingue:'Estilingue: RT atira pedras. Mire com o analógico direito.',arco:'Arco: atira flechas, mais forte e mais longe que o estilingue.',vara:'Vara de pesca: fique de frente para a água e aperte o botão de interagir.'};
 const SETN={espada:'Espada',lanca:'Lança',clava:'Clava'};
@@ -53,7 +53,7 @@ function itemDesc(id){const r=RC.find(x=>x.id===id);if(WP[id])return`${SETN[WP[i
 function usedIn(id){return RC.filter(r=>known[r.id]&&r.need[id]).map(r=>IT[r.id].n).concat(COOK.filter(c=>knownC[c.id]&&(c.need[id]||(c.need.peixe&&IT[id].fish))).map(c=>IT[c.id].n))}
 function doCraft(r){if(!r||!r.rc)return;const R=r.rc;if(owned(R)||!hasNeed(R.need)){sfx('deny');return}takeNeed(R.need);delete newRec[R.id];if(stats)stats.craft[R.id]=(stats.craft[R.id]||0)+1;
  if(IT[R.id].tool){const sl=slotFor(R.id),l=bagAdd(R.id,1);if(l)dropFull(R.id,l);toast(sl?`${IT[R.id].n} equipada`:`${IT[R.id].n} pronto${WP[R.id]||ARM[R.id]?' (está na mochila)':''}`);const tip=TIPS[R.id];if(tip&&!flags['tip'+R.id]){flags['tip'+R.id]=1;setTimeout(()=>toast(tip.replace('RT',g('shoot'))),400)}}
- else{inv[R.id]=(inv[R.id]||0)+(R.qty||1);if(IT[R.id].eat||IT[R.id].place)selId=R.id;toast(`${IT[R.id].n}${R.qty?' ×'+R.qty:''} fabricado`);if(IT[R.id].place&&!flags.tipPlace){flags.tipPlace=1;setTimeout(()=>toast(`Para colocar: feche o menu, escolha na barra com ${g('prev')}${g('next')} e aperte ${g('use')}. Para várias peças, use o modo construção (${g('build')}).`),500)}}
+ else{const l=bagAdd(R.id,R.qty||1);if(l)dropFull(R.id,l);if(IT[R.id].eat||IT[R.id].place)selId=R.id;toast(`${IT[R.id].n}${R.qty?' ×'+R.qty:''} fabricado`);if(IT[R.id].place&&!flags.tipPlace){flags.tipPlace=1;setTimeout(()=>toast(`Para colocar: feche o menu, escolha na barra com ${g('prev')}${g('next')} e aperte ${g('use')}. Para várias peças, use o modo construção (${g('build')}).`),500)}}
  sfx('craft');rumble(.06,0,.3);applyStats();hudDirty=true;save()}
 
 /* ===== telas ===== */
@@ -168,7 +168,7 @@ function shopDo(r,n){if(!r)return;if(r.sell){const q=Math.min(n,inv[r.id]||0);if
   if(id.startsWith('up:')){spend(r.pr);flags[id.slice(3)]=1;toast(UPG[id.slice(3)].n+': '+UPG[id.slice(3)].d);sfx('craft');hudDirty=true;save();return}
   if(IT[id].tool){if(tools[id]){sfx('deny');return}spend(r.pr);tools[id]=true;const tip=TIPS[id];if(tip&&!flags['tip'+id]){flags['tip'+id]=1;setTimeout(()=>toast(tip),300)}}
   else{const k=Math.min(n,Math.floor(coins/r.pr));spend(k*r.pr);give(id,k*r.q,true);if(IT[id].eat||IT[id].place)selId=id}sfx('coin')}hudDirty=true}
-function cookDo(r,n){if(!r)return;let made=0;for(let i=0;i<n;i++){if(!hasNeed(r.rc.need))break;takeNeed(r.rc.need);const q=sk('culinaria')>=10?2:1;inv[r.rc.id]=(inv[r.rc.id]||0)+q;made+=q;xp('culinaria',6)}if(!made){sfx('deny');return}
+function cookDo(r,n){if(!r)return;let made=0;for(let i=0;i<n;i++){if(!hasNeed(r.rc.need))break;takeNeed(r.rc.need);const q=sk('culinaria')>=10?2:1;{const l=bagAdd(r.rc.id,q);if(l)dropFull(r.rc.id,l)}made+=q;xp('culinaria',6)}if(!made){sfx('deny');return}
  const first=!flags.cooked;flags.cooked=true;if(stats)stats.cook+=made;selId=r.rc.id;sfx('craft');burst(P.x,P.y-10,'#ffb340',10,40,1);toast(`Você cozinhou ${made}× ${IT[r.rc.id].n}`);if(first)setTimeout(()=>learnEv('cooked','De barriga cheia, dá pra pensar num lugar pra dormir.'),900);hudDirty=true;save()}
 
 /* ===== diálogo ===== */

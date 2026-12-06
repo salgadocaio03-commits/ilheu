@@ -67,5 +67,13 @@ async def main():
         r=await ev(pg,"(()=>{const a=curWeapon();eq.a1.d.sh=0;const d0=wdmg();eq.a1.d.sh=2;const d2=wdmg();eq.a1.d.sh=0;return [a,Math.round(d2/d0*1000)/1000]})()")
         check('test_weapons_equip: afiado +24%',r==['espada',1.24],r)
         check('etapa 3: sem erros',not errs,errs)
+        # test_craft_from_chest
+        r=await ev(pg,"""(()=>{resetBag();items.length=0;known.jangada=1;known.bandagem=1;const tx=Math.floor(P.x/16)+2,ty=Math.floor(P.y/16);
+          const a=placeFurn('arca',tx,ty,{});const g=contGrid(a);gAdd(g,'madeira',14);gAdd(g,'fibra',8);
+          const o={mc:matCount('madeira')};doCraft({rc:RC.find(R=>R.id==='jangada')});o.chest=g.items.length;o.raft=gCount(bag,'jangada');
+          gAdd(bag,'pedra',999);const R=RC.find(R=>R.id==='bandagem');for(const k in R.need)gAdd(g,k,R.need[k]);doCraft({rc:R});
+          o.ground=items.some(i=>i.id==='bandagem');o.chest2=g.items.length;return o})()""")
+        check('test_craft_from_chest',r=={'mc':14,'chest':0,'raft':1,'ground':True,'chest2':0},r)
+        check('etapa 5: sem erros',not errs,errs)
         await b.close()
 run(main)
