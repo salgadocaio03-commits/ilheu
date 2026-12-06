@@ -383,7 +383,7 @@ function interactWith(it){
  if(it.k==='capy'){sfx('heart');burst(it.c.x,it.c.y-10,'#ff8aa8',5,20);ftext(it.c.x,it.c.y-18,'♥','#ff8aa8',11);it.c.st='sit';it.c.t=6;if(!flags.capy){flags.capy=1;toast('A capivara aprova.')}return}
  const n=it.n;
  if(NACT[n.type]){NACT[n.type](n);return}
- if(n.type==='bush'){const k=ri(2,3)*(sk('coleta')>=10?2:1);n.empty=true;n.regrowAt=T+ND.bush.regrow;give('baga',k);xp('coleta',2);n.shake=.2;shaking.add(n);burst(n.x,n.y-6,'#d8345f',5,40,1);if(Math.random()<.1+(sk('coleta')>=5?.1:0))give(pick(['sem_milho','sem_abobora','sem_mandioca']),1)}
+ if(n.type==='bush'){const k=ri(1,2)*(sk('coleta')>=10?2:1);n.empty=true;n.regrowAt=T+ND.bush.regrow;give('baga',k);xp('coleta',2);n.shake=.2;shaking.add(n);burst(n.x,n.y-6,'#d8345f',5,40,1);if(Math.random()<.1+(sk('coleta')>=5?.1:0))give(pick(['sem_milho','sem_abobora','sem_mandioca']),1)}
  else if(n.type==='pebble'){n.gone=true;n.regrowAt=T+ND.pebble.regrow;give('pedra',1);xp('coleta',1)}
  else if(n.type==='mushroom'){n.gone=true;n.regrowAt=T+ND.mushroom.regrow;give('cogumelo',ri(1,2));xp('coleta',2)}
  else if(n.type==='fogueira')openScr('cook');

@@ -19,6 +19,7 @@ async def main():
         await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
         # seta: objetivo no porto, ainda na ilha inicial
         await ev(pg,"wield('espada');flags.cooked=1;flags.wreck=1;placeFurn('cama',Math.floor(P.x/16)+3,Math.floor(P.y/16));flags.raftPlaced=0;known.jangada=1")
+        await ev(pg,"settings.guia=true;0")
         await pg.wait_for_timeout(600); print('guia sem jangada',await ev(pg,"JSON.stringify(calcGuide()&&{lab:calcGuide().lab,fin:calcGuide().fin.lab})"),'goal',await ev(pg,"GOALS[goalIdx].t().slice(0,40)"))
         await ev(pg,"(()=>{for(let r=20;r<400;r+=8)for(let a=0;a<6.28;a+=.3){const x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(tileAt(x,y)===1){raft={x,y};flags.raftPlaced=1;return}}})()"); await pg.wait_for_timeout(700)
         print('guia com jangada',await ev(pg,"JSON.stringify({lab:calcGuide().lab,goal:GOALS[goalIdx].t().slice(0,30)})")); await pg.screenshot(path=O+'01_seta_jangada.png')

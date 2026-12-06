@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ilhéu — v0.6</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: sobrevivência aconchegante que vai ficando sombria, combate de peso
    IDEA: um cartucho 16-bit de arquipélago rodando no navegador
@@ -260,6 +260,11 @@ i.nw,.nb{background:#c89a50;color:#1e1608;border-radius:2px}
 .gpg{font-size:12px;color:var(--mute)}.gpg .gbtn{padding:0 6px}
 .grec{display:grid;gap:4px;max-width:300px}
 .gmsg{color:#a8321e!important;font-weight:bold}
+
+/* v0.7.2 · letra mais legível: Nunito no texto, letra de pixel só nos títulos */
+html,body,button,input,textarea,select{font-family:'Nunito',system-ui,sans-serif;font-weight:600}
+h1,h2{font-family:'Pixelify Sans',ui-monospace,monospace}
+b,strong{font-weight:800}
 </style>
 </head>
 <body>
@@ -287,7 +292,7 @@ i.nw,.nb{background:#c89a50;color:#1e1608;border-radius:2px}
 <div id="area"><b id="areaN"></b><span id="areaS"></span></div>
 <div id="vig"></div>
 <div id="title">
- <h1>Ilhéu<small>v0.7.1</small></h1>
+ <h1>Ilhéu<small>v0.7.2</small></h1>
  <p class="sub">Sobreviva ao naufrágio, siga as trilhas para o interior das ilhas e encontre abrigo em Porto Remendo.</p>
  <div class="btns"><button id="bCont" class="main" hidden>Continuar</button><button id="bSlots" hidden>Jogos salvos</button><button id="bNew">Novo jogo</button><button id="bHelp">Controles</button><button id="bImp">Importar save</button></div>
  <p class="note" id="tnote"></p>
@@ -299,22 +304,22 @@ i.nw,.nb{background:#c89a50;color:#1e1608;border-radius:2px}
 <div id="dead" class="modal" hidden><div class="box panel" style="text-align:center"><h2>Você desmaiou</h2><p>Você acorda no último lugar onde descansou. Nada foi perdido.</p><div class="foot" style="justify-content:center" id="xfoot"></div></div></div>
 <div id="fade"></div>
 </div>
-<script src="js/core.js?v=0.7.1"></script>
-<script src="js/data.js?v=0.7.1"></script>
-<script src="js/data5.js?v=0.7.1"></script>
-<script src="js/sprites.js?v=0.7.1"></script>
-<script src="js/world.js?v=0.7.1"></script>
-<script src="js/entities.js?v=0.7.1"></script>
-<script src="js/city.js?v=0.7.1"></script>
-<script src="js/fish.js?v=0.7.1"></script>
-<script src="js/foes.js?v=0.7.1"></script>
-<script src="js/v6.js?v=0.7.1"></script>
-<script src="js/render.js?v=0.7.1"></script>
-<script src="js/v66.js?v=0.7.1"></script>
-<script src="js/v7.js?v=0.7.1"></script>
-<script src="js/ui.js?v=0.7.1"></script>
-<script src="js/ui5.js?v=0.7.1"></script>
-<script src="js/ui7.js?v=0.7.1"></script>
-<script src="js/main.js?v=0.7.1"></script>
+<script src="js/core.js?v=0.7.2"></script>
+<script src="js/data.js?v=0.7.2"></script>
+<script src="js/data5.js?v=0.7.2"></script>
+<script src="js/sprites.js?v=0.7.2"></script>
+<script src="js/world.js?v=0.7.2"></script>
+<script src="js/entities.js?v=0.7.2"></script>
+<script src="js/city.js?v=0.7.2"></script>
+<script src="js/fish.js?v=0.7.2"></script>
+<script src="js/foes.js?v=0.7.2"></script>
+<script src="js/v6.js?v=0.7.2"></script>
+<script src="js/render.js?v=0.7.2"></script>
+<script src="js/v66.js?v=0.7.2"></script>
+<script src="js/v7.js?v=0.7.2"></script>
+<script src="js/ui.js?v=0.7.2"></script>
+<script src="js/ui5.js?v=0.7.2"></script>
+<script src="js/ui7.js?v=0.7.2"></script>
+<script src="js/main.js?v=0.7.2"></script>
 </body>
 </html>
