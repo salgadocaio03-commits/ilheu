@@ -24,7 +24,7 @@ function ambient(dt){
  if(stats){const il=islAt(P.x,P.y);if(il&&!P.boat)stats.isl[il]=(stats.isl[il]||0)+dt}
  if((tick.sch=(tick.sch||0)-dt)<=0){tick.sch=rnd(20,40);schools=schools.filter(c=>T-c.t<150);if(schools.length<3){for(let i=0;i<14;i++){const a=Math.random()*6.283,r=rnd(60,300),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,t=tileAt(x,y);if(t!==1&&t!==7&&!(t===0&&Math.random()<.4))continue;let land=false;for(const[ox,oy]of[[24,0],[-24,0],[0,24],[0,-24],[40,0],[-40,0],[0,40],[0,-40]]){const q=tileAt(x+ox,y+oy);if(q>=2&&q!==7){land=true;break}}if(land){schools.push({x,y,t:T});break}}}}
  if(buffs.regen>0&&P.state!=='dead')P.hp=Math.min(P.maxHp,P.hp+dt);
- updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);
+ updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);v7Tick(dt);
  for(const n of shaking){n.shake-=dt;if(n.shake<=0){n.shake=0;shaking.delete(n)}}
  if((tick.amb-=dt)<=0){tick.amb=rnd(3.5,7.5);const il=islAt(P.x,P.y),bio=P.boat||!il?'mar':ISLB[il].bio,pool=AMB[bio]||AMB.mar;if(weather.rain<.6||Math.random()<.3)sfx(pick(pool[isNight()?1:0]))}
  if((tick.mood-=dt)<=0){tick.mood=.5;const il=islAt(P.x,P.y);
@@ -38,8 +38,10 @@ function update(dt){
  if(enemies.some(e=>e.dead))enemies=enemies.filter(e=>!e.dead);
  combatT-=dt;for(const e of enemies)if(!EN[e.type].boss&&e.type!=='dummy'&&['chase','tele','atk','swing','swingTele','guard','shoot','rec'].includes(e.state)&&hyp(e.x-P.x,e.y-P.y)<240){combatT=3;break}
  for(const it of items){it.t+=dt;if(it.z>0||it.vz>0){it.vz-=260*dt;it.z+=it.vz*dt;if(it.z<0){it.z=0;it.vz=it.vz<-30?-it.vz*.35:0}}it.x+=it.vx*dt;it.y+=it.vy*dt;const k=1-Math.min(1,dt*4);it.vx*=k;it.vy*=k;
-  if(it.t>.45&&P.state!=='dead'){const dx=P.x-it.x,dy=P.y-5-it.y,d=hyp(dx,dy);if(d<46){const s=70+(46-d)*9;it.x+=dx/d*s*dt;it.y+=dy/d*s*dt;if(d<7){it.gone=true;give(it.id,1)}}}
-  if(it.t>240)it.gone=true}
+  if(it.t>.45&&P.state!=='dead'){const dx=P.x-it.x,dy=P.y-5-it.y,d=hyp(dx,dy),n=it.n||1;
+   if(it.full){if(d<14&&it.id!=='concha'&&canTake(it.id,1)){it.full=false;it.t=.45}}
+   else if(d<46){if(it.id!=='concha'&&!canTake(it.id,1)){it.full=true;if(T-fullT>4){fullT=T;toast('Mochila cheia')}}else{const s=70+(46-d)*9;it.x+=dx/d*s*dt;it.y+=dy/d*s*dt;if(d<7){it.gone=true;give(it.id,n,false,it.d)}}}}
+  if(it.t>(it.full?600:240))it.gone=true}
  if(items.some(i=>i.gone))items=items.filter(i=>!i.gone);
  for(const p of projs){p.life-=dt;if(p.homing&&!p.friendly&&p.life>4-p.homing){const ta=Math.atan2(P.y-6-p.y,P.x-p.x),ca=Math.atan2(p.vy,p.vx),na=ca+clamp(angDiff(ca,ta),-2.4*dt,2.4*dt),s=hyp(p.vx,p.vy);p.vx=Math.cos(na)*s;p.vy=Math.sin(na)*s}
   p.x+=p.vx*dt;p.y+=p.vy*dt;
@@ -63,7 +65,7 @@ function update(dt){
 }
 function titleCam(rdt){titleA+=rdt*.03;const I1=ISLB[1];cam.x=I1.cx*TS+Math.cos(titleA)*I1.r*TS*.45;cam.y=I1.cy*TS+Math.sin(titleA*1.3)*I1.r*TS*.3}
 function camFollow(rdt){let tx,ty;if(P.lock){tx=P.x+(P.lock.x-P.x)*.35;ty=P.y-8+(P.lock.y-P.y)*.35}else{tx=P.x+P.fx*12;ty=P.y-8+P.fy*10}const k=1-Math.pow(.002,rdt);cam.x+=(tx-cam.x)*k+camKick.x;cam.y+=(ty-cam.y)*k+camKick.y;camKick.x*=Math.pow(.0005,rdt);camKick.y*=Math.pow(.0005,rdt);cam.z+=(1-cam.z)*(1-Math.pow(.02,rdt));if(Math.abs(cam.z-1)<.002)cam.z=1}
-function scrInput(dt){const D=SCR[scr.id];
+function scrInput(dt){const D=SCR[scr.id];if(D.gin&&D.grid&&D.grid(true)&&!scr.wait){D.gin(dt);return}
  if(scr.wait){if(I.p.esc||I.p.back&&lastInput==='kb'){scr.wait=null;drawScr();return}
   if(padNew>=0){const b=padNew;if(b===9||(b>=12&&b<=16)){sfx('deny');return}const a=scr.wait,old=settings.pad[a];for(const k in settings.pad)if(k!==a&&settings.pad[k]===b)settings.pad[k]=old;settings.pad[a]=b;scr.wait=null;saveSettings();sfx('craft');hudDirty=true;drawScr()}return}
  const mapOn=D.map&&D.map();if(mapOn)mapInput(dt);const[dv,dh]=mapOn?[0,0]:navAxes(dt),rows=scr.rows||[];

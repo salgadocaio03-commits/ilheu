@@ -31,11 +31,6 @@ SCR.museum={title:()=>'Museu-aquário da Dona Clara',tabs:()=>['Doar','Acervo'],
 SCR.ferry={title:()=>'Barco do Nico',rows(){return ferryDests().map(d=>({d,dis:coins<15,h:`${ic(d.ic)}<span class="n">${d.n}</span><span class="rt"><i class="${coins>=15?'ok':'no'}">15</i> ${ic('concha')}</span>`}))},
  act(r){if(!r)return;if(coins<15){sfx('deny');return}spend(15);closeScr();travelTo(r.d)},empty:'Você ainda não conhece outras ilhas.',hint:()=>'Sua jangada vai rebocada até lá.',foot:()=>`<span>${g('ok')} Viajar</span><span>${g('back')} Voltar</span>`};
 const MATS=['madeira','pedra','fibra','couro','casco','ferro','osso','pedralua','nacar','obsidiana','camarao','minhoca','sem_milho','sem_abobora','sem_mandioca'];
-const _chest=SCR.chest;
-SCR.chest=Object.assign({},_chest,{title:()=>scr.node&&scr.node.type==='baugrande'?'Baú grande':'Baú',
- rows(){const r=_chest.rows();if(scr.node.type==='baugrande'&&scr.tab===0&&MATS.some(k=>inv[k]>0))r.unshift({all:1,h:`${ic('baugrande')}<span class="n"><b>Guardar todos os materiais</b></span>`});return r},
- act(r){if(r&&r.all){const st=scr.node.store||(scr.node.store={});let n=0;for(const k of MATS)if(inv[k]>0){st[k]=(st[k]||0)+inv[k];n+=inv[k];inv[k]=0}sfx('pick');toast(`${n} materiais guardados`);hudDirty=true;save();drawScr();return}_chest.act(r)},
- alt(r){if(r&&r.all)return SCR.chest.act(r);_chest.alt(r)}});
 function oldSave(d,i){toast('Esse save é da v0.4. A v0.5 tem um mapa novo e maior, então ele não continua. Comece um jogo novo: o save antigo fica guardado no espaço dele.');openScr('slots',{mode:'new'})}
 SCR.slots.hint=()=>[1,2,3].some(i=>{const d=readSlot(i);return d&&(d.v||0)<5})?'Saves da v0.4 são de um mapa antigo e não continuam na v0.5. Comece um jogo novo: o save antigo fica guardado até você usar o espaço.':'';
 /* ===== v0.6 · mapa com zoom, bênçãos ===== */

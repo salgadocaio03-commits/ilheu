@@ -33,7 +33,7 @@ async def main():
         await ev(pg,"(()=>{const L=lotRect();__dev.tp((L.x0+5)*16+8,(L.y0+3)*16+8)})()"); await pg.wait_for_timeout(900); await pg.screenshot(path=O+'12_roof_in.png')
         print('roomAt',await ev(pg,"roomAt(P.x,P.y-3)"))
         # 3. projetos
-        await ev(pg,"give('madeira',300,true);give('pedra',200,true);give('fibra',100,true);give('ferro',40,true);give('casco',20,true);give('couro',20,true);give('osso',20,true)")
+        await ev(pg,"equip('moch',{u:nextU(),id:'mochmerc',n:1,x:0,y:0,r:0,d:{}});give('madeira',300,true);give('pedra',200,true);give('fibra',100,true);give('ferro',40,true);give('casco',20,true);give('couro',20,true);give('osso',20,true)")
         await ev(pg,"__dev.tp(VIL.x,VIL.y+30);openScr('board',{tab:1})"); await pg.wait_for_timeout(300); await pg.screenshot(path=O+'13_projetos.png')
         for i in range(6):
             await ev(pg,f"(()=>{{if(state!=='scr')openScr('board',{{tab:1}});pjDonate(PJ[{i}]);if(state==='dialog')pickDlg(0)}})()"); await pg.wait_for_timeout(150)
