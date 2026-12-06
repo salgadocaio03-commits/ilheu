@@ -43,3 +43,54 @@ function itemInfo(id){
  const r={w:o.w||w,h:o.h||h,stack:o.stack||d[2],kg:o.kg!==undefined?o.kg:kg,cat};
  return _iinfo[id]=r;
 }
+
+/* ===== grade: cada item é uma peça {u,id,n,x,y,r,d} numa grade {w,h,items} ===== */
+let _u=1;
+function nextU(){return _u++}
+function mkGrid(w,h){return {w,h,items:[]}}
+function iDim(id,r){const i=itemInfo(id);return r?[i.h,i.w]:[i.w,i.h]}
+function gAt(g,x,y,skip){
+ for(const it of g.items){if(it===skip)continue;const[w,h]=iDim(it.id,it.r);if(x>=it.x&&x<it.x+w&&y>=it.y&&y<it.y+h)return it}
+ return null;
+}
+function gFits(g,it,x,y,r){
+ const[w,h]=iDim(it.id,r);
+ if(x<0||y<0||x+w>g.w||y+h>g.h)return false;
+ for(const o of g.items){if(o===it)continue;const[ow,oh]=iDim(o.id,o.r);
+  if(x<o.x+ow&&x+w>o.x&&y<o.y+oh&&y+h>o.y)return false}
+ return true;
+}
+function gPut(g,it,x,y,r){
+ const t=gAt(g,x,y,it);
+ if(t&&t.id===it.id){const st=itemInfo(it.id).stack,m=Math.min(st-t.n,it.n);
+  if(m<=0)return false;t.n+=m;it.n-=m;if(!it.n)gTake(g,it);return it.n===0}
+ if(!gFits(g,it,x,y,r))return false;
+ it.x=x;it.y=y;it.r=r;if(!g.items.includes(it))g.items.push(it);return true;
+}
+function gFree(g,it){
+ for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)for(const r of [0,1])if(gFits(g,it,x,y,r))return {x,y,r};
+ return null;
+}
+function gAdd(g,id,n,d){
+ const st=itemInfo(id).stack;
+ if(st>1&&!d)for(const it of g.items){if(n<=0)break;if(it.id===id&&it.n<st){const m=Math.min(st-it.n,n);it.n+=m;n-=m}}
+ while(n>0){const it={u:nextU(),id,n:Math.min(st,n),x:0,y:0,r:0,d:d?Object.assign({},d):{}};
+  const f=gFree(g,it);if(!f)break;it.x=f.x;it.y=f.y;it.r=f.r;g.items.push(it);n-=it.n}
+ return n;
+}
+function gCount(g,id){let n=0;for(const it of g.items)if(it.id===id)n+=it.n;return n}
+function gRemove(g,id,n){
+ let done=0;const l=g.items.filter(i=>i.id===id).sort((a,b)=>a.n-b.n);
+ for(const it of l){if(done>=n)break;const m=Math.min(it.n,n-done);it.n-=m;done+=m;if(!it.n)gTake(g,it)}
+ return done;
+}
+function gTake(g,it){const k=g.items.indexOf(it);if(k>=0)g.items.splice(k,1);return it}
+function gArrange(g){
+ const all=g.items.slice().sort((a,b)=>{const A=itemInfo(a.id),B=itemInfo(b.id);return B.w*B.h-A.w*A.h||(a.id<b.id?-1:a.id>b.id?1:0)});
+ g.items=[];const left=[];
+ for(const it of all){const st=itemInfo(it.id).stack;
+  if(st>1&&!Object.keys(it.d||{}).length){const t=g.items.find(o=>o.id===it.id&&o.n<st);if(t){const m=Math.min(st-t.n,it.n);t.n+=m;it.n-=m;if(!it.n)continue}}
+  const f=gFree(g,it);if(f){it.x=f.x;it.y=f.y;it.r=f.r;g.items.push(it)}else left.push(it)}
+ return left;
+}
+function gKg(g){let s=0;for(const it of g.items)s+=it.n*itemInfo(it.id).kg;return s}
