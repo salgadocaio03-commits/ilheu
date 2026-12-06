@@ -29,6 +29,8 @@ async def main():
         check('depois de abrir espaço, pega a jangada do chão',r==[1,False,'play'],r)
         r=await ev(pg,"[settings.guia,OPT.some(o=>o[0]==='guia')]")
         check('seta-guia desligada, com opção para ligar',r==[False,True],r)
+        r=await ev(pg,"[IT.baga.eat[0],ND.bush.regrow,getComputedStyle(document.body).fontFamily.startsWith('Nunito')]")
+        check('bagas matam menos fome, arbustos demoram mais, letra legível',r[0]<=3 and r[1]>=150 and r[2],r)
         check('t15: sem erros',not errs,errs)
         await b.close()
 run(main)
