@@ -73,6 +73,27 @@ async def main():
         r=await ev(pg,"""(()=>{resetBag();equip('moch',{u:nextU(),id:'mochmerc',n:1,x:0,y:0,r:0,d:{}});gAdd(bag,'pedra',2000);openScr('bag',{tab:0});const t0=performance.now();for(let i=0;i<20;i++)drawScr();return [(performance.now()-t0)/20,$('ui').querySelectorAll('.gcell').length]})()""")
         check('drawScr com 10x7 cheio abaixo de 8 ms',r[0]<8 and r[1]==70,r)
         await pg.screenshot(path=O+'33_mochila_cheia.png')
+        # final review: trocas de mochila conservam tudo (ninguém some)
+        TOT="(()=>{const c={};const add=(id,n)=>c[id]=(c[id]||0)+n;for(const i of bag.items)add(i.id,i.n);for(const k of EQS)if(eq[k])add(eq[k].id,1);for(const i of items)add(i.id,i.n||1);return JSON.stringify(c)})()"
+        r=await ev(pg,"""(()=>{closeScr&&state==='scr'&&closeScr();resetBag();items.length=0;
+          equip('moch',{u:nextU(),id:'mochmerc',n:1,x:0,y:0,r:0,d:{}});gAdd(bag,'pedra',54*20);const tr={u:nextU(),id:'trouxa',n:1,x:0,y:0,r:0,d:{}};gInsert(bag,tr);
+          const before="""+TOT+""";openScr('bag',{tab:0});const res=tradeMove(tr,1,'bag','eq',0,3);
+          return [before,"""+TOT+""",res.ok,eq.moch&&eq.moch.id]})()""")
+        check('review: trocar para mochila menor não perde nada',r[0]==r[1] and r[2] and r[3]=='trouxa',r)
+        r=await ev(pg,"""(()=>{resetBag();items.length=0;equip('moch',{u:nextU(),id:'mochmerc',n:1,x:0,y:0,r:0,d:{}});gAdd(bag,'pedra',70*20);
+          const before="""+TOT+""";const m=eq.moch;const res=tradeMove(m,1,'eq','bag',0,0);
+          return [before,"""+TOT+""",res.ok,eq.moch&&eq.moch.id]})()""")
+        check('review: tirar mochila cheia não perde nada',r[0]==r[1] and (r[2] or r[3]=='mochmerc'),r)
+        r=await ev(pg,"""(()=>{const res0=tradeMove(eq.moch||bag.items[0],1,'eq','bag',0,0);resetBag();items.length=0;equip('moch',{u:nextU(),id:'mochmerc',n:1,x:0,y:0,r:0,d:{}});gAdd(bag,'pedra',40);
+          const before="""+TOT+""";const res=tradeMove(eq.moch,1,'eq','bag',0,0);
+          return [before,"""+TOT+""",res.ok,!eq.moch&&gCount(bag,'mochmerc')]})()""")
+        check('review: tirar mochila com pouca coisa vai para a grade',r[0]==r[1] and r[2] and r[3]==1,r)
+        r=await ev(pg,"""(()=>{closeScr();const n=nodes.find(n=>!n.gone&&n.type==='tree');const tx=Math.floor(n.x/TS)+3,ty=Math.floor(n.y/TS);
+          raiderBundle({x:P.x,y:P.y},[['couro',2]]);const b=nodes.filter(n=>n.type==='trouxasaq').pop();openScr('chest',{node:b});
+          resetBag();gAdd(bag,'madeira',5);const it=bag.items[0];const res=tradeMove(it,5,'bag','other',0,2);
+          return [res.ok,res.msg,gCount(bag,'madeira'),gCount(contGrid(b),'madeira')]})()""")
+        check('review: trouxa de saqueador não aceita depósito',r[0]==False and r[2]==5 and r[3]==0,r)
+        await ev(pg,"state==='scr'&&closeScr();0")
         check('t13: sem erros',not errs,errs)
         await b.close()
 run(main)

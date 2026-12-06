@@ -23,7 +23,8 @@ const slotOk=(slot,id)=>{const c=itemInfo(id).cat;return slot==='a1'||slot==='a2
 /* --- regras de mover, comprar e vender --- */
 function placePiece(pc,win,x,y,r){
  if(win==='eq'){const slot=EQL[y]&&EQL[y][0];if(!slot||!slotOk(slot,pc.id)||pc.n!==1)return'Não vai aí';const old=eq[slot];
-  if(old){/* troca: o que estava sai para a mochila */const k=bag.items.length;equip(slot,pc,true);if(!gInsert(bag,old)){equip(slot,old,true);return'Não cabe'}return''}
+  if(old){/* troca: o que estava sai para a mochila; uma mochila que não cabe cai no chão (nunca desfaz a troca, que já mexeu na grade) */
+   equip(slot,pc,true);if(!gInsert(bag,old)){if(slot==='moch'){dropFull(old.id,1,old.d);return''}equip(slot,old,true);return'Não cabe'}return''}
   equip(slot,pc,true);return''}
  const g=gridOf(win);if(!g)return'Não cabe';if(r===undefined)r=pc.r||0;
  if(x===undefined){const tmp={w:g.w,h:g.h,items:g.items.map(i=>Object.assign({},i))};if(!gInsert(tmp,Object.assign({},pc)))return'Não cabe';gInsert(g,pc);return''}
@@ -33,7 +34,8 @@ function placePiece(pc,win,x,y,r){
 function detach(it,n,win){
  if(win==='eq'){const k=EQS.find(s=>eq[s]===it);if(!k)return null;equip(k,null,true);return{pc:it,back:()=>equip(k,it,true)}}
  const g=gridOf(win);if(!g||!g.items.includes(it))return null;
- if(n>=it.n){const{x,y,r}=it;gTake(g,it);return{pc:it,back:()=>{it.x=x;it.y=y;it.r=r;g.items.push(it)}}}
+ if(n>=it.n){const{x,y,r}=it;gTake(g,it);return{pc:it,back:()=>{/* devolve na grade de agora (a mochila pode ter sido trocada) */const g2=gridOf(win)||g;
+  if(gFits(g2,it,x,y,r)){it.x=x;it.y=y;it.r=r;g2.items.push(it)}else if(!gInsert(g2,it))dropFull(it.id,it.n,Object.keys(it.d||{}).length?it.d:undefined)}}}
  it.n-=n;return{pc:{u:nextU(),id:it.id,n,x:it.x,y:it.y,r:it.r,d:Object.assign({},it.d)},back:()=>{it.n+=n}}}
 function tradeMove(it,n,fromWin,toWin,x,y,r){
  const S_=shopId();n=Math.max(1,Math.min(n||it.n,it.n));
@@ -46,8 +48,15 @@ function tradeMove(it,n,fromWin,toWin,x,y,r){
   spend(cost);sfx('coin');if(!flags['got_'+it.id]){flags['got_'+it.id]=1;firstGot(it.id)}hudDirty=true;return{ok:true,msg:`-${cost} conchas`}}
  if(toWin==='other'&&S_){if(!canSell(S_,it.id))return{ok:false,msg:'Não compra isso'};
   const d=detach(it,n,fromWin);if(!d)return{ok:false,msg:''};const pr=sellPrice(S_,it.id)*n;earn(pr);sfx('coin');hudDirty=true;return{ok:true,msg:`+${pr} conchas`}}
+ if(toWin==='other'&&fromWin!=='other'&&scr.other&&scr.other.node&&scr.other.node.type==='trouxasaq')return{ok:false,msg:'Só dá para pegar daqui'};
+ const isMoch=fromWin==='eq'&&it===eq.moch;
+ if(isMoch&&toWin!=='bag'){/* confere o destino antes de tirar a mochila (tirar encolhe a grade) */
+  if(toWin==='eq')return{ok:false,msg:'Não vai aí'};const g=gridOf(toWin);
+  if(!g||(x===undefined?!gFree(g,it):!gFits(g,it,x,y,r===undefined?it.r||0:r)))return{ok:false,msg:'Não cabe'}}
  const d=detach(it,n,fromWin);if(!d)return{ok:false,msg:''};
- const m=placePiece(d.pc,toWin,x,y,r);if(m){d.back();return{ok:false,msg:m}}
+ const m=placePiece(d.pc,toWin,x,y,r);
+ if(m&&isMoch){/* a mochila já saiu: vai para qualquer vaga, ou para o chão */if(!gInsert(bag,d.pc))dropFull(d.pc.id,1,d.pc.d);hudDirty=true;return{ok:true,msg:''}}
+ if(m){d.back();return{ok:false,msg:m}}
  if(fromWin!==toWin)sfx('pick');hudDirty=true;return{ok:true,msg:''}}
 
 /* --- o que está sob o cursor --- */
@@ -64,7 +73,7 @@ function gUse(){const it=pieceAt(cur);if(!it||cur.win!=='bag')return;const c=ite
  if(IT[it.id].place){selId=it.id;closeScr();toast(`${IT[it.id].n} na mão. ${g('use')} coloca na sua frente.`);return}
  if(c==='weapon'){tradeMove(it,1,'bag','eq',0,P.ws===2?1:0);return}if(c==='armor'){tradeMove(it,1,'bag','eq',0,2);return}if(c==='bag'){tradeMove(it,1,'bag','eq',0,3);return}sfx('deny')}
 function gArrangeBag(){const left=gArrange(bag);for(const it of left)items.push({id:it.id,n:it.n,d:Object.keys(it.d).length?it.d:undefined,x:P.x,y:P.y+6,vx:0,vy:0,z:0,vz:0,t:0,full:true});if(left.length)toast('Não coube tudo: algumas coisas caíram no chão.');sfx('pick');hudDirty=true}
-function gStoreMats(){const g=otherGrid();let n=0,full=false;for(const k of MATS){const q=gCount(bag,k);if(!q)continue;const l=gAdd(g,k,q);gRemove(bag,k,q-l);n+=q-l;if(l)full=true}say(n?`${n} materiais guardados${full?' (o baú encheu)':''}`:full?'O baú está cheio':'Nenhum material na mochila');sfx(n?'pick':'deny');hudDirty=true}
+function gStoreMats(){if(scr.other&&scr.other.node&&scr.other.node.type==='trouxasaq'){say('Só dá para pegar daqui');sfx('deny');return}const g=otherGrid();let n=0,full=false;for(const k of MATS){const q=gCount(bag,k);if(!q)continue;const l=gAdd(g,k,q);gRemove(bag,k,q-l);n+=q-l;if(l)full=true}say(n?`${n} materiais guardados${full?' (o baú encheu)':''}`:full?'O baú está cheio':'Nenhum material na mochila');sfx(n?'pick':'deny');hudDirty=true}
 function gNav(dx,dy){const ws=wins();let w=cur.win;
  if(w==='rec'){const n=recRows().length;if(dy){cur.y+=dy;if(cur.y<0){const g=otherGrid();cur={win:'other',x:Math.min(cur.x||0,g.w-1),y:g.h-1}}else cur.y=Math.min(cur.y,n-1)}if(dx<0)cur={win:'bag',x:bag.w-1,y:bag.h-1};return}
  if(w==='eq'){if(dy)cur.y=clamp(cur.y+dy,0,3);if(dx>0)cur={win:'bag',x:0,y:clamp(Math.round(cur.y*bag.h/4),0,bag.h-1)};return}
