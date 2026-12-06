@@ -28,7 +28,7 @@ function hud(){
  if(hudDirty){hudDirty=false;
   setH($('res'),'res',['madeira','pedra','fibra','couro','casco','ferro','osso','pedralua','fragmento'].filter(k=>inv[k]>0||k==='madeira'||k==='pedra').map(k=>`<span title="${IT[k].n}">${ic(k)}${inv[k]||0}</span>`).join(''));
   const w=curWeapon(),ar=armorId(),rg=tools.arco?'arco':tools.estilingue?'estilingue':null,am=rg==='arco'?(inv.flecha||0):(inv.pedra||0);
-  setH($('eq'),'eq',`<span>${ic(w)}${w==='punho'?'Desarmado':IT[w].n}${curItem()&&curItem().d.sh?' +'+curItem().d.sh:''}${w==='punho'?'':` <i class="tier">nv ${wtier(w)}</i>`}${eq.a1&&eq.a2?' '+g('wswap'):''}</span>`+(rg?`<span>${ic(rg)}${am}</span>`:'')+(ar?`<span>${ic(ar)}${Math.round(ARM[ar]*100)}%</span>`:'')+(overKg()?`<span style="color:#ffb35a" title="Pesado: anda mais devagar">Pesado ${Math.round(kgNow())}/${kgMax()} kg</span>`:''));
+  setH($('eq'),'eq',`<span>${ic(w)}${w==='punho'?'Desarmado':`<b style="color:${RAR[rarOf(curItem())].col}">${IT[w].n}</b>`}${curItem()&&curItem().d.sh?' +'+curItem().d.sh:''}${w==='punho'?'':` <i class="tier">nv ${wtier()}</i>`}${eq.a1&&eq.a2?' '+g('wswap'):''}</span>`+(rg?`<span>${ic(rg)}${am}</span>`:'')+(ar?`<span>${ic(ar)}${Math.round(ARM[ar]*100)}%</span>`:'')+(overKg()?`<span style="color:#ffb35a" title="Pesado: anda mais devagar">Pesado ${Math.round(kgNow())}/${kgMax()} kg</span>`:''));
   const l=curList(),sel=curSel();
   setH($('hotbar'),'hot',l.length?l.map(id=>`<div class="slot${id===sel?' on':''}">${ic(id)}<b>${inv[id]}</b></div>`).join(''):`<span class="empty">${P.build?'Fabrique peças de construção no menu':'Comida e itens de colocar aparecem aqui'}</span>`);
   setH($('hl'),'hl',l.length>1?g('prev'):'');setH($('hr'),'hr',l.length>1?g('next'):'');

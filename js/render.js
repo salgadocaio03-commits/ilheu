@@ -63,7 +63,8 @@ function drawWeapon(){
  else if(P.state==='spin')ang=base+(P.t/P.atkA.dur)*6.283*2;else if(P.state==='charge')ang=base+Math.PI*.8;
  if(ang===null)return;
  if(w==='punho'){const r=P.state==='atk'?9:5;px(hx+Math.cos(ang)*r-1,hy+Math.sin(ang)*r-1,3,3,'#e8b48a');return}
- if(set==='espada'){const L=w==='espadanacar'?17:w==='espadalua'?16:w==='espadaferro'?15:w==='lamina'?14:12;line(ang,3,L,col[0],2);line(ang,5,L,col[1],1);px(hx+Math.cos(ang)*2-1,hy+Math.sin(ang)*2-1,3,3,'#6b4423')}
+ wGlow(w,ang,ext,line);if(WDRAW[w])WDRAW[w](line,ang,ext,hx,hy);
+ else if(set==='espada'){const L=w==='espadanacar'?17:w==='espadalua'?16:w==='espadaferro'?15:w==='lamina'?14:12;line(ang,3,L,col[0],2);line(ang,5,L,col[1],1);px(hx+Math.cos(ang)*2-1,hy+Math.sin(ang)*2-1,3,3,'#6b4423')}
  else if(set==='lanca'){line(ang,-6+ext,16+ext,'#8a5a2e',2);line(ang,16+ext,21+ext,col[0],3);line(ang,19+ext,22+ext,col[1],1)}
  else{line(ang,2,11,w==='martelo'?'#c9c1a8':w==='maca'?'#5a4a3a':'#6b4423',2);const tx=hx+Math.cos(ang)*13,ty=hy+Math.sin(ang)*13;pel(tx,ty,3,3,col[0]);px(tx-1,ty-2,2,1,col[1])}
  if(P.state==='charge'&&P.ct>=.8&&Math.random()<.3)parts.push({x:hx+rnd(-6,6),y:hy+rnd(-8,4),vx:0,vy:-12,g:0,life:.3,max:.3,col:'#ffd23f',s:1});
@@ -198,7 +199,7 @@ function render(){
   if(weather.rain>.3&&Math.random()<.004*weather.rain)parts.push({x:tx*TS+rnd(0,16),y:ty*TS+rnd(0,16),vx:0,vy:0,g:0,life:.3,max:.3,col:'#cdeef6',s:1})}
  const list=[];
  for(let ty=ty0;ty<=ty1+2;ty++)for(let tx=tx0-1;tx<=tx1+1;tx++){if(tx<0||ty<0||tx>=W||ty>=H)continue;const n=nodeGrid[ty*W+tx];if(!n||n.gone)continue;if(ND[n.type].flat){spr(SP.tapete[0],n.x,n.y);continue}list.push([n.type==='canteiro'?n.y-8:ND[n.type].low?n.y-14:n.y,0,n])}
- drawDecals();drawLot();drawFires();drawHazards();drawBossMarks();
+ drawDecals();drawLot();drawFires();drawHazards();drawBossMarks();drawFxMarks();
  for(const c of schools){if(c.x<L-30||c.x>L+vw+30||c.y<Tp-30||c.y>Tp+vh+30)continue;for(let i=0;i<3;i++){const q=((T*.6+i/3)%1);ctx.strokeStyle=`rgba(220,245,255,${.5*(1-q)})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(c.x,c.y,4+q*14,(4+q*14)*.45,0,0,6.283);ctx.stroke()}if(Math.random()<.15)parts.push({x:c.x+rnd(-8,8),y:c.y+rnd(-3,3),vx:0,vy:-8,g:0,life:.4,max:.4,col:'#e8f8ff',s:1})}
  const inV=(x,y,m)=>x>L-m&&x<L+vw+m&&y>Tp-m&&y<Tp+vh+m+30;
  if(raft)list.push([raft.y-5,5,raft]);

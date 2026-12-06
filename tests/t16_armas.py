@@ -40,7 +40,7 @@ async def main():
             r=await ev(pg,"""(()=>{const i={id:'espadaferro',n:1,d:{r:'r',fx:'burn',sh:1}};resetBag();give(i.id,1,true,i.d);const it=bag.items.concat([eq.a1,eq.a2]).find(x=>x&&x.id==='espadaferro');return [it.d.r,it.d.fx,it.d.sh]})()""")
             check('pegar arma do chão mantém raridade e efeito',r==['r','burn',1],r)
         if STAGE>=5:
-            await ev(pg,"resetBag();give('espadaferro',1,true,{r:'r',fx:'burn'});eq.a1=mkWeapon('espada');P.ws=1;openScr('bag');0"); await pg.wait_for_timeout(300)
+            await ev(pg,"resetBag();eq.a1=mkWeapon('espada');eq.a2=mkWeapon('lanca');P.ws=1;give('espadaferro',1,true,{r:'r',fx:'burn'});openScr('bag');0"); await pg.wait_for_timeout(300)
             r=await ev(pg,"[!!document.querySelector('.gitem.rar-r'),$('uiDet').innerText]")
             await ev(pg,"cur={win:'bag',x:0,y:0};drawGridScr();0")
             r2=await ev(pg,"$('uiDet').innerText")

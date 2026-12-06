@@ -88,7 +88,7 @@ function gNav(dx,dy){const ws=wins();let w=cur.win;
 
 /* --- desenho --- */
 function itemHTML(it,dim,cls){const[w,h]=iDim(it.id,it.r),s=Math.min(w,h)*GCS-6;
- return`<div class="gitem${cls||''}" style="left:${it.x*GCS}px;top:${it.y*GCS}px;width:${w*GCS}px;height:${h*GCS}px"><img src="${IMG[it.id]||''}" style="width:${s}px;height:${s}px${it.r?';transform:rotate(90deg)':''}"><b>${it.shop?(it.lot>1?'×'+it.lot:'∞'):it.n>1?it.n:''}</b>${it.d&&it.d.sh?`<u>+${it.d.sh}</u>`:''}</div>`}
+ return`<div class="gitem${cls||''}${rarCls(it)}" style="left:${it.x*GCS}px;top:${it.y*GCS}px;width:${w*GCS}px;height:${h*GCS}px"><img src="${IMG[it.id]||''}" style="width:${s}px;height:${s}px${it.r?';transform:rotate(90deg)':''}"><b>${it.shop?(it.lot>1?'×'+it.lot:'∞'):it.n>1?it.n:''}</b>${it.d&&it.d.sh?`<u>+${it.d.sh}</u>`:''}</div>`}
 function gridHTML(win,g){let h=`<div class="ggrid" style="width:${g.w*GCS}px;height:${g.h*GCS}px;grid-template-columns:repeat(${g.w},${GCS}px)">`;
  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)h+=`<div class="gcell" data-w="${win}" data-x="${x}" data-y="${y}"></div>`;
  for(const it of g.items)h+=itemHTML(it,0,held&&held.it===it&&held.n>=it.n?' src':'');
@@ -99,12 +99,12 @@ function gridHTML(win,g){let h=`<div class="ggrid" style="width:${g.w*GCS}px;hei
   h+=`<div class="gcur${cls}" style="left:${x*GCS}px;top:${y*GCS}px;width:${w*GCS}px;height:${hh*GCS}px"></div>`}
  return h+'</div>'}
 function eqHTML(){let h='<div class="geq"><h4>Equipado</h4>';EQL.forEach(([k,n],i)=>{const it=eq[k],on=cur.win==='eq'&&cur.y===i;
-  h+=`<div class="gslot${on?' on':''}${held&&on?(slotOk(k,held.it.id)?' ok':' bad'):''}" data-w="eq" data-x="0" data-y="${i}"><span>${n}</span>${it?`<img src="${IMG[it.id]}"${held&&held.it===it?' class="src"':''}>${it.d&&it.d.sh?`<u>+${it.d.sh}</u>`:''}`:''}${k===(P.ws===2?'a2':'a1')&&it?'<i>em uso</i>':''}</div>`});return h+'</div>'}
+  h+=`<div class="gslot${on?' on':''}${it?rarCls(it):''}${held&&on?(slotOk(k,held.it.id)?' ok':' bad'):''}" data-w="eq" data-x="0" data-y="${i}"><span>${n}</span>${it?`<img src="${IMG[it.id]}"${held&&held.it===it?' class="src"':''}>${it.d&&it.d.sh?`<u>+${it.d.sh}</u>`:''}`:''}${k===(P.ws===2?'a2':'a1')&&it?'<i>em uso</i>':''}</div>`});return h+'</div>'}
 function kgHTML(){const k=kgNow(),m=kgMax(),o=k>m;return`<div class="gkg${o?' over':''}"><i style="width:${Math.min(100,k/m*100)}%"></i><span>${k.toFixed(1).replace('.',',').replace(',0','')}/${m} kg${o?' · pesado':''}</span></div>`}
 function gDetHTML(){const u=held?held.it:pieceAt(cur);if(!u){if(cur.win==='rec'){const r=recRows()[cur.y];if(r)return SCR.shop.det(r)}return'<p class="empty">Passe o cursor sobre um item.</p>'}
- const id=u.id,i=itemInfo(id),S_=shopId();let x=`<div class="dh">${icb(id)}<div><h3>${IT[id].n}${u.d&&u.d.sh?' +'+u.d.sh:''}</h3><p class="sub">${i.w}×${i.h} · ${String(i.kg).replace('.',',')} kg${i.stack>1?' cada · pilha de '+i.stack:''}</p></div></div>`;
+ const id=u.id,i=itemInfo(id),S_=shopId();let x=`<div class="dh">${icb(id)}<div><h3${WP[id]?` style="color:${RAR[rarOf(u)].col}"`:''}>${IT[id].n}${u.d&&u.d.sh?' +'+u.d.sh:''}</h3><p class="sub">${i.w}×${i.h} · ${String(i.kg).replace('.',',')} kg${i.stack>1?' cada · pilha de '+i.stack:''}</p></div></div>`;
  if(u.shop)x+=`<p><b>Preço:</b> ${u.pr} conchas${u.lot>1?' (×'+u.lot+')':''}</p>`;else if(S_)x+=canSell(S_,id)?`<p><b>Vende por:</b> ${sellPrice(S_,id)} conchas${u.n>1?' cada':''}</p>`:'<p class="mut">Esta loja não compra isso.</p>';
- if(!u.shop&&u.n>1)x+=`<p class="sub">Você tem ${u.n} nesta pilha.</p>`;x+=`<p>${itemDesc(id)}</p>`;const us=usedIn(id);if(us.length)x+=`<p class="mut">Usado em: ${us.join(', ')}.</p>`;return x}
+ if(!u.shop&&u.n>1)x+=`<p class="sub">Você tem ${u.n} nesta pilha.</p>`;x+=WP[id]&&id!=='punho'?wInfoHTML(u):`<p>${itemDesc(id)}</p>`;const us=usedIn(id);if(us.length)x+=`<p class="mut">Usado em: ${us.join(', ')}.</p>`;return x}
 function drawGridScr(){
  const box=$('ui').firstElementChild;box.classList.add('two','gridv');box.classList.remove('mapv');$('uiMapW').hidden=true;$('uiBody').hidden=false;$('uiDet').hidden=false;
  scr.rows=recRows();let h='';

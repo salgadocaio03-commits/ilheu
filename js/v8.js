@@ -131,3 +131,47 @@ RUM.push({t:'Um pescador do Recife jura que um baú de acampamento por lá guard
  {t:'Dizem que na Ilha dos Ossos tem uma âncora quebrada que virou arma. Fica no baú mais bem guardado dos saqueadores de lá.'});
 if(LORE.b3)LORE.b3[1]+=' <i>Na margem, alguém rabiscou: "a âncora ficou com eles, no acampamento".</i>';
 if(LORE.b5)LORE.b5[1]+=' <i>Num canto: "o dente da gaivota está no baú do acampamento. Leve e afiado".</i>';
+
+/* --- desenho das armas novas na mão (render.js drawWeapon chama WDRAW[w]) --- */
+const WDRAW={};
+{const P_=(hx,hy,a,r)=>[hx+Math.cos(a)*r,hy+Math.sin(a)*r];
+ const shaft=(L,a,e,c)=>L(a,-6+e,15+e,c||'#8a5a2e',2);
+ const sword=(L,a,hx,hy,len,c1,c2,hc)=>{L(a,3,len,c1,2);L(a,5,len,c2,1);const[x,y]=P_(hx,hy,a,2);px(x-1,y-1,3,3,hc||'#6b4423')};
+ const knob=(hx,hy,a,r,s,c,c2)=>{const[x,y]=P_(hx,hy,a,r);pel(x,y,s,s,c);if(c2)px(x-1,y-s+1,2,1,c2);return[x,y]};
+ Object.assign(WDRAW,{
+ facao:(L,a,e,hx,hy)=>{L(a,3,11,'#8f98a3',3);L(a,4,11,'#cfd6dd',1);const[x,y]=P_(hx,hy,a,2);px(x-1,y-1,3,3,'#c8a060')},
+ sabre:(L,a,e,hx,hy)=>{L(a,3,8,'#a9b1b8',2);L(a+.13,8,12,'#a9b1b8',2);L(a+.27,12,15,'#cfd6dd',1.5);const[x,y]=P_(hx,hy,a,3);px(x-2,y-1,4,2,'#5aa088')},
+ cutelo:(L,a,e,hx,hy)=>{L(a,2,7,'#c9c1a8',2);L(a,7,15,'#efe8d4',4);L(a,8,15,'#fff8e8',1);for(const r of[9,12,15]){const[x,y]=P_(hx,hy,a+.3,r);px(x,y,1,1,'#a89c7a')}},
+ vidronegro:(L,a,e,hx,hy)=>sword(L,a,hx,hy,17,'#2a2630','#8a7aa0','#1a1a1e'),
+ fisga:(L,a,e)=>{L(a,-6+e,15+e,'#8a5a2e',1.5);L(a-.16,14+e,19+e,'#b9c4cc',1);L(a,14+e,20+e,'#d9e0e5',1);L(a+.16,14+e,19+e,'#b9c4cc',1)},
+ arpao:(L,a,e,hx,hy)=>{L(a,-6+e,17+e,'#8a5a2e',2);L(a,17+e,22+e,'#7d868f',3);L(a,20+e,23+e,'#eef4f7',1);L(a+.3,16+e,19+e,'#7d868f',1);L(a-.3,16+e,19+e,'#7d868f',1);const[x,y]=P_(hx,hy,a,4+e);px(x-1,y-1,2,2,'#d8c8a0')},
+ costela:(L,a,e)=>{shaft(L,a,e,'#4a3a2a');L(a,14+e,19+e,'#efe8d4',2);L(a+.22,18+e,22+e,'#efe8d4',2);L(a+.4,21+e,23+e,'#fff8e8',1)},
+ tridente:(L,a,e)=>{shaft(L,a,e);L(a,14+e,16+e,'#d84a3a',4);L(a-.28,15+e,21+e,'#e8604a',1.5);L(a,15+e,22+e,'#ff9a8a',1.5);L(a+.28,15+e,21+e,'#e8604a',1.5)},
+ porrete:(L,a,e,hx,hy)=>{L(a,2,9,'#5a3a1c',2);knob(hx,hy,a,11,3,'#7a5030','#9a6a40');const[x,y]=P_(hx,hy,a+.5,10);px(x,y,1,1,'#5a3a1c')},
+ remo:(L,a)=>{L(a,2,10,'#8a5a2e',2);L(a,10,17,'#a8743f',5);L(a,14,17,'#7d848c',5);L(a,16,17,'#cfd6dd',3)},
+ vertebra:(L,a,e,hx,hy)=>{L(a,2,15,'#3a2a1a',1.5);for(const r of[9,12,15])knob(hx,hy,a,r,2,'#efe8d4')},
+ basalto:(L,a,e,hx,hy)=>{L(a,2,11,'#6b4423',2);const[x,y]=knob(hx,hy,a,14,4,'#2e2c30','#4a464e');px(x-1,y,2,1,'#ff7a2a');if(Math.random()<.1)parts.push({x,y,vx:rnd(-8,8),vy:-14,g:0,life:.4,max:.4,col:'#ff9a3a',s:1})},
+ punhoenc:(L,a,e,hx,hy)=>{L(a,2,11,'#c9c1a8',2);const[x,y]=knob(hx,hy,a,13,4,'#8a9098','#b0b6be');px(x-1,y-1,2,2,'#8fd8ff')},
+ linguabrejo:(L,a,e)=>{shaft(L,a,e,'#4a5a30');L(a,16+e,21+e,'#5a9a2a',3);L(a,19+e,23+e,'#c8ff8a',1)},
+ vigilia:(L,a,e,hx,hy)=>sword(L,a,hx,hy,17,'#6a6e7a','#ff6a7a','#e0b04a'),
+ ferraomare:(L,a,e)=>{shaft(L,a,e,'#3a5a6a');L(a,16+e,21+e,'#4a9ad8',3);L(a,19+e,23+e,'#f4e36a',1)},
+ brasaferr:(L,a,e,hx,hy)=>{sword(L,a,hx,hy,17,'#3a3236','#ff7a2a','#e0b04a');if(Math.random()<.25){const[x,y]=P_(hx,hy,a,rnd(6,17));parts.push({x,y,vx:rnd(-10,10),vy:rnd(-20,-5),g:0,life:.35,max:.35,col:'#ffb04a',s:1})}},
+ dentegaivota:(L,a,e,hx,hy)=>sword(L,a,hx,hy,16,'#d8e4ec','#ffffff','#e0b04a'),
+ ancorapartida:(L,a,e,hx,hy)=>{L(a,2,14,'#5a5e66',2);L(a+Math.PI/2,-5,5,'#6a6e76',2);const[x,y]=P_(hx,hy,a,14);ctx.save();ctx.translate(x,y);ctx.rotate(a);px(-2,-5,2,10,'#7a7e86');px(-4,-5,2,2,'#7a7e86');ctx.restore()}})}
+/* brilho na arma: cor do efeito, ou dourado na lendária */
+function wGlow(w,a,e,L){const it=curItem(),fx=itFx(it),r=rarOf(it),col=fx?FXD[fx].col:r==='l'?RAR.l.col:null;if(!col)return;const ln=WP[w].set==='lanca';
+ ctx.save();ctx.globalAlpha=.28+.14*Math.sin(T*6);L(a,ln?13+e:3,ln?23+e:16,col,5);ctx.restore();if(P.state==='atk'&&Math.random()<.35){const rr=ln?20+e:rnd(6,15);parts.push({x:P.x+P.fx*2+Math.cos(a)*rr,y:P.y-8+Math.sin(a)*rr,vx:rnd(-12,12),vy:rnd(-16,4),g:0,life:.3,max:.3,col,s:1})}}
+/* marca no inimigo afetado */
+function drawFxMarks(){for(const e of enemies){const s=e.st;if(!s||e.dead)continue;const col=s.frzT>0?'#bfeeff':s.burn>0?FXD.burn.col:s.pois>0?FXD.pois.col:s.slow>0?FXD.frz.col:null;if(!col)continue;
+ ctx.save();ctx.globalAlpha=.45+.15*Math.sin(T*8);pel(e.x,e.y,e.r+3,(e.r+3)*.45,col);ctx.restore();if(s.frzT>0){ctx.save();ctx.globalAlpha=.35;px(e.x-e.r,e.y-(EN[e.type].h||16),e.r*2,(EN[e.type].h||16),'#bfeeff');ctx.restore()}}}
+
+/* --- telas: borda de raridade e painel de detalhe com comparação --- */
+const rarCls=it=>{if(!it||!WP[it.id]||it.id==='punho')return'';const r=rarOf(it);return r==='c'?'':' rar-'+r};
+const wPow=it=>Math.round(wBase(it,it.id)*(1+.12*((it.d&&it.d.sh)||0)));
+function wInfoHTML(u){const id=u.id,W=WP[id],r=rarOf(u),fx=itFx(u),L=LEG[id];
+ let x=`<p><b style="color:${RAR[r].col}">${RAR[r].n}</b> · ${SETN[W.set]} de nível ${itTier(u)} · dano ${wPow(u)}</p>`;
+ if(fx)x+=`<p><b style="color:${FXD[fx].col}">${FXD[fx].n}:</b> ${FXD[fx].d}</p>`;
+ const ds=L?L.d:WDESC[id]||(RC.find(q=>q.id===id)||{}).d;if(ds)x+=`<p>${ds}</p>`;
+ const c=curItem();if(c&&c!==u&&WP[c.id]){const df=wPow(u)-wPow(c),dt=itTier(u)-itTier(c);x+=`<p class="cmp">Contra a arma em uso: <b style="color:${df>0?'#8fd86a':df<0?'#ff8a6a':'#cfc6b0'}">${df>0?'+':''}${df} dano</b>${dt?` · nível ${dt>0?'+':''}${dt}`:''}</p>`}
+ else if(!c)x+=`<p class="cmp">Você está desarmado: <b style="color:#8fd86a">+${wPow(u)-3} dano</b></p>`;
+ if(L&&LEG[id].t<4)x+=`<p class="mut">A Rute pode fortalecer esta arma na forja.</p>`;return x}
