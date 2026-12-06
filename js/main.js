@@ -24,7 +24,7 @@ function ambient(dt){
  if(stats){const il=islAt(P.x,P.y);if(il&&!P.boat)stats.isl[il]=(stats.isl[il]||0)+dt}
  if((tick.sch=(tick.sch||0)-dt)<=0){tick.sch=rnd(20,40);schools=schools.filter(c=>T-c.t<150);if(schools.length<3){for(let i=0;i<14;i++){const a=Math.random()*6.283,r=rnd(60,300),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,t=tileAt(x,y);if(t!==1&&t!==7&&!(t===0&&Math.random()<.4))continue;let land=false;for(const[ox,oy]of[[24,0],[-24,0],[0,24],[0,-24],[40,0],[-40,0],[0,40],[0,-40]]){const q=tileAt(x+ox,y+oy);if(q>=2&&q!==7){land=true;break}}if(land){schools.push({x,y,t:T});break}}}}
  if(buffs.regen>0&&P.state!=='dead')P.hp=Math.min(P.maxHp,P.hp+dt);
- updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);v7Tick(dt);
+ updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);v7Tick(dt);v8Tick(dt);
  for(const n of shaking){n.shake-=dt;if(n.shake<=0){n.shake=0;shaking.delete(n)}}
  if((tick.amb-=dt)<=0){tick.amb=rnd(3.5,7.5);const il=islAt(P.x,P.y),bio=P.boat||!il?'mar':ISLB[il].bio,pool=AMB[bio]||AMB.mar;if(weather.rain<.6||Math.random()<.3)sfx(pick(pool[isNight()?1:0]))}
  if((tick.mood-=dt)<=0){tick.mood=.5;const il=islAt(P.x,P.y);
@@ -32,7 +32,7 @@ function ambient(dt){
 function update(dt){
  ambient(dt);
  updPlayer(dt);
- for(const e of enemies){if(e.dead)continue;const far=hyp(e.x-P.x,e.y-P.y)>680;if(EN[e.type].boss){if(far&&e.state==='sleep')continue;updBoss(e,dt)}else{if(far)continue;updEnemy(e,dt)}}
+ for(const e of enemies){if(e.dead)continue;const far=hyp(e.x-P.x,e.y-P.y)>680;if(EN[e.type].boss){if(far&&e.state==='sleep')continue;updBoss(e,dt*slowMul(e))}else{if(far)continue;updEnemy(e,dt*slowMul(e))}}
  for(const e of enemies){if(e.dead||P.state==='dead'||P.boat||e.state==='bones')continue;const dx=e.x-P.x,dy=e.y-P.y,d=hyp(dx,dy),m=e.r+P.r;if(d<m&&d>.01){const p=m-d;if(EN[e.type].boss)moveEnt(P,-dx/d*p,-dy/d*p,pWalk);else{moveEnt(e,dx/d*p*.6,dy/d*p*.6,walkFor(e),flyer(e));moveEnt(P,-dx/d*p*.4,-dy/d*p*.4,pWalk)}}}
  for(let i=0;i<enemies.length;i++){const a=enemies[i];if(a.dead||EN[a.type].boss||a.state==='bones'||hyp(a.x-P.x,a.y-P.y)>400)continue;for(let j=i+1;j<enemies.length;j++){const b=enemies[j];if(b.dead||EN[b.type].boss||b.state==='bones')continue;const dx=b.x-a.x,dy=b.y-a.y,d=hyp(dx,dy),m=a.r+b.r;if(d<m&&d>.01){const p=(m-d)/2;a.x-=dx/d*p;a.y-=dy/d*p;b.x+=dx/d*p;b.y+=dy/d*p}}}
  if(enemies.some(e=>e.dead))enemies=enemies.filter(e=>!e.dead);

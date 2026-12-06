@@ -29,7 +29,7 @@ function onLevel(k,l){if(k==='coleta'&&l>=3)setTimeout(()=>learnEv('coleta3','Vo
 function mkPlayer(x,y){return{x,y,r:5,isP:true,fx:0,fy:1,state:'idle',t:0,combo:0,queued:false,qRoll:false,hitSet:new Set(),inv:0,rollIF:0,perfect:false,hp:100,maxHp:100,fome:85,sta:100,maxSta:100,staDelay:0,walk:0,vx:0,vy:0,rdx:0,rdy:1,qAtk:false,lastHurt:-9,kbx:0,kby:0,ws:1,boat:false,lock:null,lockCD:0,blockT:0,ct:0,rcd:0,isl:0,poisonT:0,atkA:null,fish:null,counterT:0,counterOn:false}}
 function curWeapon(){const it=curItem();return it&&WP[it.id]?it.id:'punho'}
 const wset=()=>WP[curWeapon()].set;
-function moveset(){const s=wset(),m=MS[s].slice();if(s==='espada'&&curWeapon()!=='punho'&&sk('espada')>=10)m.push(MS4);if(s==='lanca'&&sk('lanca')>=10)m[2]=Object.assign({},m[2],{range:52});if(s==='clava'&&sk('clava')>=10)m[m.length-1]=Object.assign({},m[m.length-1],{quake:1});return m}
+function moveset(){const s=wset(),m=MS[s].slice();if(s==='espada'&&curWeapon()!=='punho'&&sk('espada')>=10)m.push(MS4);if(s==='lanca'&&sk('lanca')>=10)m[2]=Object.assign({},m[2],{range:52});if(s==='clava'&&sk('clava')>=10)m[m.length-1]=Object.assign({},m[m.length-1],{quake:1});return wMods(m)}
 const dmgMul=()=>(flags.totem3?1.15:1)*(flags.totem6?1.1:1)*(buffs.forca>0?1.15:1);
 function wdmg(){const w=curWeapon(),s=WP[w].set;return wBase(curItem(),w)*(1+.03*(sk(s)-1))*(1+.12*((curItem()&&curItem().d.sh)||0))*dmgMul()}
 function armor(){return eq.arm&&ARM[eq.arm.id]||0}
@@ -111,7 +111,7 @@ function swingHits(A){
   if((e.type==='saq'||e.type==='saql')&&e.state==='chase'&&P.combo>=2&&!A.heavy&&!A.spin&&e.gcd<=0&&Math.random()<(e.type==='saql'?.3:.18)){e.gcd=3;sfx('parry');ftext(e.x,e.y-24,'Aparado!','#ff8a6a',10);P.state='hurt';P.t=.5;P.kbx=-P.fx*120;P.kby=-P.fy*120;burst((P.x+e.x)/2,(P.y+e.y)/2-6,'#fff3b0',10,80);e.state='swingTele';e.si=0;e.sn=1;e.t=.3;e.dir={x:-dx/(d||1),y:-dy/(d||1)};hitstop=.08;return}
   const t=wtier(),tm=tierMul(e,t),ctr=P.counterOn;let dmg=wdmg()*A.mul*tm,crit=false,lab=null;if(e.dbl&&T<e.dbl){dmg*=2;crit=true;lab='Em dobro!'}if(e.state==='stun'||e.state==='stuck'){dmg*=1.6;crit=true}if(ctr){dmg*=1.6;crit=true;lab='Contra-ataque!'}
   const dd=Math.max(1,Math.round(dmg*rnd(.9,1.1)));if(tm<1){tierNote(e,t);if(!lab&&Math.random()<.4)lab='Resistente'}
-  damageEnemy(e,dd,crit,P.x,P.y,A,lab?lab+' '+dd:null);posture(e,dd*(A.heavy?1.3:A.big?1:.6)*(ctr?1.8:1)*(tm<1?.6:1)*(bless('posturaBruta')?1.3:1)*(A.spec?2:1));if(!A.spec)gainFury(Math.min(6,dd*.22));if(crit&&bless('critCura'))P.hp=Math.min(P.maxHp,P.hp+3);if(ctr&&bless('contraRaio'))chainBolt(e);if(A.stunE&&!EN[e.type].boss&&!e.dead)stunEnemy(e,A.stunE);
+  damageEnemy(e,dd,crit,P.x,P.y,A,lab?lab+' '+dd:null);wHit(e,dd,A);posture(e,dd*(A.heavy?1.3:A.big?1:.6)*(ctr?1.8:1)*(tm<1?.6:1)*(bless('posturaBruta')?1.3:1)*(A.spec?2:1));if(!A.spec)gainFury(Math.min(6,dd*.22));if(crit&&bless('critCura'))P.hp=Math.min(P.maxHp,P.hp+3);if(ctr&&bless('contraRaio'))chainBolt(e);if(A.stunE&&!EN[e.type].boss&&!e.dead)stunEnemy(e,A.stunE);
   if(e.type!=='dummy')xp(curWeapon()==='punho'?'espada':wset(),EN[e.type].boss?3:2)}
  if(P.counterOn&&P.hitSet.size)P.counterOn=false;
  for(const p of projs){if(p.friendly||P.hitSet.has(p))continue;const dx=p.x-P.x,dy=p.y-cy,d=hyp(dx,dy);if(d>A.range+p.r+4)continue;if(!A.spin&&Math.abs(angDiff(a,Math.atan2(dy,dx)))>A.arc/2+.3)continue;P.hitSet.add(p);reflect(p)}

@@ -75,3 +75,38 @@ function mkWeapon(id,r,fx){const d={};if(LEG[id])d.r='l';else if(r&&r!=='c')d.r=
 function rollRar(){const x=Math.random()*100;return x<60?'c':x<88?'i':'r'}
 function rollWeapon(t){const pool=Object.keys(WP).filter(k=>k!=='punho'&&!LEG[k]&&WP[k].t===t);const id=pick(pool),r=rollRar(),d={};if(r!=='c')d.r=r;if(r==='r')d.fx=pick(FXK);return{id,d}}
 function islTier(){const i=P?islAt(P.x,P.y):1;return IARM[i]!==undefined?IARM[i]+1:Math.min(4,1+[1,2,3,5,6].filter(b=>flags['boss'+b]).length)}
+
+/* --- jeito de cada arma: velocidade, alcance, arco --- */
+function wMods(m){const W=WP[curWeapon()];if(!W.spd&&!W.rng&&!W.q)return m;
+ return m.map(A=>{const B=Object.assign({},A);if(W.spd){B.dur=A.dur/W.spd;B.act=[A.act[0]/W.spd,A.act[1]/W.spd]}if(W.rng)B.range=A.range*W.rng;
+  if(W.q==='wide')B.arc=A.arc*1.35;if(W.q==='pierce')B.range=A.range+8;if(W.q==='quake'){B.shake=(A.shake||2)+3;B.kb=(A.kb||150)*1.25}return B})}
+/* chamado em swingHits depois de cada golpe que acertou */
+function wHit(e,dd,A){const it=curItem(),W=WP[curWeapon()],boss=EN[e.type].boss;
+ if(W.q==='posture'&&!e.dead)posture(e,dd*.3);
+ if(W.q==='pull'&&!boss&&!e.dead){const k=Math.atan2(P.y-e.y,P.x-e.x);e.kbx=Math.cos(k)*140;e.kby=Math.sin(k)*140}
+ if(W.q==='crit'&&!e.dead&&Math.random()<.15){const x=Math.max(1,Math.round(dd*.5));e.hp-=x;ftext(e.x,e.y-(EN[e.type].h||18)-10,'Crítico! +'+x,'#ffd23f',9);if(e.hp<=0)killEnemy(e,false)}
+ if(W.q==='quake'&&A&&A.heavy){shake=Math.max(shake,8);ring(e.x,e.y,'#ff9a4a')}
+ if(itFx(it))applyFx(e,dd)}
+
+/* --- efeitos de status nos inimigos (e.st) --- */
+function fxParts(x,y,col,n,sp){for(let i=0;i<n;i++)parts.push({x:x+rnd(-4,4),y:y+rnd(-6,2),vx:rnd(-sp,sp),vy:rnd(-sp,-sp*.2),g:0,life:.45,max:.45,col,s:1})}
+function fxNear(e,r,n){return enemies.filter(o=>o!==e&&!o.dead&&!o.sub&&o.state!=='bones'&&hyp(o.x-e.x,o.y-e.y)<r).sort((a,b)=>hyp(a.x-e.x,a.y-e.y)-hyp(b.x-e.x,b.y-e.y)).slice(0,n)}
+function fxDmg(e,n,col){if(e.dead||n<=0||e.sub)return;if(e.type==='dummy'){e.sum=(e.sum||0)+n;e.sumN=(e.sumN||0)+1;e.sumT=T;ftext(e.x+rnd(-5,5),e.y-(EN[e.type].h||18),String(n),col,7);return}
+ e.hp-=n;e.flash=.06;ftext(e.x+rnd(-5,5),e.y-(EN[e.type].h||18),String(n),col,7);if(e.hp<=0){e.hp=0;killEnemy(e,false)}}
+const stOf=e=>e.st||(e.st={pois:0,poisD:0,burn:0,burnD:0,acc:0,slow:0,frzT:0,fh:[]});
+function addPois(e,dps,t){const s=stOf(e);s.pois=Math.max(s.pois,t);s.poisD=Math.max(s.poisD,dps)}
+function addBurn(e,dps,t){const s=stOf(e);s.burn=Math.max(s.burn,t);s.burnD=Math.max(s.burnD,dps)}
+function applyFx(e,dd,A){const it=curItem(),fx=itFx(it);if(!fx||e.type==='dummy'&&fx==='blood')return;const L=LEG[curWeapon()],m=L?1.6:1,boss=!!EN[e.type].boss,bm=boss?.5:1,s=stOf(e),col=FXD[fx].col;
+ if(fx==='pois'){addPois(e,3*m*bm,4);if(L)for(const o of fxNear(e,40,2))addPois(o,2*bm,3)}
+ else if(fx==='burn'){addBurn(e,4*m*bm,3);const sp=L?fxNear(e,40,3):Math.random()<.25?fxNear(e,40,1):[];for(const o of sp){addBurn(o,3*(EN[o.type].boss?.5:1),2.5);fxParts(o.x,o.y,col,4,30)}if(L)ring(e.x,e.y-6,col)}
+ else if(fx==='frz'){s.slow=2;if(!boss){s.fh=s.fh.filter(t=>T-t<3);s.fh.push(T);if(s.fh.length>=4||(L&&A&&A.heavy)){s.fh=[];s.frzT=1.2;ftext(e.x,e.y-(EN[e.type].h||20)-8,'Congelado!','#bfeeff',9);sfx('clank')}}}
+ else if(fx==='bolt'){const n=L&&curWeapon()==='ferraomare'?3:1,ch=curWeapon()==='dentegaivota'?.35:.3;if(Math.random()<ch){let src=e;for(const o of fxNear(e,60,n)){const x=Math.max(1,Math.round(dd*(curWeapon()==='dentegaivota'?.35:.5)*(EN[o.type].boss?.5:1)));boltLine(src,o);fxDmg(o,x,col);src=o}}}
+ else if(fx==='blood'){const h=Math.max(1,Math.round(dd*(L?.12:.06)));P.hp=Math.min(P.maxHp,P.hp+h);fxParts(P.x,P.y-8,col,3,20)}
+ fxParts(e.x,e.y-6,col,5,45)}
+function boltLine(a,b){const n=5;for(let i=0;i<=n;i++){const q=i/n;parts.push({x:lerp(a.x,b.x,q)+rnd(-3,3),y:lerp(a.y,b.y,q)-8+rnd(-3,3),vx:0,vy:0,g:0,life:.25,max:.25,col:'#f4e36a',s:2})}sfx('hit',true)}
+const slowMul=e=>!e.st?1:e.st.frzT>0?0:e.st.slow>0?.6:1;
+function v8Tick(dt){for(const e of enemies){const s=e.st;if(!s||e.dead)continue;
+ if(s.slow>0)s.slow-=dt;if(s.frzT>0)s.frzT-=dt;let d=0;
+ if(s.pois>0){s.pois-=dt;d+=s.poisD*dt;if(Math.random()<dt*6)fxParts(e.x,e.y-6,FXD.pois.col,1,12)}
+ if(s.burn>0){s.burn-=dt;d+=s.burnD*dt;if(Math.random()<dt*10)fxParts(e.x,e.y-6,FXD.burn.col,1,18)}
+ s.acc+=d;if(s.acc>=1){const n=Math.floor(s.acc);s.acc-=n;fxDmg(e,n,s.burn>0?FXD.burn.col:FXD.pois.col)}}}
