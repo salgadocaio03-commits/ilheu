@@ -16,6 +16,7 @@ Mundo sandbox no estilo Kenshi, meio sombrio, com mapa grande e vários biomas. 
 
 ## Como rodar
 - Não tem build. Abra `index.html` no navegador, ou use o GitHub Pages do repositório.
+- **A cada versão publicada, troque o `?v=` dos `<script>` no `index.html`** (e o `VERSION`/`<small>` do título). Sem isso o navegador do Caio segue usando os arquivos antigos guardados.
 - `index.html#dev` expõe `window.__dev`, com getters, setters e ajudantes como `tp(x,y)` (teleporte), `spawnEnemy`, `give` e `learn`, usados nos testes.
 - Os saves ficam no `localStorage`: chaves `ilheu-v3-slot1..3` e `ilheu-v3-last`, mais `ilheu-settings` para as opções. Formato `v:6` (mochila em grade `bag`, equipamento `eq`, itens de missão `quest`, páginas do Baú do cais `dock`, baús do tesouro `cont`). Saves `v:5` são convertidos na hora por `migrate5to6` (nada se perde: o que não cabe vai para o Baú do cais). Saves com `v<5` são do mapa antigo (v0.4) e não carregam (`oldSave`). **Pausa → Exportar save** copia o JSON, e **Importar save** (botão no título) cola esse JSON num espaço.
 
