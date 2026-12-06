@@ -21,7 +21,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
         for k in ['Enter','Enter','Enter']:
             await pg.keyboard.press(k); await pg.wait_for_timeout(700)
-        await ev(pg,"window.__usePad=true;tools.espada=1;P.wc='espada';enemies=enemies.filter(e=>hyp(e.x-P.x,e.y-P.y)>400)"); await pg.wait_for_timeout(300)
+        await ev(pg,"window.__usePad=true;wield('espada');enemies=enemies.filter(e=>hyp(e.x-P.x,e.y-P.y)>400)"); await pg.wait_for_timeout(300)
         # mapa pelo controle: Select abre, Mapa via RB, RT zoom
         await btn(pg,8,after=300)
         for i in range(6):

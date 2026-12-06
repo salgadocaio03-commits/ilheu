@@ -19,7 +19,7 @@ async def main():
         await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
         print('lot water',await ev(pg,"(()=>{flags.lot=1;const L=lotRect();return [canPlace('armadilha',L.x0+3,L.y1+2),canPlace('covo',L.x0+5,L.y1+3)]})()"))
         # inimigos do recife: perto da enseada
-        await ev(pg,"tools.espadanacar=1;P.wc='espada';P.maxHp=P.hp=9999")
+        await ev(pg,"wield('espadanacar');P.maxHp=P.hp=9999")
         await ev(pg,"(()=>{const c=TRAILS[5].cove;__dev.tp(c.x*16+8,c.y*16+8)})()"); await pg.wait_for_timeout(500)
         await ev(pg,"""(()=>{enemies=enemies.filter(e=>hyp(e.x-P.x,e.y-P.y)>400);const s=(t,dx,dy)=>{const e=spawnEnemy(t,P.x+dx,P.y+dy,{noElite:1});e.state='chase';return e};s('reicrab',40,0);s('gull',-40,-20);s('gull',-50,10)})()""")
         await pg.wait_for_timeout(2500); await pg.screenshot(path=O+'23_recife_luta.png')

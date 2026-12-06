@@ -26,15 +26,14 @@ function xp(k,a){const s=skills[k]||(skills[k]={l:1,x:0});if(s.l>=20)return;a*=(
 function onLevel(k,l){if(k==='coleta'&&l>=3)setTimeout(()=>learnEv('coleta3','Você aprendeu a misturar ervas'),900);const u=SK[k].u[l];toast(`<b>${SK[k].n}</b> subiu para o nível ${l}${u?'<br><span style="color:var(--gold)">Novo: '+u+'</span>':''}`);sfx('level');if(P)burst(P.x,P.y-12,'#ffd23f',14,70);hudDirty=true}
 
 /* ===== jogador ===== */
-function mkPlayer(x,y){return{x,y,r:5,isP:true,fx:0,fy:1,state:'idle',t:0,combo:0,queued:false,qRoll:false,hitSet:new Set(),inv:0,rollIF:0,perfect:false,hp:100,maxHp:100,fome:85,sta:100,maxSta:100,staDelay:0,walk:0,vx:0,vy:0,rdx:0,rdy:1,qAtk:false,lastHurt:-9,kbx:0,kby:0,wc:'espada',boat:false,lock:null,lockCD:0,blockT:0,ct:0,rcd:0,isl:0,poisonT:0,atkA:null,fish:null,counterT:0,counterOn:false}}
-function ownedClasses(){return['espada','lanca','clava'].filter(c=>CLS[c].some(w=>tools[w]))}
-function curWeapon(){if(!P)return'punho';let w=CLS[P.wc]&&CLS[P.wc].find(x=>tools[x]);if(w)return w;const oc=ownedClasses();if(oc.length){P.wc=oc[0];return CLS[oc[0]].find(x=>tools[x])}return'punho'}
+function mkPlayer(x,y){return{x,y,r:5,isP:true,fx:0,fy:1,state:'idle',t:0,combo:0,queued:false,qRoll:false,hitSet:new Set(),inv:0,rollIF:0,perfect:false,hp:100,maxHp:100,fome:85,sta:100,maxSta:100,staDelay:0,walk:0,vx:0,vy:0,rdx:0,rdy:1,qAtk:false,lastHurt:-9,kbx:0,kby:0,ws:1,boat:false,lock:null,lockCD:0,blockT:0,ct:0,rcd:0,isl:0,poisonT:0,atkA:null,fish:null,counterT:0,counterOn:false}}
+function curWeapon(){const it=curItem();return it&&WP[it.id]?it.id:'punho'}
 const wset=()=>WP[curWeapon()].set;
 function moveset(){const s=wset(),m=MS[s].slice();if(s==='espada'&&curWeapon()!=='punho'&&sk('espada')>=10)m.push(MS4);if(s==='lanca'&&sk('lanca')>=10)m[2]=Object.assign({},m[2],{range:52});if(s==='clava'&&sk('clava')>=10)m[m.length-1]=Object.assign({},m[m.length-1],{quake:1});return m}
 const dmgMul=()=>(flags.totem3?1.15:1)*(flags.totem6?1.1:1)*(buffs.forca>0?1.15:1);
-function wdmg(){const w=curWeapon(),s=WP[w].set;return WP[w].dmg*(1+.03*(sk(s)-1))*(1+.12*(wlvl[w]||0))*dmgMul()}
-function armor(){let a=0;for(const id in ARM)if(tools[id]&&ARM[id]>a)a=ARM[id];return a}
-function armorId(){let a=0,k=null;for(const id in ARM)if(tools[id]&&ARM[id]>a){a=ARM[id];k=id}return k}
+function wdmg(){const w=curWeapon(),s=WP[w].set;return WP[w].dmg*(1+.03*(sk(s)-1))*(1+.12*((curItem()&&curItem().d.sh)||0))*dmgMul()}
+function armor(){return eq.arm&&ARM[eq.arm.id]||0}
+function armorId(){return eq.arm?eq.arm.id:null}
 function applyStats(){if(!P)return;const rs=buffs.descansado>0;P.maxHp=100+(flags.totem1?20:0)+(flags.totem5?20:0)+(comfortLv>=3?20:0)+(rs?10+5*comfortLv:0);P.maxSta=100+(flags.totem2?25:0)+(rs?20:0);P.hp=Math.min(P.hp,P.maxHp);P.sta=Math.min(P.sta,P.maxSta)}
 function dirIn(){return(I.mx||I.my)?{x:I.mx/Math.hypot(I.mx,I.my),y:I.my/Math.hypot(I.mx,I.my)}:null}
 function faceLock(){if(!P.lock)return false;const dx=P.lock.x-P.x,dy=P.lock.y-P.y,d=hyp(dx,dy)||1;P.fx=dx/d;P.fy=dy/d;return true}
@@ -49,7 +48,7 @@ function startAttack(i,dir){
  P.state='atk';P.combo=i;P.t=0;P.queued=false;P.qRoll=false;P.hitSet=new Set();let lg=A.lunge;if(tgt&&!A.spin){const d=hyp(tgt.x-P.x,tgt.y-P.y);if(d>A.range*.75)lg+=Math.min(170,(d-A.range*.6)*5)}P.vx=P.fx*lg;P.vy=P.fy*lg;P.atkA=A;P.quaked=false;
  slashes.push({a:Math.atan2(P.fy,P.fx),A,t:0});sfx('swing',A.heavy?1:0);
 }
-function startRoll(dir){if(P.sta<1){ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);sfx('deny');return}P.sta=Math.max(0,P.sta-(sk('esquiva')>=5?11:15)*(bless('folego')?.5:1));P.staDelay=.6;const d=dir||{x:P.fx,y:P.fy};P.rdx=d.x;P.rdy=d.y;P.fx=d.x;P.fy=d.y;P.state='roll';P.t=0;P.rollIF=sk('esquiva')>=10?.38:.3;P.perfect=false;P.qAtk=false;sfx('roll')}
+function startRoll(dir){if(P.sta<1){ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);sfx('deny');return}P.sta=Math.max(0,P.sta-(sk('esquiva')>=5?11:15)*(bless('folego')?.5:1)*(overKg()?1.5:1));P.staDelay=.6;const d=dir||{x:P.fx,y:P.fy};P.rdx=d.x;P.rdy=d.y;P.fx=d.x;P.fy=d.y;P.state='roll';P.t=0;P.rollIF=sk('esquiva')>=10?.38:.3;P.perfect=false;P.qAtk=false;sfx('roll')}
 function startSpin(q){if(P.sta<4){P.state='idle';ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);return}P.sta=Math.max(0,P.sta-18);P.staDelay=.7;const A={dur:.42,act:[.03,.22],arc:7,range:31,mul:1.6+1.2*q,kb:340,cost:0,lunge:0,stop:.12,shake:6,heavy:1,big:1,spin:1};P.atkA=A;P.state='spin';P.t=0;P.hitSet=new Set();P.counterOn=P.counterT>0;P.counterT=0;slashes.push({a:0,A,t:0});sfx('spin');rumble(.15,.4,.6)}
 function shoot(){
  if(P.rcd>0)return;let kind=null;if(tools.arco&&(inv.flecha||0)>0)kind='arrow';else if(tools.estilingue&&(inv.pedra||0)>0)kind='pellet';
@@ -60,7 +59,7 @@ function shoot(){
  if(!P.boat){P.fx=Math.cos(a);P.fy=Math.sin(a)}const sp=kind==='arrow'?300:250,dm=Math.round((kind==='arrow'?9:5)*dmgMul()*(1+.03*(sk('pontaria')-1)));
  const shots=sk('pontaria')>=10?[-.07,.07]:[0];for(const o of shots){const b=a+o;projs.push({kind,x:P.x+Math.cos(b)*6,y:P.y-7+Math.sin(b)*6,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,r:2,dmg:dm,friendly:true,life:kind==='arrow'?.75:.6,pl:1,tier:kind==='arrow'?RT.arco:RT.estilingue})}sfx('shoot');
 }
-function swapWeapon(){const oc=ownedClasses();if(oc.length<2){ftext(P.x,P.y-24,oc.length?'Só uma arma':'Sem armas','#ffcf6e',8);sfx('deny');return}const i=oc.indexOf(P.wc);P.wc=oc[(i+1)%oc.length];ftext(P.x,P.y-24,IT[curWeapon()].n,'#fff3b0',8);sfx('blip');hudDirty=true}
+function swapWeapon(){if(!(eq.a1&&eq.a2)){ftext(P.x,P.y-24,eq.a1||eq.a2?'Só uma arma':'Sem armas','#ffcf6e',8);sfx('deny');return}P.ws=P.ws===2?1:2;ftext(P.x,P.y-24,IT[curWeapon()].n,'#fff3b0',8);sfx('blip');hudDirty=true}
 function updPlayer(dt){
  P.inv=Math.max(0,P.inv-dt);P.rollIF=Math.max(0,P.rollIF-dt);P.staDelay-=dt;P.rcd-=dt;P.lockCD-=dt;P.counterT=Math.max(0,P.counterT-dt);
  const busy=['roll','atk','charge','spin','block','fish','special'].includes(P.state);P.postRoll=Math.max(0,(P.postRoll||0)-dt);
@@ -77,7 +76,7 @@ function updPlayer(dt){
  if(buf.wswap&&(P.state==='idle'||P.state==='move'))swapWeapon();
  const sh=tileAt(P.x,P.y),slowT=sh===1||sh===7?.55:sh>=9?1.08:1;
  if(P.state==='idle'||P.state==='move'){
-  if(dir){const m=Math.hypot(I.mx,I.my);moveEnt(P,dir.x*74*m*slowT*dt,dir.y*74*m*slowT*dt,pWalk);P.walk+=dt*m;P.state='move';if(!(P.build&&B.use)){P.fx=dir.x;P.fy=dir.y}}else P.state='idle';
+  if(dir){const m=Math.hypot(I.mx,I.my);const ws=wSpeed();moveEnt(P,dir.x*74*m*slowT*ws*dt,dir.y*74*m*slowT*ws*dt,pWalk);P.walk+=dt*m;P.state='move';if(!(P.build&&B.use)){P.fx=dir.x;P.fy=dir.y}}else P.state='idle';
   faceLock();
   if(B.block&&!buf.atk){P.state='block';P.blockT=0}else if(buf.atk){if(P.postRoll>0)startDash(dir);else startAttack(0,dir)}else if(buf.roll)startRoll(dir);
  }else if(P.state==='block'){
@@ -316,7 +315,7 @@ function ring(x,y,col){for(let i=0;i<24;i++){const a=i/24*6.283;parts.push({x:x+
 
 /* ===== coisas do mundo ===== */
 function drop(id,x,y,n){for(let i=0;i<n;i++)items.push({id,x:x+rnd(-3,3),y:y+rnd(-3,3),vx:rnd(-45,45),vy:rnd(-30,30),z:2,vz:rnd(50,90),t:0})}
-function give(id,n,quiet){if(id==='concha'){earn(n);sfx('coin')}else{inv[id]=(inv[id]||0)+n;if(!quiet)sfx('pick');if(!flags['got_'+id]){flags['got_'+id]=1;firstGot(id)}}hudDirty=true;if(quiet)return;const ex=texts.find(t=>t.key===id&&t.t<.6);const nm=IT[id].n;if(ex){ex.n+=n;ex.t=0;ex.txt=`+${ex.n} ${nm}`;ex.x=P.x;ex.y=P.y-26}else texts.push({x:P.x,y:P.y-26,txt:`+${n} ${nm}`,col:id==='concha'?'#f6e6d4':'#fff3b0',size:8,t:0,key:id,n})}
+function give(id,n,quiet,d){if(id==='concha'){earn(n);sfx('coin')}else{const l=bagAdd(id,n,d);if(l){dropFull(id,l,d);n-=l;if(n<=0)return}if(!quiet)sfx('pick');if(!flags['got_'+id]){flags['got_'+id]=1;firstGot(id)}}hudDirty=true;if(quiet)return;const ex=texts.find(t=>t.key===id&&t.t<.6);const nm=IT[id].n;if(ex){ex.n+=n;ex.t=0;ex.txt=`+${ex.n} ${nm}`;ex.x=P.x;ex.y=P.y-26}else texts.push({x:P.x,y:P.y-26,txt:`+${n} ${nm}`,col:id==='concha'?'#f6e6d4':'#fff3b0',size:8,t:0,key:id,n})}
 function firstGot(id){const L=LEARN.item[id];if(L)setTimeout(()=>learn(L,'Com '+IT[id].n.toLowerCase()+' na mão, você entende o que dá pra fazer.'),500);
  if(id==='ferro'&&!flags.ruteT2)setTimeout(()=>toast('Ferro do brejo! A <b>Rute</b>, no porto, sabe forjar armas de nível 2 com ele.'),1200);
  if((id==='osso'||id==='pedralua')&&!flags.ruteT3&&!flags.got_osso_pl){flags.got_osso_pl=1;setTimeout(()=>toast('Leve osso e pedra-lua até a <b>Rute</b>: dá pra forjar armas de nível 3.'),1200)}}

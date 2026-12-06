@@ -17,7 +17,7 @@ async def main():
         errs=[];pg.on('pageerror',lambda e: errs.append('PAGE '+str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
         await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
-        await ev(pg,"tools.espadanacar=1;P.wc='espada'")
+        await ev(pg,"wield('espadanacar')")
         for bt,i in [('golem',1),('toad',2),('warden',3),('arraia',5),('ferreiro',6)]:
             await ev(pg,f"(()=>{{const A=ARENA[{i}];enemies=enemies.filter(e=>EN[e.type].boss||hyp(e.x-A.x,e.y-A.y)>350);__dev.tp(A.x-40,A.y+30);P.hp=P.maxHp=99999}})()"); await pg.wait_for_timeout(2200)
             print(bt,'hp',await ev(pg,f"(()=>{{const e=enemies.find(e=>e.type==='{bt}');return e.hp+'/'+e.max+' '+e.state}})()"))

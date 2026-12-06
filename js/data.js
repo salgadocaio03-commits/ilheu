@@ -205,8 +205,8 @@ const MAPCOL=['#1f5f8b','#3d9fc2','#e6cd8c','#6db554','#549e47','#8f8f86','#5d5a
 
 /* ===== objetivos ===== */
 const GOALS=[
- {t:()=>'Bata nas árvores para pegar madeira e junte seixos do chão',d:()=>flags.boss1||ownedClasses().length>0||((inv.madeira||0)>=5&&(inv.pedra||0)>=2)},
- {t:()=>`Abra o menu ${g('bag')} e fabrique a espada de madeira`,d:()=>flags.boss1||ownedClasses().length>0},
+ {t:()=>'Bata nas árvores para pegar madeira e junte seixos do chão',d:()=>flags.boss1||!!(eq.a1||eq.a2)||((inv.madeira||0)>=5&&(inv.pedra||0)>=2)},
+ {t:()=>`Abra o menu ${g('bag')} e fabrique a espada de madeira`,d:()=>flags.boss1||!!(eq.a1||eq.a2)},
  {t:()=>'Monte uma fogueira e cozinhe algo nela',d:()=>flags.cooked||flags.boss1||flags.raftPlaced},
  {t:()=>'Construa uma cama perto da fogueira: ela vira seu lar',d:()=>flags.boss1||flags.raftPlaced||furn.some(f=>f.type==='cama')},
  {t:()=>'Examine os destroços do avião: talvez dê pra aproveitar algo',d:()=>flags.boss1||!!known.jangada},

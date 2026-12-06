@@ -38,8 +38,10 @@ function update(dt){
  if(enemies.some(e=>e.dead))enemies=enemies.filter(e=>!e.dead);
  combatT-=dt;for(const e of enemies)if(!EN[e.type].boss&&e.type!=='dummy'&&['chase','tele','atk','swing','swingTele','guard','shoot','rec'].includes(e.state)&&hyp(e.x-P.x,e.y-P.y)<240){combatT=3;break}
  for(const it of items){it.t+=dt;if(it.z>0||it.vz>0){it.vz-=260*dt;it.z+=it.vz*dt;if(it.z<0){it.z=0;it.vz=it.vz<-30?-it.vz*.35:0}}it.x+=it.vx*dt;it.y+=it.vy*dt;const k=1-Math.min(1,dt*4);it.vx*=k;it.vy*=k;
-  if(it.t>.45&&P.state!=='dead'){const dx=P.x-it.x,dy=P.y-5-it.y,d=hyp(dx,dy);if(d<46){const s=70+(46-d)*9;it.x+=dx/d*s*dt;it.y+=dy/d*s*dt;if(d<7){it.gone=true;give(it.id,1)}}}
-  if(it.t>240)it.gone=true}
+  if(it.t>.45&&P.state!=='dead'){const dx=P.x-it.x,dy=P.y-5-it.y,d=hyp(dx,dy),n=it.n||1;
+   if(it.full){if(d<14&&it.id!=='concha'&&canTake(it.id,1)){it.full=false;it.t=.45}}
+   else if(d<46){if(it.id!=='concha'&&!canTake(it.id,1)){it.full=true;if(T-fullT>4){fullT=T;toast('Mochila cheia')}}else{const s=70+(46-d)*9;it.x+=dx/d*s*dt;it.y+=dy/d*s*dt;if(d<7){it.gone=true;give(it.id,n,false,it.d)}}}}
+  if(it.t>(it.full?600:240))it.gone=true}
  if(items.some(i=>i.gone))items=items.filter(i=>!i.gone);
  for(const p of projs){p.life-=dt;if(p.homing&&!p.friendly&&p.life>4-p.homing){const ta=Math.atan2(P.y-6-p.y,P.x-p.x),ca=Math.atan2(p.vy,p.vx),na=ca+clamp(angDiff(ca,ta),-2.4*dt,2.4*dt),s=hyp(p.vx,p.vy);p.vx=Math.cos(na)*s;p.vy=Math.sin(na)*s}
   p.x+=p.vx*dt;p.y+=p.vy*dt;

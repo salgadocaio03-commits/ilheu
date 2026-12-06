@@ -18,7 +18,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
         await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
         # seta: objetivo no porto, ainda na ilha inicial
-        await ev(pg,"tools.espada=1;P.wc='espada';flags.cooked=1;placeFurn('cama',Math.floor(P.x/16)+3,Math.floor(P.y/16));flags.raftPlaced=0;known.jangada=1")
+        await ev(pg,"wield('espada');flags.cooked=1;placeFurn('cama',Math.floor(P.x/16)+3,Math.floor(P.y/16));flags.raftPlaced=0;known.jangada=1")
         await pg.wait_for_timeout(600); print('guia sem jangada',await ev(pg,"JSON.stringify(calcGuide()&&{lab:calcGuide().lab,fin:calcGuide().fin.lab})"),'goal',await ev(pg,"GOALS[goalIdx].t().slice(0,40)"))
         await ev(pg,"(()=>{for(let r=20;r<400;r+=8)for(let a=0;a<6.28;a+=.3){const x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;if(tileAt(x,y)===1){raft={x,y};flags.raftPlaced=1;return}}})()"); await pg.wait_for_timeout(700)
         print('guia com jangada',await ev(pg,"JSON.stringify({lab:calcGuide().lab,goal:GOALS[goalIdx].t().slice(0,30)})")); await pg.screenshot(path=O+'01_seta_jangada.png')
@@ -40,7 +40,7 @@ async def main():
         await tap(pg,'KeyK',hold=40,after=60); await tap(pg,'KeyJ',after=300); print('investida',await ev(pg,"JSON.stringify({dash:!!(P.atkA&&P.atkA.dash),fury:Math.round(P.fury||0)})"))
         await ev(pg,"P.fury=100;hudDirty=true"); await pg.wait_for_timeout(200); await pg.screenshot(path=O+'06_furia_cheia.png')
         for w in ['espada','lanca','clava']:
-            await ev(pg,f"tools['{ 'lanca' if w=='lanca' else 'maca' if w=='clava' else 'espada'}']=1;P.wc='{w}';P.fury=100;P.sta=P.maxSta")
+            await ev(pg,f"wield('{ 'lanca' if w=='lanca' else 'maca' if w=='clava' else 'espada'}');P.fury=100;P.sta=P.maxSta")
             await pg.keyboard.down('KeyJ'); await pg.wait_for_timeout(500); await pg.keyboard.up('KeyJ'); await pg.wait_for_timeout(120)
             s=await ev(pg,"P.state+' '+P.spec+' fury '+Math.round(P.fury)"); await pg.screenshot(path=O+f'07_especial_{w}.png'); await pg.wait_for_timeout(700); print('especial',w,s)
         print('errs',errs[:8]); await b.close()

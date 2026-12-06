@@ -31,5 +31,41 @@ async def main():
         check('test_grid_ops: organizar mantém totais',r['arr'],r)
         check('test_grid_ops: peso',r['kg'],r)
         check('test_grid_ops: sem erros',not errs,errs)
+        # test_bag_proxy
+        r=await ev(pg,"""(()=>{const o={};give('madeira',30,true);o.a=inv.madeira;inv.madeira-=10;o.b=gCount(bag,'madeira');
+          o.k=Object.keys(inv).includes('madeira');o.t0=tools.machado;tools.machado=true;o.t1=tools.machado;o.m=gCount(bag,'machado');return o})()""")
+        check('test_bag_proxy',r=={'a':30,'b':20,'k':True,'t0':False,'t1':True,'m':1},r)
+        # gather_full_drops
+        await ev(pg,"resetBag();items.length=0;give('pedra',240,true);give('madeira',5,true);0")
+        r=await ev(pg,"[gCount(bag,'madeira'),items.filter(i=>i.id==='madeira').reduce((s,i)=>s+(i.n||1),0)]")
+        check('gather_full_drops: não entrou, caiu 5',r==[0,5],r)
+        await pg.wait_for_timeout(2000)
+        r=await ev(pg,"(()=>{const m=items.filter(i=>i.id==='madeira');return [m.reduce((s,i)=>s+(i.n||1),0),m.every(i=>i.full===true),gCount(bag,'madeira')]})()")
+        check('gather_full_drops: continuam no chão',r==[5,True,0],r)
+        # test_weight_speed
+        r=await ev(pg,"""(()=>{resetBag();items.length=0;const o={};o.m0=kgMax();equip('moch',{u:nextU(),id:'mochcouro',n:1,d:{}});
+          o.m1=kgMax();o.dims=bagDims();give('pedra',150,true);o.over=overKg();o.sp=wSpeed();return o})()""")
+        check('test_weight_speed',r=={'m0':40,'m1':55,'dims':[9,6],'over':True,'sp':.5},r)
+        await pg.wait_for_timeout(300)
+        r=await ev(pg,"document.getElementById('eq').textContent")
+        check('test_weight_speed: aviso de peso no HUD','122/55 kg' in r,r)
+        # swap_smaller_bag
+        r=await ev(pg,"""(()=>{resetBag();items.length=0;document.querySelectorAll('.toast').forEach(t=>t.remove());
+          equip('moch',{u:nextU(),id:'mochcouro',n:1,d:{}});gAdd(bag,'couro',540);
+          const tot=bag.items.reduce((s,i)=>s+i.n,0),cells=bag.items.length;
+          equip('moch',{u:nextU(),id:'trouxa',n:1,d:{}});
+          const after=bag.items.reduce((s,i)=>s+i.n,0)+items.filter(i=>i.id==='couro').reduce((s,i)=>s+(i.n||1),0);
+          return [cells,tot,after,[...document.querySelectorAll('.toast')].some(t=>t.textContent.includes('Não coube tudo')),items.some(i=>i.id==='mochcouro')||gCount(bag,'mochcouro')]})()""")
+        check('swap_smaller_bag: nada some, aviso',r[0]==54 and r[1]==r[2] and r[3] and r[4],r)
+        # test_weapons_equip
+        r=await ev(pg,"""(()=>{resetBag();items.length=0;bagAdd('espada',1);bagAdd('lanca',1);return [curWeapon(),eq.a1&&eq.a1.id,eq.a2&&eq.a2.id]})()""")
+        check('test_weapons_equip: equipa sozinho',r==['espada','espada','lanca'],r)
+        await tap(pg,'KeyZ')
+        r=await ev(pg,"curWeapon()")
+        check('test_weapons_equip: Z troca para lança',r=='lanca',r)
+        await tap(pg,'KeyZ')
+        r=await ev(pg,"(()=>{const a=curWeapon();eq.a1.d.sh=0;const d0=wdmg();eq.a1.d.sh=2;const d2=wdmg();eq.a1.d.sh=0;return [a,Math.round(d2/d0*1000)/1000]})()")
+        check('test_weapons_equip: afiado +24%',r==['espada',1.24],r)
+        check('etapa 3: sem erros',not errs,errs)
         await b.close()
 run(main)
