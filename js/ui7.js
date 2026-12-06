@@ -13,9 +13,9 @@ function otherGrid(){const o=scr.other;if(o.kind==='shop')return shopGrid(o.shop
 function gridOf(w){return w==='bag'?bag:w==='other'?otherGrid():null}
 function recRows(){const S_=shopId();if(!S_)return[];const t=scr.tab;scr.tab=0;const r=SCR.shop.rows().filter(r=>r.id.startsWith('proj:')||r.id.startsWith('up:'));scr.tab=t;return r}
 /* loja: um lote de cada coisa à venda, estoque sem fim */
-function shopGrid(id){const t=scr.tab;scr.tab=0;const rows=SCR.shop.rows().filter(r=>!r.id.startsWith('proj:')&&!r.id.startsWith('up:')&&IT[r.id]);scr.tab=t;
+function shopGrid(id){const t=scr.tab;scr.tab=0;const rows=SCR.shop.rows().filter(r=>!r.id.startsWith('proj:')&&!r.id.startsWith('up:')&&IT[r.id]);scr.tab=t;if(id==='bento')for(const w of shopWeapons())rows.push({id:w.id,pr:w.pr,q:1,wd:w.d,one:w});
  const k=id+':'+rows.map(r=>r.id).join();if(scr._sgK===k)return scr._sg;
- let g;for(let h=3;h<40;h++){g=mkGrid(8,h);let ok=true;for(const r of rows){const it={u:-1,id:r.id,n:r.q||1,x:0,y:0,r:0,d:{},pr:r.pr,lot:r.q||1,shop:1},f=gFree(g,it);if(!f){ok=false;break}it.x=f.x;it.y=f.y;it.r=f.r;g.items.push(it)}if(ok)break}
+ let g;for(let h=3;h<40;h++){g=mkGrid(8,h);let ok=true;for(const r of rows){const it={u:-1,id:r.id,n:r.q||1,x:0,y:0,r:0,d:r.wd||{},pr:r.pr,lot:r.q||1,shop:1,one:r.one},f=gFree(g,it);if(!f){ok=false;break}it.x=f.x;it.y=f.y;it.r=f.r;g.items.push(it)}if(ok)break}
  scr._sgK=k;scr._sg=g;return g}
 function canSell(S_,id){const s=SHOPS[S_].sell;return!!(s&&IT[id]&&IT[id].v&&!isQuest(id)&&(s==='all'||((s==='fish'||s==='market')&&IT[id].fish)||(s==='food'&&IT[id].eat)))}
 const slotOk=(slot,id)=>{const c=itemInfo(id).cat;return slot==='a1'||slot==='a2'?c==='weapon':slot==='arm'?c==='armor':c==='bag'};
@@ -42,10 +42,10 @@ function tradeMove(it,n,fromWin,toWin,x,y,r){
  if(fromWin==='other'&&S_){if(toWin==='other')return{ok:false,msg:''};
   const lot=it.lot||1,lots=Math.max(1,Math.ceil(n/lot)),cost=lots*(it.pr||0);
   if(coins<cost)return{ok:false,msg:'Conchas insuficientes'};
-  const pc={u:nextU(),id:it.id,n:lots*lot,x:0,y:0,r:r===undefined?0:r,d:{}};
+  const pc={u:nextU(),id:it.id,n:lots*lot,x:0,y:0,r:r===undefined?0:r,d:it.one?Object.assign({},it.d):{}};
   if(lots*lot>itemInfo(it.id).stack&&x!==undefined)return{ok:false,msg:'Não cabe'};
   const m=placePiece(pc,toWin,x,y,r);if(m)return{ok:false,msg:m};
-  spend(cost);sfx('coin');if(!flags['got_'+it.id]){flags['got_'+it.id]=1;firstGot(it.id)}hudDirty=true;return{ok:true,msg:`-${cost} conchas`}}
+  spend(cost);sfx('coin');if(it.one){const L=shopWeapons();if(L.includes(it.one))L.splice(L.indexOf(it.one),1);scr._sgK=null}if(!flags['got_'+it.id]){flags['got_'+it.id]=1;firstGot(it.id)}hudDirty=true;return{ok:true,msg:`-${cost} conchas`}}
  if(toWin==='other'&&S_){if(!canSell(S_,it.id))return{ok:false,msg:'Não compra isso'};
   const d=detach(it,n,fromWin);if(!d)return{ok:false,msg:''};const pr=sellPrice(S_,it.id)*n;earn(pr);sfx('coin');hudDirty=true;return{ok:true,msg:`+${pr} conchas`}}
  if(toWin==='other'&&fromWin!=='other'&&scr.other&&scr.other.node&&scr.other.node.type==='trouxasaq')return{ok:false,msg:'Só dá para pegar daqui'};

@@ -175,3 +175,15 @@ function wInfoHTML(u){const id=u.id,W=WP[id],r=rarOf(u),fx=itFx(u),L=LEG[id];
  const c=curItem();if(c&&c!==u&&WP[c.id]){const df=wPow(u)-wPow(c),dt=itTier(u)-itTier(c);x+=`<p class="cmp">Contra a arma em uso: <b style="color:${df>0?'#8fd86a':df<0?'#ff8a6a':'#cfc6b0'}">${df>0?'+':''}${df} dano</b>${dt?` · nível ${dt>0?'+':''}${dt}`:''}</p>`}
  else if(!c)x+=`<p class="cmp">Você está desarmado: <b style="color:#8fd86a">+${wPow(u)-3} dano</b></p>`;
  if(L&&LEG[id].t<4)x+=`<p class="mut">A Rute pode fortalecer esta arma na forja.</p>`;return x}
+
+/* --- forja: fortalecer lendárias com material raro da ilha seguinte --- */
+const LGUP={2:['resina'],3:['ossoant'],4:['perolanegra','brasaviva']};
+function lgCost(it){const t=itTier(it)+1;if(t>4)return null;const m=LGUP[t].find(k=>(inv[k]||0)>0)||LGUP[t][0];return{t,m,c:40*(t-1)}}
+function lgRow(it){const c=lgCost(it);return{w:it.id,it,lg:1,c,dis:!c||coins<c.c||!(inv[c.m]>0),h:`${ic(it.id)}<span class="n">Fortalecer ${IT[it.id].n}</span><span class="rt">${c?`${ic(c.m)} <i class="${inv[c.m]>0?'ok':'no'}">${inv[c.m]||0}/1</i>`:'<i class="ok">nível 4</i>'}</span>`}}
+function lgDet(r){const it=r.it,c=r.c,t=itTier(it);let x=`<div class="dh">${icb(it.id)}<div><h3 style="color:${RAR.l.col}">${IT[it.id].n}</h3><p class="sub">Lendária · nível ${t} · dano ${wPow(it)}</p></div></div>`;
+ if(!c)return x+'<p>Esta arma já está no nível mais alto.</p>';const nx=Object.assign({},it,{d:Object.assign({},it.d,{t:c.t})});
+ return x+`<p>Fortalecer para o nível ${c.t}: dano ${wPow(nx)}. Ela passa a ferir as criaturas de ilhas mais duras.</p><div class="needs"><div class="nl ${coins>=c.c?'ok':'no'}">${ic('concha')}<span>Conchas</span><b>${coins}/${c.c}</b></div><div class="nl ${inv[c.m]>0?'ok':'no'}">${ic(c.m)}<span>${IT[c.m].n}</span><b>${inv[c.m]||0}/1</b></div></div>`+(LGUP[c.t].length>1?`<p class="mut">Também serve: ${LGUP[c.t].map(k=>IT[k].n).join(' ou ')}.</p>`:'')}
+function lgAct(r){const c=r.c;if(!c||coins<c.c||!(inv[c.m]>0)){sfx('deny');if(c&&!(inv[c.m]>0))toast(`Falta <b>${IT[c.m].n}</b>. Elites e baús do tesouro da ilha certa guardam isso.`);return}
+ spend(c.c);inv[c.m]=(inv[c.m]||0)-1;r.it.d.t=c.t;sfx('clank');sfx('perfect');toast(`<b style="color:${RAR.l.col}">${IT[r.w].n}</b> agora é de nível ${c.t}!`);hudDirty=true;save()}
+/* --- loja do Bento: 2 armas Incomuns por dia --- */
+function shopWeapons(){const b=flags.bentoW;if(b&&b.day===day)return b.list;const t=islTier(),list=[];for(let i=0;i<2;i++){const w=rollWeapon(t);w.d={r:'i'};w.pr=20+35*t;list.push(w)}flags.bentoW={day,list};return list}
