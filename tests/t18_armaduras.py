@@ -39,7 +39,7 @@ async def main():
         if STAGE>=4:
             for k,(name,gear) in enumerate([('leve',['capuzcouro','manto','calcacouro','sapatilha']),('pesado',['elmobasalto','peitobasalto','grevasferro','botasbasalto']),
                                         ('capitao',['chapeucap','casacocap','calcaescamas','botascano']),('coral',['mascoral','jaquetaarraia','calcaexpl','botasosso'])]):
-                await ev(pg,f"resetBag();[['cab','{gear[0]}'],['arm','{gear[1]}'],['per','{gear[2]}'],['pes','{gear[3]}']].forEach(([s,i])=>eq[s]=mkWeapon(i));P.state='idle';0")
+                await ev(pg,f"resetBag();[['cab','{gear[0]}'],['arm','{gear[1]}'],['per','{gear[2]}'],['pes','{gear[3]}']].forEach(([s,i])=>eq[s]=mkWeapon(i));P.state='idle';items.length=0;parts.length=0;enemies.length=0;0")
                 for d,(fx,fy) in enumerate([(0,1),(1,0),(0,-1)]):
                     await ev(pg,f"P.fx={fx};P.fy={fy};0"); await pg.wait_for_timeout(80)
                     await pg.screenshot(path=O+f'80_visual_{name}_{d}.png',clip={'x':560,'y':280,'width':160,'height':160})

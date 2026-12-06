@@ -84,3 +84,18 @@ function rollGear(t,set){let pool=Object.keys(APC).filter(k=>APC[k].sty&&APC[k].
  const id=pick(pool),r=rollRar(),d={};if(r!=='c')d.r=r;return{id,d}}
 /* metade das vezes o saque sorteado vira peça de armadura */
 const rollLoot=(t,set)=>Math.random()<.5?rollGear(t,set):rollWeapon(t);
+
+/* ---------- aparência e desenho do equipamento ---------- */
+function look0(){return {skin:'#e8b48a',hair:'#5a3418',hs:'short',beard:0,eye:'#1d1410'}}
+function curLook(){return (typeof flags==='object'&&flags&&flags.look)||look0()}
+function gearPal(lk){
+ const L=lk||curLook(),p={skin:L.skin,hair:L.hair,hs:L.hs,eye:L.eye,beard:L.beard?L.hair:null,pants:'#35506e',boots:L.skin,torn:false};
+ const g=s=>{const it=eq&&eq[s];return it&&APC[it.id]?APC[it.id]:null};
+ const a=g('arm');
+ if(a){p.top=a.c[0];p.top2=a.c[1];const d=a.dw;if(d==='torn'){p.ts='torn';p.torn=true}else if(d==='coat'){p.coat=a.c[0];p.ts='vest'}else if(d!=='plain')p.ts=d}
+ else{p.top=L.skin;p.top2=L.skin;p.arms=true}
+ const r=g('per');if(r){p.pants=r.c[0];p.pantsB=r.c[1];if(r.dw!=='pants')p.pantsS=r.dw}
+ const f=g('pes');if(f){p.boots=f.c[0];p.bootB=f.c[1];if(f.dw!=='boot')p.bootS=f.dw}
+ const h=g('cab');
+ if(h){const d=h.dw;if(d==='band')p.band=h.c[0];else if(d==='hood')p.hood=h.c[0];else{p.hat=d==='straw'?h.c[1]:h.c[0];p.hatB=h.c[1];p.hatS=d}}
+ return p}
