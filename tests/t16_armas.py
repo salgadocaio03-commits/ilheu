@@ -35,7 +35,7 @@ async def main():
             check('chefe solta a lendária no chão, que não some',r==['punhoenc','l',True],r)
             r=await ev(pg,"""(()=>{resetBag();flags={boss1:true,boss2:true};lgCatchUp();lgCatchUp();const ids=dockPages.flatMap(g=>g.items.map(i=>i.id));return [ids.filter(i=>i==='punhoenc').length,ids.filter(i=>i==='linguabrejo').length]})()""")
             check('save antigo: lendárias vão uma vez para o Baú do cais',r==[1,1],r)
-            r=await ev(pg,"""(()=>{let n=0;for(let i=0;i<400;i++){items.length=0;const e=__dev.spawnEnemy('crab',P.x,P.y);e.elite=true;killEnemy(e,true);if(items.some(i=>WP[i.id]))n++}return n})()""")
+            r=await ev(pg,"""(()=>{let n=0;for(let i=0;i<400;i++){items.length=0;const e=__dev.spawnEnemy('crab',P.x,P.y);e.elite=true;killEnemy(e,true);if(items.some(i=>WP[i.id]||APC[i.id]))n++}return n})()""")
             check('elite solta arma às vezes (~25%)',60<r<150,r)
             r=await ev(pg,"""(()=>{const i={id:'espadaferro',n:1,d:{r:'r',fx:'burn',sh:1}};resetBag();give(i.id,1,true,i.d);const it=bag.items.concat([eq.a1,eq.a2]).find(x=>x&&x.id==='espadaferro');return [it.d.r,it.d.fx,it.d.sh]})()""")
             check('pegar arma do chão mantém raridade e efeito',r==['r','burn',1],r)

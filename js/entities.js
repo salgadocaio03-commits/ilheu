@@ -33,7 +33,7 @@ function moveset(){const s=wset(),m=MS[s].slice();if(s==='espada'&&curWeapon()!=
 const dmgMul=()=>(flags.totem3?1.15:1)*(flags.totem6?1.1:1)*(buffs.forca>0?1.15:1);
 function wdmg(){const w=curWeapon(),s=WP[w].set;return wBase(curItem(),w)*(1+.03*(sk(s)-1))*(1+.12*((curItem()&&curItem().d.sh)||0))*dmgMul()}
 function armorId(){return eq.arm?eq.arm.id:null}
-function applyStats(){if(!P)return;const rs=buffs.descansado>0;P.maxHp=100+(flags.totem1?20:0)+(flags.totem5?20:0)+(comfortLv>=3?20:0)+(rs?10+5*comfortLv:0);P.maxSta=100+(flags.totem2?25:0)+(rs?20:0);P.hp=Math.min(P.hp,P.maxHp);P.sta=Math.min(P.sta,P.maxSta)}
+function applyStats(){if(!P)return;const rs=buffs.descansado>0;P.maxHp=100+(flags.totem1?20:0)+(flags.totem5?20:0)+(comfortLv>=3?20:0)+(setOn('oss')?20:0)+(rs?10+5*comfortLv:0);P.maxSta=100+(flags.totem2?25:0)+(rs?20:0);P.hp=Math.min(P.hp,P.maxHp);P.sta=Math.min(P.sta,P.maxSta)}
 function dirIn(){return(I.mx||I.my)?{x:I.mx/Math.hypot(I.mx,I.my),y:I.my/Math.hypot(I.mx,I.my)}:null}
 function faceLock(){if(!P.lock)return false;const dx=P.lock.x-P.x,dy=P.lock.y-P.y,d=hyp(dx,dy)||1;P.fx=dx/d;P.fy=dy/d;return true}
 const lockable=e=>!e.dead&&!e.sub&&e.state!=='bones'&&e.state!=='sleep'&&(e.alpha===undefined||e.alpha>.3);
@@ -47,7 +47,7 @@ function startAttack(i,dir){
  P.state='atk';P.combo=i;P.t=0;P.queued=false;P.qRoll=false;P.hitSet=new Set();let lg=A.lunge;if(tgt&&!A.spin){const d=hyp(tgt.x-P.x,tgt.y-P.y);if(d>A.range*.75)lg+=Math.min(170,(d-A.range*.6)*5)}P.vx=P.fx*lg;P.vy=P.fy*lg;P.atkA=A;P.quaked=false;
  slashes.push({a:Math.atan2(P.fy,P.fx),A,t:0});sfx('swing',A.heavy?1:0);
 }
-function startRoll(dir){if(P.sta<1){ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);sfx('deny');return}P.sta=Math.max(0,P.sta-(sk('esquiva')>=5?11:15)*(bless('folego')?.5:1)*(overKg()?1.5:1));P.staDelay=.6;const d=dir||{x:P.fx,y:P.fy};P.rdx=d.x;P.rdy=d.y;P.fx=d.x;P.fy=d.y;P.state='roll';P.t=0;P.rollIF=sk('esquiva')>=10?.38:.3;P.perfect=false;P.qAtk=false;sfx('roll')}
+function startRoll(dir){if(P.sta<1){ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);sfx('deny');return}P.sta=Math.max(0,P.sta-(sk('esquiva')>=5?11:15)*(bless('folego')?.5:1)*(overKg()?1.5:1)*gRollCost());P.staDelay=.6;const d=dir||{x:P.fx,y:P.fy};P.rdx=d.x;P.rdy=d.y;P.fx=d.x;P.fy=d.y;P.state='roll';P.t=0;P.rollIF=(sk('esquiva')>=10?.38:.3)+gRollIF();P.perfect=false;P.qAtk=false;sfx('roll')}
 function startSpin(q){if(P.sta<4){P.state='idle';ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);return}P.sta=Math.max(0,P.sta-18);P.staDelay=.7;const A={dur:.42,act:[.03,.22],arc:7,range:31,mul:1.6+1.2*q,kb:340,cost:0,lunge:0,stop:.12,shake:6,heavy:1,big:1,spin:1};P.atkA=A;P.state='spin';P.t=0;P.hitSet=new Set();P.counterOn=P.counterT>0;P.counterT=0;slashes.push({a:0,A,t:0});sfx('spin');rumble(.15,.4,.6)}
 function shoot(){
  if(P.rcd>0)return;let kind=null;if(tools.arco&&(inv.flecha||0)>0)kind='arrow';else if(tools.estilingue&&(inv.pedra||0)>0)kind='pellet';
@@ -62,7 +62,7 @@ function swapWeapon(){if(!(eq.a1&&eq.a2)){ftext(P.x,P.y-24,eq.a1||eq.a2?'Só uma
 function updPlayer(dt){
  P.inv=Math.max(0,P.inv-dt);P.rollIF=Math.max(0,P.rollIF-dt);P.staDelay-=dt;P.rcd-=dt;P.lockCD-=dt;P.counterT=Math.max(0,P.counterT-dt);
  const busy=['roll','atk','charge','spin','block','fish','special'].includes(P.state);P.postRoll=Math.max(0,(P.postRoll||0)-dt);
- if(P.staDelay<=0&&!busy)P.sta=Math.min(P.maxSta,P.sta+38*(comfortLv>=1?1.25:1)*(P.fome<20?.5:1)*(buffs.folego>0?1.4:1)*(buffs.descansado>0?1.25:1)*dt);
+ if(P.staDelay<=0&&!busy)P.sta=Math.min(P.maxSta,P.sta+38*gRegen()*(comfortLv>=1?1.25:1)*(P.fome<20?.5:1)*(buffs.folego>0?1.4:1)*(buffs.descansado>0?1.25:1)*dt);
  if(P.lock&&(!lockable(P.lock)||hyp(P.lock.x-P.x,P.lock.y-P.y)>240))P.lock=null;
  if(buf.lock&&P.state!=='dead'&&!P.boat){if(P.lock){P.lock=null;sfx('blip')}else{P.lock=pickLock();if(P.lock)sfx('blip');else ftext(P.x,P.y-22,'Nenhum alvo','#cfe3e8',8)}}
  if(P.lock&&I.rm>.75&&P.lockCD<=0){switchLock(Math.atan2(I.ry,I.rx));P.lockCD=.35}if(I.rm<.3)P.lockCD=0;
@@ -70,7 +70,7 @@ function updPlayer(dt){
  if(P.state==='dead'){deadT-=dt;if(deadT<=0&&state==='play'){state='dead';$('dead').hidden=false;$('xfoot').innerHTML=`${g('ok')} Acordar`}return}
  if(P.state==='hurt'){P.t-=dt;moveEnt(P,P.kbx*dt,P.kby*dt,P.boat?boatWalk:pWalk,P.boat);P.kbx*=1-Math.min(1,dt*9);P.kby*=1-Math.min(1,dt*9);if(P.t<=0)P.state='idle';return}
  if(P.state==='fish'){updFish(dt);return}
- if(P.boat){if(dir){const m=Math.hypot(I.mx,I.my);moveEnt(P,dir.x*92*(flags.vela?1.4:1)*m*dt,dir.y*92*(flags.vela?1.4:1)*m*dt,boatWalk,true);P.fx=dir.x;P.fy=dir.y;P.walk+=dt;if(Math.random()<.5)parts.push({x:P.x-dir.x*12+rnd(-4,4),y:P.y+rnd(-1,3),vx:-dir.x*12,vy:-dir.y*12,g:0,life:.7,max:.7,col:'#cdeef6',s:2})}raft.x=P.x;raft.y=P.y;if(buf.shoot)shoot();P.state='idle';return}
+ if(P.boat){if(dir){const m=Math.hypot(I.mx,I.my);moveEnt(P,dir.x*92*(flags.vela?1.4:1)*gBoat()*m*dt,dir.y*92*(flags.vela?1.4:1)*gBoat()*m*dt,boatWalk,true);P.fx=dir.x;P.fy=dir.y;P.walk+=dt;if(Math.random()<.5)parts.push({x:P.x-dir.x*12+rnd(-4,4),y:P.y+rnd(-1,3),vx:-dir.x*12,vy:-dir.y*12,g:0,life:.7,max:.7,col:'#cdeef6',s:2})}raft.x=P.x;raft.y=P.y;if(buf.shoot)shoot();P.state='idle';return}
  if(buf.shoot&&(P.state==='idle'||P.state==='move'||P.state==='block'))shoot();
  if(buf.wswap&&(P.state==='idle'||P.state==='move'))swapWeapon();
  const sh=tileAt(P.x,P.y),slowT=sh===1||sh===7?.55:sh>=9?1.08:1;
@@ -108,7 +108,7 @@ function swingHits(A){
   if((e.type==='fly'||e.type==='gull'||e.type==='bat')&&!['tele','atk','stun','hurt','flee'].includes(e.state)&&!A.spin&&!P.counterOn&&Math.random()<(e.type==='fly'?.65:.5)){const k=Math.atan2(e.y-P.y,e.x-P.x);e.kbx=Math.cos(k)*170;e.kby=Math.sin(k)*170;ftext(e.x,e.y-22,'Desviou','#cfe3e8',8);if(!flags.tipFly){flags.tipFly=1;toast('Mutucas desviam dos golpes. Uma pedrada de estilingue derruba elas.')}continue}
   if(guarded(e)){if(e.type==='reicrab'&&!flags.tipRei0){flags.tipRei0=1;toast('A carapaça do caranguejo-rei segura qualquer golpe de frente. Apare o ataque dele para abrir a guarda, ou bata pelas costas.')}if(A.heavy&&e.type!=='reicrab'&&e.type!=='golem'){stunEnemy(e,1.4);posture(e,e.pm*.35);ftext(e.x,e.y-24,'Guarda quebrada!','#ffd23f',9)}else{sfx('clank');burst(e.x,e.y-8,'#fff3b0',6,60);ftext(e.x,e.y-20,'Bloqueado','#cfe3e8',8);hitstop=Math.max(hitstop,.04);P.vx=-P.fx*60;P.vy=-P.fy*60;posture(e,e.pm*.12);if(e.state==='guard'&&!e.broken){e.gb=(e.gb||0)+1;if(e.gb>=2){e.gb=0;e.riposte=false;e.state='swingTele';e.si=0;e.sn=1;e.t=.25;e.dir={x:-dx/(d||1),y:-dy/(d||1)}}}}continue}
   if((e.type==='saq'||e.type==='saql')&&e.state==='chase'&&P.combo>=2&&!A.heavy&&!A.spin&&e.gcd<=0&&Math.random()<(e.type==='saql'?.3:.18)){e.gcd=3;sfx('parry');ftext(e.x,e.y-24,'Aparado!','#ff8a6a',10);P.state='hurt';P.t=.5;P.kbx=-P.fx*120;P.kby=-P.fy*120;burst((P.x+e.x)/2,(P.y+e.y)/2-6,'#fff3b0',10,80);e.state='swingTele';e.si=0;e.sn=1;e.t=.3;e.dir={x:-dx/(d||1),y:-dy/(d||1)};hitstop=.08;return}
-  const t=wtier(),tm=tierMul(e,t),ctr=P.counterOn;let dmg=wdmg()*A.mul*tm,crit=false,lab=null;if(e.dbl&&T<e.dbl){dmg*=2;crit=true;lab='Em dobro!'}if(e.state==='stun'||e.state==='stuck'){dmg*=1.6;crit=true}if(ctr){dmg*=1.6;crit=true;lab='Contra-ataque!'}
+  const t=wtier(),tm=tierMul(e,t),ctr=P.counterOn;let dmg=wdmg()*A.mul*tm*gBackMul(e),crit=false,lab=null;if(e.dbl&&T<e.dbl){dmg*=2;crit=true;lab='Em dobro!'}if(e.state==='stun'||e.state==='stuck'){dmg*=1.6;crit=true}if(ctr){dmg*=1.6;crit=true;lab='Contra-ataque!'}
   const dd=Math.max(1,Math.round(dmg*rnd(.9,1.1)));if(tm<1){tierNote(e,t);if(!lab&&Math.random()<.4)lab='Resistente'}
   damageEnemy(e,dd,crit,P.x,P.y,A,lab?lab+' '+dd:null);wHit(e,dd,A);posture(e,dd*(A.heavy?1.3:A.big?1:.6)*(ctr?1.8:1)*(tm<1?.6:1)*(bless('posturaBruta')?1.3:1)*(A.spec?2:1));if(!A.spec)gainFury(Math.min(6,dd*.22));if(crit&&bless('critCura'))P.hp=Math.min(P.maxHp,P.hp+3);if(ctr&&bless('contraRaio'))chainBolt(e);if(A.stunE&&!EN[e.type].boss&&!e.dead)stunEnemy(e,A.stunE);
   if(e.type!=='dummy')xp(curWeapon()==='punho'?'espada':wset(),EN[e.type].boss?3:2)}
@@ -152,7 +152,7 @@ function killEnemy(e,heavy){
  e.dead=true;hitstop=Math.max(hitstop,.1);sfx('die');burst(e.x,e.y-6,EN[e.type].gore,18,110,1,.7);burst(e.x,e.y-6,'#fff',8,60);
  const d=EN[e.type],dm=e.elite?2:1,lt=[];for(const[id,a,b]of d.drop)lt.push([id,ri(a,b)*dm]);if(e.elite)lt.push([pick(['couro','ferro','osso','pedralua']),ri(1,2)]);if(e.loot)for(const k of e.loot)lt.push([k,1]);const lq=lt.filter(x=>x[1]>0);
  if(!(e.type.startsWith('saq')&&raiderBundle(e,lq)))for(const[id,q]of lq)drop(id,e.x,e.y-4,q);if(bless('vampiro')&&e.type!=='dummy'&&!e.summoned&&!e.clone)P.hp=Math.min(P.maxHp,P.hp+4);
- wLoot(e);const c=ri(d.coin[0],d.coin[1])*(e.elite?2:1)+(e.raid?2:0);if(c>0)drop('concha',e.x,e.y-4,Math.min(c,12)),c>12&&(coinsPending(c-12));if(stats){stats.kills[e.type]=(stats.kills[e.type]||0)+1;const w=curWeapon();stats.wk[w]=(stats.wk[w]||0)+1}
+ wLoot(e);const c=Math.round((ri(d.coin[0],d.coin[1])*(e.elite?2:1)+(e.raid?2:0))*gCoin());if(c>0)drop('concha',e.x,e.y-4,Math.min(c,12)),c>12&&(coinsPending(c-12));if(stats){stats.kills[e.type]=(stats.kills[e.type]||0)+1;const w=curWeapon();stats.wk[w]=(stats.wk[w]||0)+1}
  if(P.lock===e)P.lock=null;xp(curWeapon()==='punho'?'espada':wset(),d.boss?40:e.elite?10:4);
  for(const ct of contracts){if(ct.claimed)continue;if(ct.k==='caca'&&ct.ty===e.type)ct.prog=Math.min(ct.n,ct.prog+1);if(ct.k==='elite'&&e.elite)ct.prog=1}
  const bi=d.boss;if(bi){flags['boss'+bi]=true;setTimeout(()=>{give('trofeu'+bi,1,true);toast(`Você ganhou: <b>${IT['trofeu'+bi].n}</b>. Pendure em casa.`)},2600);shake=10;rumble(.6,1,1);sfx('boom');bossBar(null);setTimeout(()=>toast(`${d.n} caiu! Leve o fragmento até o totem.`),600);save()}}
@@ -169,8 +169,8 @@ function hurtPlayer(dmg,sx,sy,src,o){if(bless('pele'))dmg=Math.round(dmg*.85);
   let d2;if(P.sta<0){P.sta=0;ftext(P.x,P.y-26,'Guarda quebrada!','#ffb3a0',9);P.state='hurt';P.t=.55;P.kbx=Math.cos(k)*120;P.kby=Math.sin(k)*120;d2=Math.round(dmg*.5)}else d2=Math.round(dmg*.12);
   d2=Math.round(d2*(1-armor(src)));if(d2>0){P.hp-=d2;ftext(P.x,P.y-24,'-'+d2,'#ffb3a0',9)}P.lastHurt=T;if(P.hp<=0)die();return'block'}}
  if(o.train){if(src)dummyChal(0,src);P.state='hurt';P.t=.15;const k=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(k)*110;P.kby=Math.sin(k)*110;ftext(P.x,P.y-24,'Pego!','#ffcf6e',9);sfx('block');P.inv=.4;return true}
- P.lastSrc=src?src.type:(o.cause||'?');dmg=Math.max(1,Math.round(dmg*(1-armor(src))));
- P.hp-=dmg;P.inv=.75;P.lastHurt=T;const a=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(a)*170;P.kby=Math.sin(a)*170;P.state='hurt';P.t=.18;P.full=false;
+ P.lastSrc=src?src.type:(o.cause||'?');dmg=Math.max(1,Math.round(dmg*(1-armor(src))*gUndead(src)));
+ P.hp-=dmg;P.inv=.75;P.lastHurt=T;const a=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(a)*170*gKb();P.kby=Math.sin(a)*170*gKb();P.state='hurt';P.t=.18;P.full=false;
  hitstop=Math.max(hitstop,.08);shake=Math.max(shake,5);rumble(.25,1,.6);sfx('hurt');ftext(P.x,P.y-24,'-'+dmg,'#ff6b4a',10);burst(P.x,P.y-8,'#ff6b4a',8,80);
  const v=$('vig');v.style.opacity=1;setTimeout(()=>v.style.opacity=0,180);
  if(P.hp<=0)die();return true;

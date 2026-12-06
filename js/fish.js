@@ -28,7 +28,7 @@ function updFish(dt){const F=P.fish;if(!F){P.state='idle';return}const lv=sk('pe
  else if(F.ph==='reel'){const fs=FISH[F.id],str=fs.s,b=fs.b||'calm',hold=B.act,lm=(1-.025*(lv-1))*(lv>=5?.85:1)*RODT[rt];F.sT-=dt;
   if(F.surge>0)F.surge-=dt;
   else if(F.sT<=0){if(b==='dart'){F.surge=rnd(.25,.45);F.sT=rnd(.55,1.2)/str}else if(b==='heavy'){F.surge=rnd(1.1,1.8);F.sT=rnd(1.6,3)/str}else if(b==='jerk'){F.surge=rnd(.16,.3);F.sT=rnd(.6,2.2)/str;F.jerk=1}else{F.surge=rnd(.5,1);F.sT=rnd(1.2,2.8)/str}rumble(.2,b==='heavy'?.8:.5,.3)}
-  if(F.surge>0){if(F.jerk){if(hold)F.ten+=.26*str*RODT[rt];F.jerk=0}if(hold)F.ten+=(b==='heavy'?.72:b==='dart'?1.3:.95)*str*dt*lm;else F.ten-=.7*dt;F.prog-=(b==='heavy'?.075:.04)*dt}
+  if(F.surge>0){if(F.jerk){if(hold)F.ten+=.26*str*RODT[rt];F.jerk=0}if(hold)F.ten+=(b==='heavy'?.72:b==='dart'?1.3:.95)*str*dt*lm*gLine();else F.ten-=.7*dt;F.prog-=(b==='heavy'?.075:.04)*dt}
   else{if(hold){F.prog+=(.34+.012*lv)/(.6+str*.6)*dt*RODP[rt];F.ten+=.11*str*dt*RODT[rt]}else{F.prog-=(b==='heavy'?.09:.06)*dt;F.ten-=.55*dt}}
   F.ten=Math.max(0,F.ten);if(Math.random()<dt*(fs.leg?14:6))parts.push({x:F.bx+rnd(-4,4),y:F.by+rnd(-2,2),vx:0,vy:-10,g:0,life:.3,max:.3,col:fs.leg?'#ffd23f':'#cdeef6',s:1});
   if(F.ten>=1){const leg=fs.leg;endFish();sfx('deny');ftext(P.x,P.y-22,'A linha arrebentou!','#ffb3a0',9);if(leg){flags.legSeen=flags.legSeen||{};flags.legSeen[F.id]=1;setTimeout(()=>toast(`Era o <b>${IT[F.id].n}</b>! ${rt<3?'Uma vara mais forte aguentaria.':'Na próxima ele não escapa.'}`),600)}return}

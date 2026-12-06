@@ -33,7 +33,8 @@ const APC={
  botascano:{s:'pes',t:3,sty:'e',set:'cap',n:'Botas de cano alto',c:['#2a1e14','#e0b04a'],dw:'tall'},
  botasosso:{s:'pes',t:3,sty:'p',set:'oss',n:'Botas de osso',c:['#d8d0b4','#8a7e62'],dw:'plateB'},
  sapatilha:{s:'pes',t:4,sty:'l',set:'rec',n:'Sapatilha de pele de arraia',c:['#3a5a6a','#8ac0d0'],dw:'boot'},
- botasbasalto:{s:'pes',t:4,sty:'p',n:'Botas de basalto',c:['#34303a','#ff7a2a'],dw:'plateB'}};
+ botasbasalto:{s:'pes',t:4,sty:'p',n:'Botas de basalto',c:['#34303a','#ff7a2a'],dw:'plateB'},
+ escamas:{s:'arm',t:4,sty:'l',n:'Armadura de escamas',c:['#3fbfa0','#a0f0d8'],dw:'stripe'}};
 const ASET={saq:{n:'Saqueador',d:'Golpes pelas costas do inimigo dão +25% de dano.'},cap:{n:'Capitão',d:'+20% de conchas no saque e o barco anda mais rápido.'},
  oss:{n:'Ossos',d:'+20 de vida máxima. Ossudos e sombras causam 20% menos dano.'},rec:{n:'Recife',d:'Anda 20% mais rápido na água rasa, no coral e na areia, e a linha de pesca arrebenta menos.'}};
 const STYN={p:'Pesado',l:'Leve',e:'Explorador'},SLOTN={cab:'Cabeça',arm:'Tronco',per:'Pernas',pes:'Pés'};
@@ -52,3 +53,34 @@ for(const k in APC){const a=APC[k];a.def=a.sty?+(ADEF[a.t]*ASH[a.s]*ASM[a.sty]).
 /* --- defesa total: soma das peças, raridade, nível contra a ilha, máximo 60% --- */
 const GEAR=['cab','arm','per','pes'];
 function armor(src){const need=((src&&src.arm)||0)+1;let s=0;for(const k of GEAR){const it=eq[k];if(!it||!APC[it.id])continue;s+=APC[it.id].def*RAR[rarOf(it)==='l'?'c':(it.d&&it.d.r)||'c'].m*(APC[it.id].t<need?.5:1)}return Math.min(.6,s)}
+
+/* --- estilos (pontos de 0 a 4) e conjuntos (4 peças iguais) --- */
+function gearPts(){const o={p:0,l:0,e:0};for(const k of GEAR){const it=eq[k],a=it&&APC[it.id];if(a&&a.sty)o[a.sty]++}return o}
+function setOn(s){return GEAR.every(k=>eq[k]&&APC[eq[k].id]&&APC[eq[k].id].set===s)}
+function gSpd(){const g=gearPts();let m=1-.04*g.p+.03*g.e;if(P&&!P.boat&&setOn('rec')){const t=tileAt(P.x,P.y);if(t===1||t===2||t===12)m*=1.2}return m}
+const gRollCost=()=>1+.08*gearPts().p,gRollIF=()=>.02*gearPts().l,gRegen=()=>1+.1*gearPts().l,gHunger=()=>1-.08*gearPts().e,gKb=()=>1-.15*gearPts().p,gKgPlus=()=>5*gearPts().e;
+const UNDEAD=new Set(['skel','shade','wshade']);
+function gBackMul(e){if(!setOn('saq')||e.fa===undefined)return 1;const a=Math.atan2(P.y-e.y,P.x-e.x);return Math.abs(angDiff(e.fa,a))>1.745?1.25:1}
+const gCoin=()=>setOn('cap')?1.2:1,gBoat=()=>setOn('cap')?1.25:1,gLine=()=>setOn('rec')?.8:1,gUndead=src=>src&&UNDEAD.has(src.type)&&setOn('oss')?.8:1;
+
+/* --- de onde vêm as peças: bancada, Rute, lojas e saque --- */
+RC.push(
+ {id:'bandana',tab:'prot',need:{fibra:3},d:'Segura o suor e o cabelo. Leve.'},{id:'chapeupalha',tab:'prot',need:{fibra:4},d:'Sombra para o sol das ilhas.'},
+ {id:'calcalona',tab:'prot',need:{fibra:5},d:'Calça simples e leve.'},{id:'sandalia',tab:'prot',need:{fibra:3},d:'Pés leves para andar longe.'},
+ {id:'capuzcouro',tab:'prot',need:{couro:3},d:'Protege a cabeça sem pesar.'},{id:'calcacouro',tab:'prot',need:{couro:4},d:'Couro curtido, leve e firme.'},
+ {id:'botacouro',tab:'prot',need:{couro:3},d:'Boa para lama e pedra.'},
+ {id:'elmocasco',tab:'prot',need:{casco:3,couro:1},d:'Um casco de tartaruga virado elmo.'},{id:'grevasferro',tab:'prot',need:{ferro:4,couro:1},d:'Placas de ferro nas canelas.'},
+ {id:'botasferro',tab:'prot',need:{ferro:3,couro:1},d:'Pesadas, mas nada passa.'},
+ {id:'elmoosso',tab:'prot',need:{osso:6,couro:1},d:'Feito com o crânio de algo grande.'},{id:'grevasosso',tab:'prot',need:{osso:6,couro:1},d:'Ossos amarrados nas pernas.'},
+ {id:'botasosso',tab:'prot',need:{osso:4,couro:1},d:'Ossos por cima do couro.'},
+ {id:'elmobasalto',tab:'prot',need:{obsidiana:4,ferro:2},d:'Pedra vulcânica ainda morna.'},{id:'peitobasalto',tab:'prot',need:{obsidiana:7,ferro:3,couro:2},d:'Pesado como a ilha de onde veio.'},
+ {id:'botasbasalto',tab:'prot',need:{obsidiana:3,ferro:2},d:'Cada passo afunda o chão.'});
+START_KNOWN.push('bandana','chapeupalha','calcalona','sandalia');
+LEARN.item.couro.push('capuzcouro','calcacouro','botacouro');
+LEARN.ev.ruteT2.push('elmocasco','grevasferro','botasferro');LEARN.ev.ruteT3.push('elmoosso','grevasosso','botasosso');LEARN.ev.ruteT4.push('elmobasalto','peitobasalto','botasbasalto');
+SHOPS.bento.buy.push(['chapeucap',90],['casacocap',140],['calcaescamas',110],['botascano',100]);
+SHOPS.cida.buy.push(['coletepesc',45],['bermuda',25]);
+function rollGear(t,set){let pool=Object.keys(APC).filter(k=>APC[k].sty&&APC[k].t===t&&k!=='escamas');if(set){const s=pool.filter(k=>APC[k].set===set);if(s.length)pool=s}
+ const id=pick(pool),r=rollRar(),d={};if(r!=='c')d.r=r;return{id,d}}
+/* metade das vezes o saque sorteado vira peça de armadura */
+const rollLoot=(t,set)=>Math.random()<.5?rollGear(t,set):rollWeapon(t);

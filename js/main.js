@@ -55,7 +55,7 @@ function update(dt){
  if(projs.some(p=>p.gone))projs=projs.filter(p=>!p.gone);
  for(const q of puddles){q.life-=dt;if(!P.boat&&P.state!=='dead'&&hyp(P.x-q.x,(P.y-q.y)*1.8)<q.r){P.poisonT-=dt;if(P.poisonT<=0){P.poisonT=.5;const dm=Math.max(1,Math.round(3*(1-armor()*.5)));P.hp-=dm;P.lastSrc='veneno';ftext(P.x,P.y-22,'-'+dm,'#b6f59a',8);if(P.hp<=0)die()}}}
  puddles=puddles.filter(q=>q.life>0);
- P.fome=Math.max(0,P.fome-dt*.2*(comfortLv>=2?.75:1)*(buffs.saciado>0?.5:1));if(P.fome<=0&&P.state!=='dead'){P.hp-=dt*1.2;P.lastSrc='fome';if(P.hp<=0)die()}
+ P.fome=Math.max(0,P.fome-dt*.2*gHunger()*(comfortLv>=2?.75:1)*(buffs.saciado>0?.5:1));if(P.fome<=0&&P.state!=='dead'){P.hp-=dt*1.2;P.lastSrc='fome';if(P.hp<=0)die()}
  else if(P.fome>60&&T-P.lastHurt>4&&P.state!=='dead')P.hp=Math.min(P.maxHp,P.hp+dt*.8);
  if((tick.exp-=dt)<=0){tick.exp=.25;explore()}
  if((tick.isl-=dt)<=0){tick.isl=.5;const t=tileAt(P.x,P.y),id=islAt(P.x,P.y);if(t>=2&&id&&id!==P.isl){P.isl=id;const I_=ISLB[id];if(!flags['seen'+id]){flags['seen'+id]=1;areaTitle(I_.n,I_.s);save()}else areaTitle(I_.n,'')}else if(!id&&t<2)P.isl=0}

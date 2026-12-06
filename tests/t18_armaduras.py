@@ -29,7 +29,7 @@ async def main():
             check('estilo explorador: mais peso e mais rápido, conjunto Capitão ativo',r[2]>=20 and r[3] and r[4],r)
             r=await ev(pg,"""(()=>{resetBag();applyStats();const h0=P.maxHp;for(const[s,k]of[['cab','elmoosso'],['arm','cota'],['per','grevasosso'],['pes','botasosso']])eq[s]=mkWeapon(k);applyStats();return [h0,P.maxHp,setOn('oss')]})()""")
             check('conjunto Ossos dá +20 de vida',r[1]==r[0]+20 and r[2],r)
-            r=await ev(pg,"""(()=>{resetBag();for(const[s,k]of[['cab','bandana'],['arm','gibao'],['per','calcalona'],['pes','botacouro']])eq[s]=mkWeapon(k);const e={fa:0,x:P.x+10,y:P.y};P.x=e.x+20;P.y=e.y;const back=gBackMul(e);P.x=e.x-20;const front=gBackMul(e);return [back,front]})()""")
+            r=await ev(pg,"""(()=>{resetBag();for(const[s,k]of[['cab','bandana'],['arm','gibao'],['per','calcalona'],['pes','botacouro']])eq[s]=mkWeapon(k);const e={fa:0,x:P.x+10,y:P.y};P.x=e.x-20;P.y=e.y;const back=gBackMul(e);P.x=e.x+20;const front=gBackMul(e);return [back,front]})()""")
             check('conjunto Saqueador: golpe pelas costas +25%',r==[1.25,1],r)
         if STAGE>=3:
             r=await ev(pg,"[!!known.bandana,!!known.chapeupalha,RC.filter(r=>APC[r.id]).length,SHOPS.bento.buy.some(b=>b[0]==='chapeucap')]")

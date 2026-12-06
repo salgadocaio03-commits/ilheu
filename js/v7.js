@@ -126,9 +126,9 @@ function resetBag(){bag=mkGrid(5,4);eq={a1:null,a2:null,cab:null,arm:null,per:nu
 
 function bagDims(){const b=eq.moch&&BAGS[eq.moch.id];return b?[b[0],b[1]]:[5,4]}
 function kgNow(){let s=gKg(bag);for(const k of EQS)if(eq[k])s+=itemInfo(eq[k].id).kg;return s}
-function kgMax(){const b=eq.moch&&BAGS[eq.moch.id];return 60+(b?b[2]:0)}
+function kgMax(){const b=eq.moch&&BAGS[eq.moch.id];return 60+(b?b[2]:0)+gKgPlus()}
 const overKg=()=>kgNow()>kgMax();
-function wSpeed(){const w=kgNow(),l=kgMax();return w<=l?1:Math.max(.5,1-(w-l)/l*.5)}
+function wSpeed(){const w=kgNow(),l=kgMax();return(w<=l?1:Math.max(.5,1-(w-l)/l*.5))*gSpd()}
 
 /* pilha no chão: um item com quantidade; "full" = não coube, fica parado esperando espaço */
 function dropFull(id,n,d){const x=P?P.x:0,y=P?P.y:0;items.push({id,n,d:d||undefined,x:x+rnd(-6,6),y:y+rnd(2,8),vx:rnd(-30,30),vy:rnd(-20,20),z:2,vz:rnd(40,70),t:0,full:true});
@@ -145,7 +145,7 @@ function canTake(id,n){if(isQuest(id))return true;let k=n||1;if(slotFor(id))k--;
  const g={w:bag.w,h:bag.h,items:bag.items.map(i=>Object.assign({},i))};return gAdd(g,id,k)===0}
 function equip(slot,it,noBack){
  if(it){const k=bag.items.indexOf(it);if(k>=0)bag.items.splice(k,1)}
- const old=eq[slot];eq[slot]=it||null;let left=[];
+ const old=eq[slot];eq[slot]=it||null;let left=[];if(P&&GEAR.includes(slot))setTimeout(applyStats,0);
  if(slot==='moch'){const olds=bag.items;bag=mkGrid(...bagDims());bag.items=olds;left=gArrange(bag)}
  if(old&&!noBack&&!gInsert(bag,old))left.push(old);
  if(left.length){const x=P?P.x:0,y=P?P.y:0;for(const o of left)items.push({id:o.id,n:o.n,d:Object.keys(o.d||{}).length?o.d:undefined,x:x+rnd(-8,8),y:y+rnd(2,10),vx:0,vy:0,z:0,vz:0,t:0,full:true});
