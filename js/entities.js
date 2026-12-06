@@ -32,7 +32,6 @@ const wset=()=>WP[curWeapon()].set;
 function moveset(){const s=wset(),m=MS[s].slice();if(s==='espada'&&curWeapon()!=='punho'&&sk('espada')>=10)m.push(MS4);if(s==='lanca'&&sk('lanca')>=10)m[2]=Object.assign({},m[2],{range:52});if(s==='clava'&&sk('clava')>=10)m[m.length-1]=Object.assign({},m[m.length-1],{quake:1});return wMods(m)}
 const dmgMul=()=>(flags.totem3?1.15:1)*(flags.totem6?1.1:1)*(buffs.forca>0?1.15:1);
 function wdmg(){const w=curWeapon(),s=WP[w].set;return wBase(curItem(),w)*(1+.03*(sk(s)-1))*(1+.12*((curItem()&&curItem().d.sh)||0))*dmgMul()}
-function armor(){return eq.arm&&ARM[eq.arm.id]||0}
 function armorId(){return eq.arm?eq.arm.id:null}
 function applyStats(){if(!P)return;const rs=buffs.descansado>0;P.maxHp=100+(flags.totem1?20:0)+(flags.totem5?20:0)+(comfortLv>=3?20:0)+(rs?10+5*comfortLv:0);P.maxSta=100+(flags.totem2?25:0)+(rs?20:0);P.hp=Math.min(P.hp,P.maxHp);P.sta=Math.min(P.sta,P.maxSta)}
 function dirIn(){return(I.mx||I.my)?{x:I.mx/Math.hypot(I.mx,I.my),y:I.my/Math.hypot(I.mx,I.my)}:null}
@@ -168,9 +167,9 @@ function hurtPlayer(dmg,sx,sy,src,o){if(bless('pele'))dmg=Math.round(dmg*.85);
    if(src&&!o.proj){stunEnemy(src,EN[src.type].boss?1.2:1.4);posture(src,(src.pm||20)*.45*(flags.desafioOk?1.25:1),1);onParry(src)}xp('defesa',8);if(stats)stats.parry++;if(sk('defesa')>=10)P.counterT=1.2;if(!flags.tipParry){flags.tipParry=1;toast('Aparo perfeito! O inimigo fica atordoado e leva crítico.')}return'parry'}
   if(src&&src.type==='dummy')dummyChal(0,src);P.sta-=dmg*1.5*(sk('defesa')>=5?.75:1);P.staDelay=.8;sfx('block');burst((P.x+sx)/2,(P.y-6+sy)/2,'#fff3b0',6,60);const k=Math.atan2(P.y-sy,P.x-sx);moveEnt(P,Math.cos(k)*5,Math.sin(k)*5,pWalk);P.inv=.25;xp('defesa',2);
   let d2;if(P.sta<0){P.sta=0;ftext(P.x,P.y-26,'Guarda quebrada!','#ffb3a0',9);P.state='hurt';P.t=.55;P.kbx=Math.cos(k)*120;P.kby=Math.sin(k)*120;d2=Math.round(dmg*.5)}else d2=Math.round(dmg*.12);
-  d2=Math.round(d2*(1-armor()));if(d2>0){P.hp-=d2;ftext(P.x,P.y-24,'-'+d2,'#ffb3a0',9)}P.lastHurt=T;if(P.hp<=0)die();return'block'}}
+  d2=Math.round(d2*(1-armor(src)));if(d2>0){P.hp-=d2;ftext(P.x,P.y-24,'-'+d2,'#ffb3a0',9)}P.lastHurt=T;if(P.hp<=0)die();return'block'}}
  if(o.train){if(src)dummyChal(0,src);P.state='hurt';P.t=.15;const k=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(k)*110;P.kby=Math.sin(k)*110;ftext(P.x,P.y-24,'Pego!','#ffcf6e',9);sfx('block');P.inv=.4;return true}
- P.lastSrc=src?src.type:(o.cause||'?');dmg=Math.max(1,Math.round(dmg*(1-armor())));
+ P.lastSrc=src?src.type:(o.cause||'?');dmg=Math.max(1,Math.round(dmg*(1-armor(src))));
  P.hp-=dmg;P.inv=.75;P.lastHurt=T;const a=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(a)*170;P.kby=Math.sin(a)*170;P.state='hurt';P.t=.18;P.full=false;
  hitstop=Math.max(hitstop,.08);shake=Math.max(shake,5);rumble(.25,1,.6);sfx('hurt');ftext(P.x,P.y-24,'-'+dmg,'#ff6b4a',10);burst(P.x,P.y-8,'#ff6b4a',8,80);
  const v=$('vig');v.style.opacity=1;setTimeout(()=>v.style.opacity=0,180);
