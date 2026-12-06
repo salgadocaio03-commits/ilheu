@@ -16,7 +16,7 @@ async def main():
         pg=await b.new_page(viewport={'width':1280,'height':720})
         errs=[];pg.on('pageerror',lambda e: errs.append('PAGE '+str(e)));pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
-        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
+        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=400); await tap(pg,'Enter',after=300)
         # 1. Iara e lote
         await ev(pg,"earn(400);const n=npcs.find(n=>n.id==='iara');__dev.tp(n.x,n.y+14);P.fx=0;P.fy=-1"); await pg.wait_for_timeout(300)
         await ev(pg,"npcTalk(npcs.find(n=>n.id==='iara'))"); await pg.wait_for_timeout(400); await pg.screenshot(path=O+'10_iara.png')

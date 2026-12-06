@@ -6,8 +6,8 @@ async def main():
         # colocar quadro e troféu no chão não pode travar (o HUD procurava o nome com o tipo do nó)
         for k,id in enumerate(['pintura1','trofeu1','fogueira']):
             await ev(pg,f"give('{id}',1,true);0")
-            for tries in range(8):  # o terreno em volta do início muda a cada jogo: tenta outro lugar se não couber
-                await ev(pg,f"(()=>{{selId='{id}';__dev.tp(startPt.x+{k}*48+{tries}*20,startPt.y+({tries}%2)*32);P.fx=1;P.fy=0}})()")
+            for tries in range(16):  # o terreno em volta do início muda a cada jogo: tenta outro lugar se não couber
+                await ev(pg,f"(()=>{{selId='{id}';__dev.tp(startPt.x+{k}*48+{tries}*20,startPt.y+(({tries}%4)-1.5)*32);P.fx=1;P.fy=0}})()")
                 await pg.wait_for_timeout(150); await tap(pg,'KeyF',after=500)
                 if await ev(pg,f"gCount(bag,'{id}')")==0: break
         r=await ev(pg,"[state,nodes.filter(n=>['pintura','trofeu','fogueira'].includes(n.type)&&!n.gone).length]")

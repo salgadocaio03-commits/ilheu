@@ -21,7 +21,7 @@ async def boot(p,new=True):
     errs=[];pg.on('pageerror',lambda e: errs.append('PAGE '+str(e)));pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
     await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
     if new:
-        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
+        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=400); await tap(pg,'Enter',after=300)
     return b,pg,errs
 def run(main):
     asyncio.run(main())

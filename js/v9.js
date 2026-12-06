@@ -89,7 +89,7 @@ const rollLoot=(t,set)=>Math.random()<.5?rollGear(t,set):rollWeapon(t);
 function look0(){return {skin:'#e8b48a',hair:'#5a3418',hs:'short',beard:0,eye:'#1d1410'}}
 function curLook(){return (typeof flags==='object'&&flags&&flags.look)||look0()}
 function gearPal(lk){
- const L=lk||curLook(),p={skin:L.skin,hair:L.hair,hs:L.hs,eye:L.eye,beard:L.beard?L.hair:null,pants:'#35506e',boots:L.skin,torn:false};
+ const L=lk||curLook(),p={skin:L.skin,hair:L.hair,hs:L.hs,eye:L.eye,beard:L.beard?L.hair:null,beardS:L.beard||0,pants:'#35506e',boots:L.skin,torn:false};
  const g=s=>{const it=eq&&eq[s];return it&&APC[it.id]?APC[it.id]:null};
  const a=g('arm');
  if(a){p.top=a.c[0];p.top2=a.c[1];const d=a.dw;if(d==='torn'){p.ts='torn';p.torn=true}else if(d==='coat'){p.coat=a.c[0];p.ts='vest'}else if(d!=='plain')p.ts=d}
@@ -99,3 +99,39 @@ function gearPal(lk){
  const h=g('cab');
  if(h){const d=h.dw;if(d==='band')p.band=h.c[0];else if(d==='hood')p.hood=h.c[0];else{p.hat=d==='straw'?h.c[1]:h.c[0];p.hatB=h.c[1];p.hatS=d}}
  return p}
+
+/* ---------- criador de personagem e barbeiro ---------- */
+const LOOK={
+ skin:{n:'Pele',v:['#f2c9a0','#e8b48a','#c98d62','#a86a44','#7a4a2c','#5a3420']},
+ hs:{n:'Cabelo',v:['short','long','bun','curly','messy','bald','mohawk','tail'],l:['Curto','Comprido','Coque','Cacheado','Bagunçado','Careca','Moicano','Rabo de cavalo']},
+ hair:{n:'Cor do cabelo',v:['#1d1410','#3a2414','#5a3418','#8a5a2e','#c9a35a','#a83a2a','#7d848c','#e0d8c0']},
+ beard:{n:'Barba',v:[0,1,2,3,4],l:['Nenhuma','Cheia','Cavanhaque','Bigode','Costeletas']},
+ eye:{n:'Olhos',v:['#1d1410','#5a3418','#3a6a8a','#4a7a4a','#7d848c']}};
+const LOOKK=['skin','hs','hair','beard','eye'];
+function lookImg(lk){const c=document.createElement('canvas');c.width=78;c.height=30;const old=ctx;ctx=c.getContext('2d');
+ try{const pal=gearPal(lk);['d','r','u'].forEach((d,i)=>drawHuman(13+26*i,27,pal,d,0,{torn:pal.torn}))}finally{ctx=old}return c.toDataURL()}
+function openLook(mode){openScr('look',{mode,lk:Object.assign({},curLook())})}
+function rollLook(lk){for(const k of LOOKK){const v=LOOK[k].v;lk[k]=v[(Math.random()*v.length)|0]}}
+function introDlg(){dialog('Ilhéu',`Você acorda na areia, ao lado dos destroços do hidroavião. A cabeça lateja e o rádio não responde.<br><br>Vá com calma: a praia é segura, e a ilha fica mais perigosa conforme a trilha entra no interior. Novas receitas aparecem conforme você joga.<br><br>${lastInput==='pad'?`Menu do sobrevivente no ${chip(BTN[settings.pad.bag])}, pausa no ${chip('Start')}.`:'Menu do sobrevivente no <b class="k">Tab</b>, mapa no <b class="k">M</b>, pausa no <b class="k">Esc</b>.'}`)}
+/* SCR nasce no ui.js, que carrega depois deste arquivo */
+addEventListener('DOMContentLoaded',()=>{SCR.look={lock:1,noWallet:1,title:()=>scr.mode==='new'?'Quem é você?':'Barbeiro da Nena',
+ rows(){const lk=scr.lk,o=LOOKK.map(k=>{const L=LOOK[k],i=Math.max(0,L.v.indexOf(lk[k]));
+   const val=L.l?L.l[i]:`<span style="display:inline-block;width:14px;height:10px;background:${L.v[i]};border:1px solid #0006;vertical-align:middle"></span>`;
+   return{k,h:`<span class="n">${L.n}</span><span class="rt">◀ ${val} ▶</span>`}});
+  o.push({k:'rnd',h:`<span class="n">Sortear</span>`},{k:'ok',h:`<span class="n"><b>Pronto</b></span>`});return o},
+ lr(r,dh){if(!r||!LOOK[r.k])return false;const v=LOOK[r.k].v,i=Math.max(0,v.indexOf(scr.lk[r.k]));scr.lk[r.k]=v[(i+dh+v.length)%v.length];sfx('blip');return true},
+ det:()=>`<div style="text-align:center"><img src="${lookImg(scr.lk)}" style="width:390px;max-width:100%;image-rendering:pixelated"></div><p class="mut">Frente, lado e costas. As roupas mudam com o que você veste.</p>`,
+ act(r){if(!r)return;if(r.k==='rnd'){rollLook(scr.lk);sfx('blip');return}
+  flags.look=Object.assign({},scr.lk);const m=scr.mode;closeScr();hudDirty=true;save();if(m==='new')introDlg();else{toast('Visual novo! A Nena caprichou.');sfx('craft')}},
+ back(){if(scr.mode==='new'){sfx('deny');return}coins+=10;closeScr();hudDirty=true;toast('Você desistiu do corte. A Nena devolveu as 10 conchas.')},
+ hint:()=>'Direcional muda a escolha. A confirma.',foot:()=>`<span>◀ ▶ Mudar</span><span>${g('ok')} Pronto</span>`};});
+Object.assign(ND,{barbeiro:{solid:1,r:6,act:'Cortar o cabelo',sh:6}});
+NLAB.barbeiro=()=>'Cortar o cabelo (10 conchas)';
+NACT.barbeiro=n=>{if(coins<10){toast('A Nena cobra 10 conchas pelo corte.');sfx('deny');return}coins-=10;hudDirty=true;openLook('barber')};
+DN.barbeiro=n=>{const x=Math.round(n.x),y=Math.round(n.y);shadow(x,y,7,2.5);
+ px(x-5,y-9,10,3,'#6b2a20');px(x-5,y-9,10,1,'#8a3a2a');px(x-5,y-16,2,8,'#6b2a20');px(x-4,y-6,1,6,'#3a2414');px(x+3,y-6,1,6,'#3a2414');
+ px(x+7,y-20,2,20,'#efe8d4');for(let i=0;i<5;i++)px(x+7,y-19+i*4,2,2,'#c8553d');px(x+6,y-21,4,1,'#8a7e62');return true};
+function placeBarber(){if(!VIL||!VIL.spots||!VIL.spots.nena)return;const sx=Math.round((VIL.spots.nena.x-8)/TS),sy=Math.round((VIL.spots.nena.y-10)/TS);
+ for(let r=2;r<8;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=sx+dx,y=sy+dy,t=tiles[y*W+x];
+  if(Math.max(Math.abs(dx),Math.abs(dy))===r&&t>1&&t!==14&&!nodeGrid[y*W+x]&&!(typeof PROPS!=='undefined'&&PROPS.some(p=>p.tx===x&&p.ty===y))){addNode('barbeiro',x,y);return}}}
+if(typeof genCity==='function'){const _genCity9=genCity;genCity=function(){const r=_genCity9.apply(this,arguments);try{placeBarber()}catch(e){console.warn(e)}return r}}

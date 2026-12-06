@@ -8,7 +8,7 @@ async def main():
     async with async_playwright() as p:
         b,pg,errs=await boot(p,new=False)
         await ev(pg,PAD)
-        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
+        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=400); await tap(pg,'Enter',after=300)
         await ev(pg,"enemies=enemies.filter(e=>hyp(e.x-P.x,e.y-P.y)>600);0")
         # test_grid_screen
         await tap(pg,'Tab',after=300)

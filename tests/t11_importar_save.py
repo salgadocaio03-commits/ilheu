@@ -14,7 +14,7 @@ async def main():
         pg=await b.new_page(viewport={'width':1280,'height':720})
         errs=[];pg.on('pageerror',lambda e: errs.append('PAGE '+str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
-        for k in ['Enter','Enter','Enter']:
+        for k in ['Enter','Enter','Enter','Enter']:
             await pg.keyboard.press(k); await pg.wait_for_timeout(700)
         await ev(pg,"earn(77);give('madeira',33,true);day=5;save()")
         txt=await ev(pg,"localStorage.getItem(SKEY(slot))")

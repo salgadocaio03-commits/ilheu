@@ -75,7 +75,7 @@ function scrInput(dt){const D=SCR[scr.id];if(D.gin&&D.grid&&D.grid(true)&&!scr.w
  if(tabs&&tabs.length>1&&(I.p.tabL||I.p.tabR)){scr.tab=(scr.tab+(I.p.tabR?1:-1)+tabs.length)%tabs.length;scr.idx=0;scr.sub=0;scr.confirm=0;sfx('blip');drawScr();return}
  if(I.p.ok){if(D.act)D.act(rows[scr.idx]);if(scr)drawScr()}
  else if(I.p.alt&&D.alt){D.alt(rows[scr.idx]);if(scr)drawScr()}
- else if(I.p.back&&!D.lock)backScr();else if((I.p.start&&scr.id==='pause')||(I.p.sel&&scr.id==='bag'))closeScr()}
+ else if(I.p.back&&D.back)D.back();else if(I.p.back&&!D.lock)backScr();else if((I.p.start&&scr.id==='pause')||(I.p.sel&&scr.id==='bag'))closeScr()}
 function frame(now){
  const rdt=Math.min(.05,(now-last)/1000);last=now;readInput();
  if(state==='title'){titleCam(rdt);cam.z=1;T+=rdt;updFx(rdt);

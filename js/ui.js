@@ -196,8 +196,7 @@ function begin(){resetRun();bossBar(null);for(const id of['dialog','ui','dead','
 function startWorld(){for(const gr of GROUPS){gr.members=[];spawnGroup(gr)}spawnBosses();spawnDummy();initNPCs();calcComfort(true)}
 function newGame(i){unlock();slot=i||1;seed=(Math.random()*1e9)|0;genWorld(seed);resetBag();flags={};furn=[];raft=null;coins=0;skills={};wlvl={};buffs={};contracts=[];opened={};readN={};animals=[];day=1;dayT=.06;T=0;playTime=0;lastHour=-1;weather.rain=0;rollWeather();
  known={};knownC={};newRec={};stats=mkStats();for(const id of START_KNOWN)known[id]=1;for(const id of START_COOK)knownC[id]=1;
- eq.arm=mkWeapon('camisa');P=mkPlayer(startPt.x,startPt.y);spawnPoint={x:P.x,y:P.y};begin();startWorld();explore();save();
- dialog('Ilhéu',`Você acorda na areia, ao lado dos destroços do hidroavião. A cabeça lateja e o rádio não responde.<br><br>Vá com calma: a praia é segura, e a ilha fica mais perigosa conforme a trilha entra no interior. Novas receitas aparecem conforme você joga.<br><br>${lastInput==='pad'?`Menu do sobrevivente no ${chip(BTN[settings.pad.bag])}, pausa no ${chip('Start')}.`:'Menu do sobrevivente no <b class="k">Tab</b>, mapa no <b class="k">M</b>, pausa no <b class="k">Esc</b>.'}`)}
+ eq.arm=mkWeapon('camisa');P=mkPlayer(startPt.x,startPt.y);spawnPoint={x:P.x,y:P.y};begin();startWorld();explore();save();openLook('new')}
 function loadGame(d,i){if((d.v||0)<5){oldSave(d,i);return}const mig=d.v<6;if(mig)d=migrate5to6(d);unlock();slot=i;seed=d.seed;genWorld(seed);resetBag();flags=d.flags||{};coins=d.coins||0;skills=d.skills||{};wlvl={};buffs=d.buffs||{};contracts=d.contracts||[];opened=d.opened||{};readN=d.readN||{};
  furn=[];raft=d.raft||null;day=d.day||1;dayT=d.dayT||0;T=d.T||0;playTime=d.pt||0;lastHour=-1;weather.from=d.weather?d.weather.from:-1;weather.to=d.weather?d.weather.to:-1;weather.rain=0;
  known=d.known||{};knownC=d.knownC||{};newRec=d.newRec||{};stats=Object.assign(mkStats(),d.stats||{});

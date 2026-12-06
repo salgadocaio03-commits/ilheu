@@ -19,7 +19,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':1280,'height':720}); await ctx.add_init_script(PAD); pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e: errs.append('PAGE '+str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
-        for k in ['Enter','Enter','Enter']:
+        for k in ['Enter','Enter','Enter','Enter']:
             await pg.keyboard.press(k); await pg.wait_for_timeout(700)
         await ev(pg,"window.__usePad=true;wield('espada');enemies=enemies.filter(e=>hyp(e.x-P.x,e.y-P.y)>400)"); await pg.wait_for_timeout(300)
         # mapa pelo controle: Select abre, Mapa via RB, RT zoom

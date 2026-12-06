@@ -81,25 +81,28 @@ function drawHuman(x,y,pal,dir,ph,o){o=o||{};const side=dir==='l'||dir==='r',F=o
  if(pal.hood){const hc=pal.hood;px(x-5,by-18,10,8,C(hc));px(x-5,by-18,1,8,D(hc,.12));px(x+4,by-18,1,8,D(hc,-.25));px(x-4,by-19,8,1,C(hc));
   if(dir==='d'){px(x-3,by-15,6,4,C(sk));px(x-2,by-14,1,2,EY);px(x+1,by-14,1,2,EY)}else if(side){px(x,by-15,4,4,C(sk));px(x+2,by-14,1,2,EY)}}
  else if(dir==='d'){
-  if(hs!=='bald'){px(x-3,by-18,6,1,C(hr));px(x-4,by-17,8,2,C(hr));px(x-2,by-18,3,1,hl);px(x-4,by-15,1,2,C(hr));px(x+3,by-15,1,2,C(hr))}else{px(x-4,by-15,1,3,C(hr));px(x+3,by-15,1,3,C(hr));px(x-2,by-17,2,1,D(sk,.25))}
+  if(hs!=='bald'&&hs!=='mohawk'){px(x-3,by-18,6,1,C(hr));px(x-4,by-17,8,2,C(hr));px(x-2,by-18,3,1,hl);px(x-4,by-15,1,2,C(hr));px(x+3,by-15,1,2,C(hr))}else{px(x-4,by-15,1,3,C(hr));px(x+3,by-15,1,3,C(hr));px(x-2,by-17,2,1,D(sk,.25))}
   if(hs==='long'){px(x-5,by-16,1,7,C(hr));px(x+4,by-16,1,7,hd);px(x-4,by-15,1,4,C(hr));px(x+3,by-15,1,4,C(hr))}
   if(hs==='bun'){px(x-2,by-20,4,2,C(hr));px(x-1,by-20,2,1,hl)}
   if(hs==='curly'){px(x-5,by-17,1,3,C(hr));px(x+4,by-17,1,3,hd);px(x-3,by-19,2,1,C(hr));px(x+1,by-19,2,1,C(hr))}
   if(hs==='messy'){px(x-4,by-19,1,1,C(hr));px(x-1,by-19,1,1,C(hr));px(x+2,by-19,1,1,C(hr))}
+  if(hs==='mohawk'){px(x-1,by-20,2,4,C(hr));px(x-1,by-20,1,1,hl)}
+  if(hs==='tail'){px(x+4,by-15,1,3,hd)}
   px(x-2,by-14,1,2,EY);px(x+1,by-14,1,2,EY);
   if(pal.glasses){px(x-3,by-14,3,1,'#c9a35a');px(x+1,by-14,2,1,'#c9a35a')}
-  if(pal.beard){px(x-3,by-12,6,2,C(pal.beard));px(x-2,by-10,4,1,C(pal.beard));px(x-1,by-12,2,1,D(pal.beard,-.25))}
+  if(pal.beard){const bd=pal.beard,bS=pal.beardS||1;if(bS===1){px(x-3,by-12,6,2,C(bd));px(x-2,by-10,4,1,C(bd));px(x-1,by-12,2,1,D(bd,-.25))}
+   else if(bS===2){px(x-1,by-11,2,2,C(bd));px(x-2,by-12,4,1,C(bd))}else if(bS===3){px(x-3,by-12,6,1,C(bd))}else{px(x-4,by-14,1,3,C(bd));px(x+3,by-14,1,3,C(bd));px(x-3,by-11,6,1,D(bd,-.1))}}
   if(pal.mask){px(x-4,by-13,8,3,C(pal.mask));px(x-4,by-13,8,1,D(pal.mask,.15));px(x+3,by-13,1,3,D(pal.mask,-.2))}
  }else if(dir==='u'){
-  if(hs!=='bald'){px(x-3,by-18,6,1,C(hr));px(x-4,by-17,8,6,C(hr));px(x-4,by-17,3,1,hl);px(x-3,by-11,6,1,hd)}else{px(x-4,by-14,8,3,C(hr))}
-  if(hs==='long')px(x-4,by-11,8,3,C(hr));if(hs==='bun'){px(x-2,by-20,4,2,C(hr));px(x-2,by-16,4,2,hd)}if(hs==='curly'){px(x-5,by-17,10,4,C(hr))}
+  if(hs!=='bald'&&hs!=='mohawk'){px(x-3,by-18,6,1,C(hr));px(x-4,by-17,8,6,C(hr));px(x-4,by-17,3,1,hl);px(x-3,by-11,6,1,hd)}else{px(x-4,by-14,8,3,C(hr))}
+  if(hs==='long')px(x-4,by-11,8,3,C(hr));if(hs==='bun'){px(x-2,by-20,4,2,C(hr));px(x-2,by-16,4,2,hd)}if(hs==='curly'){px(x-5,by-17,10,4,C(hr))}if(hs==='mohawk')px(x-1,by-20,2,7,C(hr));if(hs==='tail'){px(x-1,by-11,2,4,C(hr));px(x-1,by-8,2,1,hd)}
   if(pal.mask)px(x-4,by-12,8,1,C(pal.mask));
  }else{
-  if(hs!=='bald'){px(x-3,by-18,6,1,C(hr));px(x-4,by-17,8,2,C(hr));px(x-4,by-15,3,4,C(hr));px(x-2,by-18,3,1,hl)}else{px(x-4,by-15,2,3,C(hr))}
-  if(hs==='long')px(x-5,by-16,3,7,C(hr));if(hs==='bun'){px(x-5,by-17,2,3,C(hr))}if(hs==='curly'){px(x-5,by-18,4,6,C(hr))}
+  if(hs!=='bald'&&hs!=='mohawk'){px(x-3,by-18,6,1,C(hr));px(x-4,by-17,8,2,C(hr));px(x-4,by-15,3,4,C(hr));px(x-2,by-18,3,1,hl)}else{px(x-4,by-15,2,3,C(hr))}
+  if(hs==='long')px(x-5,by-16,3,7,C(hr));if(hs==='bun'){px(x-5,by-17,2,3,C(hr))}if(hs==='curly'){px(x-5,by-18,4,6,C(hr))}if(hs==='mohawk')px(x-3,by-20,5,3,C(hr));if(hs==='tail'){px(x-6,by-15,2,5,C(hr));px(x-6,by-11,2,1,hd)}
   px(x+2,by-14,1,2,EY);px(x+4,by-13,1,1,C(sk));px(x-1,by-14,1,2,D(sk,-.2));
   if(pal.glasses)px(x+1,by-14,3,1,'#c9a35a');
-  if(pal.beard){px(x,by-12,4,2,C(pal.beard));px(x+1,by-10,2,1,C(pal.beard))}
+  if(pal.beard){const bd=pal.beard,bS=pal.beardS||1;if(bS===1){px(x,by-12,4,2,C(bd));px(x+1,by-10,2,1,C(bd))}else if(bS===2)px(x+2,by-11,2,2,C(bd));else if(bS===3)px(x+1,by-12,3,1,C(bd));else px(x-1,by-14,1,3,C(bd))}
   if(pal.mask){px(x-1,by-13,6,3,C(pal.mask))}
  }
  if(pal.scarf){px(x-4,by-11,8,2,C(pal.scarf));px(x-4,by-11,8,1,D(pal.scarf,.15));if(dir==='u'||side)px(x-3+(side?-1:2),by-9,2,3,D(pal.scarf,-.15))}
@@ -142,7 +145,7 @@ function portraitFor(name){
   if(pal.glasses){R(13,17,6,1,'#c9a35a');R(21,17,6,1,'#c9a35a');R(13,21,6,1,'#c9a35a');R(21,21,6,1,'#c9a35a');R(13,17,1,5,'#c9a35a');R(18,17,1,5,'#c9a35a');R(21,17,1,5,'#c9a35a');R(26,17,1,5,'#c9a35a');R(19,18,2,1,'#c9a35a')}
   /* cabelo */
   const hl=sh(hr,.22),hd=sh(hr,-.3);
-  if(hs!=='bald'){R(12,7,16,5,hr);R(11,9,18,4,hr);R(14,6,12,1,hr);R(11,12,2,5,hr);R(27,12,2,5,hd);R(15,7,6,1,hl);R(13,8,4,1,hl);R(24,9,4,2,hd)}
+  if(hs!=='bald'&&hs!=='mohawk'){R(12,7,16,5,hr);R(11,9,18,4,hr);R(14,6,12,1,hr);R(11,12,2,5,hr);R(27,12,2,5,hd);R(15,7,6,1,hl);R(13,8,4,1,hl);R(24,9,4,2,hd)}
   else{R(10,14,2,6,hr);R(28,14,2,6,hd);R(15,10,5,2,sh(sk,.25))}
   if(hs==='long'){R(9,11,3,20,hr);R(28,11,3,20,hd);R(10,12,1,10,hl)}
   if(hs==='bun'){R(16,2,8,5,hr);R(17,2,4,1,hl);R(23,3,1,4,hd)}

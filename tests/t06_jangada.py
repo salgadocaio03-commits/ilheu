@@ -16,7 +16,7 @@ async def main():
         pg=await b.new_page(viewport={'width':1280,'height':720})
         errs=[];pg.on('pageerror',lambda e: errs.append('PAGE '+str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
-        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
+        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=400); await tap(pg,'Enter',after=300)
         print('1) jogo novo, jangada conhecida:',await ev(pg,"!!known.jangada"))
         # junta material de verdade no inventário e espera a dica
         await ev(pg,"give('madeira',14,true);give('fibra',8,true)"); await pg.wait_for_timeout(600)

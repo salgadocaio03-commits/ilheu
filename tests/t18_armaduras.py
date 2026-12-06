@@ -55,7 +55,7 @@ async def main():
             for _ in range(8): await tap(pg,'ArrowDown',after=60)
             await tap(pg,'Enter',after=300)
             r=await ev(pg,"[state,flags.look&&flags.look.hs]")
-            check('criador: direcional troca cabelo e Enter confirma',r[0]=='play' and r[1] and r[1]!=h0,[r,h0])
+            check('criador: direcional troca cabelo e Enter confirma',r[0] in ('play','dialog') and r[1] and r[1]!=h0,[r,h0])
             r=await ev(pg,"(()=>{coins=50;const n=nodes.find(n=>n.type==='barbeiro');if(!n)return null;NACT.barbeiro(n);return [state,coins]})()")
             check('barbeiro no porto abre o criador e cobra 10',r==['scr',40],r)
             await ev(pg,"state='play';$('ui').hidden=true;0")
