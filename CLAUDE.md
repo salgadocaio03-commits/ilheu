@@ -104,3 +104,5 @@ Cada uma passa por proposta e aprovação antes de construir.
 - Arena de desafio em rodadas (pode virar as Ruínas da Maré).
 - Capacete, calça e botas (equipamento de armadura por partes); ficou fora da v0.8.
 - Raridade e efeitos também no arco e no estilingue.
+- Furtividade: inimigos que te veem ou não (cone de visão, barulho, escuro), passar escondido e ataque surpresa pelas costas; um quarto estilo de equipamento, "Sombra". O Caio quer fazer depois das armaduras por partes.
+- v0.9 Descoberta (pausada): lugares secretos e pessoas com mistérios, achados por acaso, com pistas no Diário. Rascunho em `docs/superpowers/specs/2026-12-06-descoberta-rascunho.md`.
