@@ -16,7 +16,7 @@ async def main():
         pg=await b.new_page(viewport={'width':1280,'height':720})
         errs=[];pg.on('pageerror',lambda e: errs.append('PAGE '+str(e)));pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
-        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
+        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=400); await tap(pg,'Enter',after=300)
         # seta: objetivo no porto, ainda na ilha inicial
         await ev(pg,"wield('espada');flags.cooked=1;flags.wreck=1;placeFurn('cama',Math.floor(P.x/16)+3,Math.floor(P.y/16));flags.raftPlaced=0;known.jangada=1")
         await ev(pg,"settings.guia=true;0")

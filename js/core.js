@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'),dark=document.createElement('canvas'),dctx=dark.getContext('2d');
 let ctx=cv.getContext('2d');/* v0.6.6: let, para o contorno poder desenhar num quadro à parte */
-const TS=16,W=600,H=440,DAY=720,CS=32,VERSION='v0.8';
+const TS=16,W=600,H=440,DAY=720,CS=32,VERSION='v0.9';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,hyp=Math.hypot,rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 function angDiff(a,b){let d=b-a;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return d}
 function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}

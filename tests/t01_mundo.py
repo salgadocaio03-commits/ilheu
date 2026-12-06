@@ -18,7 +18,7 @@ async def main():
         await pg.goto(URL); await pg.wait_for_timeout(1500)
         await ev(pg,"localStorage.clear()")
         print('boot errs',errs[:5])
-        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
+        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=400); await tap(pg,'Enter',after=300)
         print('state',await ev(pg,'__dev.state'),errs[:5])
         info=await ev(pg,"""(()=>{const c={};for(let k=0;k<islT.length;k++){const i=islT[k];if(tiles[k]>=2){c[i]=(c[i]||0)+1}}const t={};for(let k=0;k<tiles.length;k++)t[tiles[k]]=(t[tiles[k]]||0)+1;
         return JSON.stringify({land:c,tiles:t,arenas:Object.keys(ARENA),trails:Object.keys(TRAILS).map(i=>[i,Math.round(TRAILS[i].len)]),totems:TOTEMS.map(n=>n.isl),groups:GROUPS.length,gtypes:[...new Set(GROUPS.flatMap(g=>g.comp))],pois:POIS.length,spots:Object.keys(VIL.spots),lot:VIL.lot,npcs:npcs.map(n=>n.id),enemies:enemies.length,bosses:enemies.filter(e=>EN[e.type].boss).map(e=>e.type)})})()""")

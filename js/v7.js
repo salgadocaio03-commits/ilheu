@@ -102,8 +102,8 @@ function gArrange(g){
 function gKg(g){let s=0;for(const it of g.items)s+=it.n*itemInfo(it.id).kg;return s}
 
 /* ===== mochila do jogador, equipamento e peso ===== */
-let dockPages=[],bag=mkGrid(5,4),eq={a1:null,a2:null,arm:null,moch:null},questItems={},fullT=-9;
-const EQS=['a1','a2','arm','moch'];
+let dockPages=[],bag=mkGrid(5,4),eq={a1:null,a2:null,cab:null,arm:null,per:null,pes:null,moch:null},questItems={},fullT=-9;
+const EQS=['a1','a2','cab','arm','per','pes','moch'];
 const isQuest=id=>itemInfo(id).cat==='quest';
 function hasItem(id){return bag.items.some(i=>i.id===id)||EQS.some(s=>eq[s]&&eq[s].id===id)}
 function mkInvProxy(){return new Proxy({},{
@@ -122,18 +122,18 @@ function mkToolsProxy(){return new Proxy({},{
  has(t,id){return typeof id==='string'&&hasItem(id)},
  ownKeys(){const s=new Set();for(const i of bag.items)if(IT[i.id].tool)s.add(i.id);for(const k of EQS)if(eq[k])s.add(eq[k].id);return[...s]},
  getOwnPropertyDescriptor(t,id){return{value:hasItem(id),enumerable:true,configurable:true,writable:true}}})}
-function resetBag(){bag=mkGrid(5,4);eq={a1:null,a2:null,arm:null,moch:null};questItems={};dockPages=[];inv=mkInvProxy();tools=mkToolsProxy()}
+function resetBag(){bag=mkGrid(5,4);eq={a1:null,a2:null,cab:null,arm:null,per:null,pes:null,moch:null};questItems={};dockPages=[];inv=mkInvProxy();tools=mkToolsProxy()}
 
 function bagDims(){const b=eq.moch&&BAGS[eq.moch.id];return b?[b[0],b[1]]:[5,4]}
 function kgNow(){let s=gKg(bag);for(const k of EQS)if(eq[k])s+=itemInfo(eq[k].id).kg;return s}
-function kgMax(){const b=eq.moch&&BAGS[eq.moch.id];return 60+(b?b[2]:0)}
+function kgMax(){const b=eq.moch&&BAGS[eq.moch.id];return 60+(b?b[2]:0)+gKgPlus()}
 const overKg=()=>kgNow()>kgMax();
-function wSpeed(){const w=kgNow(),l=kgMax();return w<=l?1:Math.max(.5,1-(w-l)/l*.5)}
+function wSpeed(){const w=kgNow(),l=kgMax();return(w<=l?1:Math.max(.5,1-(w-l)/l*.5))*gSpd()}
 
 /* pilha no chão: um item com quantidade; "full" = não coube, fica parado esperando espaço */
 function dropFull(id,n,d){const x=P?P.x:0,y=P?P.y:0;items.push({id,n,d:d||undefined,x:x+rnd(-6,6),y:y+rnd(2,8),vx:rnd(-30,30),vy:rnd(-20,20),z:2,vz:rnd(40,70),t:0,full:true});
  if(T-fullT>4){fullT=T;toast('Mochila cheia: o que não coube ficou no chão.')}}
-function slotFor(id){const c=itemInfo(id).cat;if(c==='weapon')return!eq.a1?'a1':!eq.a2?'a2':null;if(c==='armor')return eq.arm?null:'arm';if(c==='bag')return eq.moch?null:'moch';return null}
+function slotFor(id){const c=itemInfo(id).cat;if(c==='weapon')return!eq.a1?'a1':!eq.a2?'a2':null;if(c==='armor'){const s=APC[id]?APC[id].s:'arm';return eq[s]?null:s}if(c==='bag')return eq.moch?null:'moch';return null}
 /* põe uma peça (com seus dados) na grade; devolve false se não coube */
 function gInsert(g,it){if(itemInfo(it.id).stack>1&&!Object.keys(it.d||{}).length){const l=gAdd(g,it.id,it.n);it.n=l;return!l}
  const f=gFree(g,it);if(!f)return false;it.x=f.x;it.y=f.y;it.r=f.r;g.items.push(it);return true}
@@ -145,7 +145,7 @@ function canTake(id,n){if(isQuest(id))return true;let k=n||1;if(slotFor(id))k--;
  const g={w:bag.w,h:bag.h,items:bag.items.map(i=>Object.assign({},i))};return gAdd(g,id,k)===0}
 function equip(slot,it,noBack){
  if(it){const k=bag.items.indexOf(it);if(k>=0)bag.items.splice(k,1)}
- const old=eq[slot];eq[slot]=it||null;let left=[];
+ const old=eq[slot];eq[slot]=it||null;let left=[];if(P&&GEAR.includes(slot))setTimeout(applyStats,0);
  if(slot==='moch'){const olds=bag.items;bag=mkGrid(...bagDims());bag.items=olds;left=gArrange(bag)}
  if(old&&!noBack&&!gInsert(bag,old))left.push(old);
  if(left.length){const x=P?P.x:0,y=P?P.y:0;for(const o of left)items.push({id:o.id,n:o.n,d:Object.keys(o.d||{}).length?o.d:undefined,x:x+rnd(-8,8),y:y+rnd(2,10),vx:0,vy:0,z:0,vz:0,t:0,full:true});
@@ -187,7 +187,7 @@ function migrate5to6(d0){
  if(d.p)d.p.ws=1;delete d.inv;delete d.tools;delete d.wlvl;if(d.p)delete d.p.wc;d.v=6;return d}
 function saveBag(){const o={bag:serGrid(bag),eq:{},quest:questItems,dock:dockPages.map(serGrid),cont:{}};for(const k of EQS)o.eq[k]=eq[k]?serIt(eq[k]):0;
  for(const n of nodes)if(n.type==='bau'&&n.grid&&n.grid.items.length)o.cont[key(n)]=serGrid(n.grid);return o}
-function loadBag(d){bag=deGrid(d.bag)||mkGrid(5,4);eq={a1:null,a2:null,arm:null,moch:null};for(const k of EQS)if(d.eq&&d.eq[k])eq[k]=deIt(d.eq[k]);
+function loadBag(d){bag=deGrid(d.bag)||mkGrid(5,4);eq={a1:null,a2:null,cab:null,arm:null,per:null,pes:null,moch:null};for(const k of EQS)if(d.eq&&d.eq[k])eq[k]=deIt(d.eq[k]);
  questItems=Object.assign({},d.quest||{});dockPages=(d.dock||[]).map(deGrid);
  const[w,h]=bagDims();if(bag.w!==w||bag.h!==h){const o=bag.items;bag=mkGrid(w,h);bag.items=o;for(const it of gArrange(bag))dockAdd(it.id,it.n,Object.keys(it.d).length?it.d:null)}
  for(const n of nodes){if(n.grid&&!n.grid.items.every(i=>i.u))n.grid=deGrid(n.grid);if(n.type==='bau'&&d.cont&&d.cont[key(n)])n.grid=deGrid(d.cont[key(n)])}}

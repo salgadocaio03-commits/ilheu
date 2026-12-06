@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Ilhéu v0.7 · telas em grade: mochila (equipamento + grade) e troca lado a lado (baús, cais, lojas) ===== */
-const GCS=36,EQL=[['a1','Arma 1'],['a2','Arma 2'],['arm','Armadura'],['moch','Mochila']];
+const GCS=36,EQL=[['a1','Arma 1'],['a2','Arma 2'],['cab','Cabeça'],['arm','Tronco'],['per','Pernas'],['pes','Pés'],['moch','Mochila']];
 let cur={win:'bag',x:0,y:0},held=null,gMsg='',gMsgT=0,gDrag=null;
 const CONTN={arca:'Baú',baugrande:'Baú grande',baucais:'Baú do cais',bau:'Baú do tesouro',trouxasaq:'Trouxa de saqueador'};
 
@@ -18,7 +18,7 @@ function shopGrid(id){const t=scr.tab;scr.tab=0;const rows=SCR.shop.rows().filte
  let g;for(let h=3;h<40;h++){g=mkGrid(8,h);let ok=true;for(const r of rows){const it={u:-1,id:r.id,n:r.q||1,x:0,y:0,r:0,d:r.wd||{},pr:r.pr,lot:r.q||1,shop:1,one:r.one},f=gFree(g,it);if(!f){ok=false;break}it.x=f.x;it.y=f.y;it.r=f.r;g.items.push(it)}if(ok)break}
  scr._sgK=k;scr._sg=g;return g}
 function canSell(S_,id){const s=SHOPS[S_].sell;return!!(s&&IT[id]&&IT[id].v&&!isQuest(id)&&(s==='all'||((s==='fish'||s==='market')&&IT[id].fish)||(s==='food'&&IT[id].eat)))}
-const slotOk=(slot,id)=>{const c=itemInfo(id).cat;return slot==='a1'||slot==='a2'?c==='weapon':slot==='arm'?c==='armor':c==='bag'};
+const slotOk=(slot,id)=>{const c=itemInfo(id).cat;return slot==='a1'||slot==='a2'?c==='weapon':['cab','arm','per','pes'].includes(slot)?c==='armor'&&(APC[id]?APC[id].s:'arm')===slot:c==='bag'};
 
 /* --- regras de mover, comprar e vender --- */
 function placePiece(pc,win,x,y,r){
@@ -75,14 +75,14 @@ function gRotate(){if(held){held.r^=1;sfx('blip');return}const it=pieceAt(cur),g
 function gUse(){const it=pieceAt(cur);if(!it||cur.win!=='bag')return;const c=itemInfo(it.id).cat;
  if(IT[it.id].eat){eat(it.id);hudDirty=true;return}
  if(IT[it.id].place){selId=it.id;closeScr();toast(`${IT[it.id].n} na mão. ${g('use')} coloca na sua frente.`);return}
- if(c==='weapon'){tradeMove(it,1,'bag','eq',0,P.ws===2?1:0);return}if(c==='armor'){tradeMove(it,1,'bag','eq',0,2);return}if(c==='bag'){tradeMove(it,1,'bag','eq',0,3);return}sfx('deny')}
+ if(c==='weapon'){tradeMove(it,1,'bag','eq',0,P.ws===2?1:0);return}if(c==='armor'){tradeMove(it,1,'bag','eq',0,EQL.findIndex(e=>e[0]===(APC[it.id]?APC[it.id].s:'arm')));return}if(c==='bag'){tradeMove(it,1,'bag','eq',0,EQL.length-1);return}sfx('deny')}
 function gArrangeBag(){const left=gArrange(bag);for(const it of left)items.push({id:it.id,n:it.n,d:Object.keys(it.d).length?it.d:undefined,x:P.x,y:P.y+6,vx:0,vy:0,z:0,vz:0,t:0,full:true});if(left.length)toast('Não coube tudo: algumas coisas caíram no chão.');sfx('pick');hudDirty=true}
 function gStoreMats(){if(scr.other&&scr.other.node&&scr.other.node.type==='trouxasaq'){say('Só dá para pegar daqui');sfx('deny');return}const g=otherGrid();let n=0,full=false;for(const k of MATS){const q=gCount(bag,k);if(!q)continue;const l=gAdd(g,k,q);gRemove(bag,k,q-l);n+=q-l;if(l)full=true}say(n?`${n} materiais guardados${full?' (o baú encheu)':''}`:full?'O baú está cheio':'Nenhum material na mochila');sfx(n?'pick':'deny');hudDirty=true}
 function gNav(dx,dy){const ws=wins();let w=cur.win;
  if(w==='rec'){const n=recRows().length;if(dy){cur.y+=dy;if(cur.y<0){const g=otherGrid();cur={win:'other',x:Math.min(cur.x||0,g.w-1),y:g.h-1}}else cur.y=Math.min(cur.y,n-1)}if(dx<0)cur={win:'bag',x:bag.w-1,y:bag.h-1};return}
- if(w==='eq'){if(dy)cur.y=clamp(cur.y+dy,0,3);if(dx>0)cur={win:'bag',x:0,y:clamp(Math.round(cur.y*bag.h/4),0,bag.h-1)};return}
+ if(w==='eq'){if(dy)cur.y=clamp(cur.y+dy,0,EQL.length-1);if(dx>0)cur={win:'bag',x:0,y:clamp(Math.round(cur.y*bag.h/EQL.length),0,bag.h-1)};return}
  const g=gridOf(w);cur.x+=dx;cur.y+=dy;
- if(cur.x<0){const i=ws.indexOf(w);if(i>0){const nw=ws[i-1];if(nw==='eq')cur={win:'eq',x:0,y:clamp(Math.floor(cur.y*4/g.h),0,3)};else{const ng=gridOf(nw);cur={win:nw,x:ng.w-1,y:Math.min(cur.y,ng.h-1)}}}else cur.x=0}
+ if(cur.x<0){const i=ws.indexOf(w);if(i>0){const nw=ws[i-1];if(nw==='eq')cur={win:'eq',x:0,y:clamp(Math.floor(cur.y*EQL.length/g.h),0,EQL.length-1)};else{const ng=gridOf(nw);cur={win:nw,x:ng.w-1,y:Math.min(cur.y,ng.h-1)}}}else cur.x=0}
  else if(cur.x>=g.w){const i=ws.indexOf(w);if(i<ws.length-1){const ng=gridOf(ws[i+1]);cur={win:ws[i+1],x:0,y:Math.min(cur.y,ng.h-1)}}else cur.x=g.w-1}
  if(cur.win===w){if(cur.y<0)cur.y=0;if(cur.y>=g.h){if(w==='other'&&recRows().length)cur={win:'rec',x:cur.x,y:0};else cur.y=g.h-1}}}
 

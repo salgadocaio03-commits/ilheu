@@ -16,7 +16,7 @@ async def main():
         pg=await b.new_page(viewport={'width':1280,'height':720})
         errs=[];pg.on('pageerror',lambda e: errs.append('PAGE '+str(e)))
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
-        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
+        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=400); await tap(pg,'Enter',after=300)
         await ev(pg,"wield('espada');enemies=enemies.filter(e=>hyp(e.x-P.x,e.y-P.y)>500)")
         for w in ['espada','lanca','clava']:
             await ev(pg,f"(()=>{{wield('{ {"espada":"espada","lanca":"lanca","clava":"maca"}[w] }');P.fury=100;P.sta=P.maxSta;for(let i=0;i<3;i++){{const e=spawnEnemy('slime',P.x+30+i*12,P.y+(i-1)*14,{{noElite:1}});e.state='stun';e.t=9;e.hp=e.max=500}};P.fx=1;P.fy=0}})()")

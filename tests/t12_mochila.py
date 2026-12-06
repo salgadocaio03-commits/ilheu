@@ -76,7 +76,7 @@ async def main():
         check('test_craft_from_chest',r=={'mc':14,'chest':0,'raft':1,'ground':True,'chest2':0},r)
         check('etapa 5: sem erros',not errs,errs)
         # test_start (jogo novo)
-        await ev(pg,"newGame(1);0"); await pg.wait_for_timeout(500); await tap(pg,'Enter',after=300)
+        await ev(pg,"newGame(1);0"); await pg.wait_for_timeout(500); await tap(pg,'Enter',after=400); await tap(pg,'Enter',after=300)
         r=await ev(pg,"(()=>{const a=bagDims();const n=nodes.find(n=>n.type==='wreck');interactWith({k:'node',n});return [a,eq.moch&&eq.moch.id,bagDims(),[...document.querySelectorAll('.toast')].some(t=>t.textContent.includes('trouxa velha'))]})()")
         check('test_start: trouxa nos destroços',r==[[5,4],'trouxa',[8,5],True],r)
         r=await ev(pg,"['machado','picareta','vara','jangada','mochmerc'].every(id=>SHOPS.bento.buy.some(b=>b[0]===id))")

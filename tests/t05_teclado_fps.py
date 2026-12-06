@@ -17,7 +17,7 @@ async def main():
         pg=await b.new_page(viewport={'width':1280,'height':720})
         errs=[];pg.on('pageerror',lambda e: errs.append('PAGE '+str(e)));pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
-        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
+        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=400); await tap(pg,'Enter',after=300)
         # andar de verdade até a Iara com teclado e falar com E
         await ev(pg,"(()=>{const n=npcs.find(n=>n.id==='iara');n.route=[];__dev.tp(n.x,n.y+40)})()"); await pg.wait_for_timeout(300)
         await pg.keyboard.down('KeyW'); await pg.wait_for_timeout(450); await pg.keyboard.up('KeyW'); await pg.wait_for_timeout(200)

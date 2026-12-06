@@ -118,12 +118,12 @@ function wLoot(e){if(e.type==='dummy'||e.summoned||e.clone||e.raid&&!e.elite&&Ma
  if(bi){const k=legOfBoss(bi);if(k&&!flags['lg'+bi]){flags['lg'+bi]=1;wDrop(k,e.x,e.y-4,{r:'l'},1);setTimeout(()=>toast(`<b style="color:${RAR.l.col}">${LEG[k].n}</b> caiu no chão. Uma arma lendária!`),1200)}return}
  const isl=islAt(e.x,e.y);if(e.elite&&RMAT[isl]&&Math.random()<.3)drop(RMAT[isl],e.x,e.y-4,1);
  if(e.type.startsWith('saq'))return;
- if(Math.random()<(e.elite?.25:.04)){const w=rollWeapon(IARM[isl]!==undefined?IARM[isl]+1:islTier());wDrop(w.id,e.x,e.y-4,w.d,w.d.r==='r');if(w.d.r)setTimeout(()=>ftext(e.x,e.y-26,RAR[w.d.r].n+'!',RAR[w.d.r].col,9),300)}}
+ if(Math.random()<(e.elite?.25:.04)){const w=rollLoot(IARM[isl]!==undefined?IARM[isl]+1:islTier());wDrop(w.id,e.x,e.y-4,w.d,w.d.r==='r');if(w.d.r)setTimeout(()=>ftext(e.x,e.y-26,RAR[w.d.r].n+'!',RAR[w.d.r].col,9),300)}}
 function chestWeapon(n,g){const isl=islAt(n.x,n.y);
  for(const k in LEG){const h=LEG[k].hide;if(h&&h===isl&&n.tier===CHT[isl]+1&&!flags['lgh'+h]){flags['lgh'+h]=1;gAdd(g,k,1,{r:'l'});setTimeout(()=>toast(`No fundo do baú: <b style="color:${RAR.l.col}">${LEG[k].n}</b>!`),900)}}
  if(RMAT[isl])gAdd(g,RMAT[isl],1);
- if(Math.random()<.35){const w=rollWeapon(IARM[isl]!==undefined?IARM[isl]+1:1);gAdd(g,w.id,1,w.d)}}
-function bundleWeapon(g){if(Math.random()<.15){const w=rollWeapon(islTier());gAdd(g,w.id,1,w.d)}}
+ if(Math.random()<.35){const w=rollLoot(IARM[isl]!==undefined?IARM[isl]+1:1);gAdd(g,w.id,1,w.d)}}
+function bundleWeapon(g){if(Math.random()<.15){const w=Math.random()<.5?rollGear(Math.min(2,islTier()),'saq'):rollWeapon(islTier());gAdd(g,w.id,1,w.d)}}
 /* quem já venceu chefes num save antigo recebe as lendárias no Baú do cais, uma vez */
 function lgCatchUp(){let n=0;for(const k in LEG){const b=LEG[k].boss;if(b&&flags['boss'+b]&&!flags['lg'+b]){flags['lg'+b]=1;dockAdd(k,1,{r:'l'});n++}}
  if(n)setTimeout(()=>toast(`${n>1?n+' armas lendárias esperam':'Uma arma lendária espera'} por você no <b>Baú do cais</b>.`),1500)}

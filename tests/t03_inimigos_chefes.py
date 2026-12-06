@@ -16,7 +16,7 @@ async def main():
         pg=await b.new_page(viewport={'width':1280,'height':720})
         errs=[];pg.on('pageerror',lambda e: errs.append('PAGE '+str(e)));pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
         await pg.goto(URL); await pg.wait_for_timeout(1200); await ev(pg,"localStorage.clear()")
-        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=300)
+        await tap(pg,'Enter',after=300); await tap(pg,'Enter',after=900); await tap(pg,'Enter',after=400); await tap(pg,'Enter',after=300)
         print('lot water',await ev(pg,"(()=>{flags.lot=1;const L=lotRect();return [canPlace('armadilha',L.x0+3,L.y1+2),canPlace('covo',L.x0+5,L.y1+3)]})()"))
         # inimigos do recife: perto da enseada
         await ev(pg,"wield('espadanacar');P.maxHp=P.hp=9999")
