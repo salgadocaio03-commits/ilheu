@@ -13,7 +13,7 @@ function spend(n){coins-=n;if(stats)stats.spent+=n;hudDirty=true}
 function learn(ids,src,quiet){const nw=[];for(const id of ids){if(known[id])continue;known[id]=1;newRec[id]=1;nw.push(id)}if(nw.length&&!quiet){toast(`<b style="color:var(--gold)">${nw.length>1?'Novas receitas':'Nova receita'}:</b> ${nw.map(i=>IT[i].n).join(', ')}${src?`<br><span style="opacity:.8">${src}</span>`:''}`);sfx('page')}if(nw.length)hudDirty=true;return nw.length}
 function learnEv(ev,src,quiet){return learn(LEARN.ev[ev]||[],src,quiet)}
 function learnCook(ids,quiet){const nw=ids.filter(i=>!knownC[i]);for(const i of nw)knownC[i]=1;if(nw.length&&!quiet)toast(`<b style="color:var(--gold)">Receitas de fogueira:</b> ${nw.map(i=>IT[i].n).join(', ')}`);return nw.length}
-function wtier(w){w=w||curWeapon();return WP[w].t||0}
+function wtier(w){if(!w){const it=curItem();if(it&&WP[it.id])return itTier(it)}w=w||curWeapon();return WP[w].t||0}
 function tierMul(e,t){const need=(e.arm||0)+1;return t>=need?1:t===need-1?.5:.3}
 function tierNote(e,t){if(e.type==='dummy'||t>=(e.arm||0)+1)return;if(!flags.tipTier||T-(flags.tipTierT||0)>40){flags.tipTier=1;flags.tipTierT=T;const need=(e.arm||0)+1;toast(`Sua arma mal arranha essa criatura. Aqui você precisa de arma de nível ${need} (${TIERN[need]}).`)}}
 
@@ -31,7 +31,7 @@ function curWeapon(){const it=curItem();return it&&WP[it.id]?it.id:'punho'}
 const wset=()=>WP[curWeapon()].set;
 function moveset(){const s=wset(),m=MS[s].slice();if(s==='espada'&&curWeapon()!=='punho'&&sk('espada')>=10)m.push(MS4);if(s==='lanca'&&sk('lanca')>=10)m[2]=Object.assign({},m[2],{range:52});if(s==='clava'&&sk('clava')>=10)m[m.length-1]=Object.assign({},m[m.length-1],{quake:1});return m}
 const dmgMul=()=>(flags.totem3?1.15:1)*(flags.totem6?1.1:1)*(buffs.forca>0?1.15:1);
-function wdmg(){const w=curWeapon(),s=WP[w].set;return WP[w].dmg*(1+.03*(sk(s)-1))*(1+.12*((curItem()&&curItem().d.sh)||0))*dmgMul()}
+function wdmg(){const w=curWeapon(),s=WP[w].set;return wBase(curItem(),w)*(1+.03*(sk(s)-1))*(1+.12*((curItem()&&curItem().d.sh)||0))*dmgMul()}
 function armor(){return eq.arm&&ARM[eq.arm.id]||0}
 function armorId(){return eq.arm?eq.arm.id:null}
 function applyStats(){if(!P)return;const rs=buffs.descansado>0;P.maxHp=100+(flags.totem1?20:0)+(flags.totem5?20:0)+(comfortLv>=3?20:0)+(rs?10+5*comfortLv:0);P.maxSta=100+(flags.totem2?25:0)+(rs?20:0);P.hp=Math.min(P.hp,P.maxHp);P.sta=Math.min(P.sta,P.maxSta)}
