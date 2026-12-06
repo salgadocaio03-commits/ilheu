@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Ilhéu v0.5 · pesca: habitats, varas, iscas, briga por espécie, lendários ===== */
-const rodTier=()=>tools.varamestre?3:tools.varaforte?2:1,RODT=[0,1,.8,.65],RODP=[0,1,1.15,1.3];
+const hasRod=()=>!!(tools.vara||tools.varaforte||tools.varamestre),rodTier=()=>tools.varamestre?3:tools.varaforte?2:1,RODT=[0,1,.8,.65],RODP=[0,1,1.15,1.3];
 function landNear(x,y,R){const tx=Math.floor(x/TS),ty=Math.floor(y/TS);for(let j=-R;j<=R;j+=2)for(let i=-R;i<=R;i+=2){const k=(ty+j)*W+tx+i;if(k>=0&&k<tiles.length&&tiles[k]>=2)return true}return false}
 function envAt(x,y){const k=Math.floor(y/TS)*W+Math.floor(x/TS),t=tiles[k],il=islT[k];
  if(t===7||il===2&&lakeT[k])return'brejo';if(lakeT[k]===1)return'lagoa';if(il===5)return'recife';if(il===6)return'cinzas';if(il===2)return'brejo';if(il===3)return'ossos';

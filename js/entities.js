@@ -367,14 +367,14 @@ function nodeLabel(n){const d0=ND[n.type];if(NLAB[n.type])return NLAB[n.type](n)
 function collectTrap(n){const k=n.fish||0;for(let i=0;i<k;i++){const id=pickFish(envAt(n.x,n.y),1,0);give(id,1);xp('pesca',3)}if(stats)stats.fish+=k;n.fish=0;if(k){sfx('splash');burst(n.x,n.y-6,'#cdeef6',8,40)}}
 function selSeed(){const s=seedList();return s.includes(selId)?selId:s[0]}
 function findInteract(){
- if(P.boat)return landSpot()?{k:'land',l:'Desembarcar'}:tools.vara&&waterAhead()?{k:'fish',l:landNear(P.x,P.y,6)?'Pescar da jangada':'Pescar em mar aberto'}:null;
+ if(P.boat)return landSpot()?{k:'land',l:'Desembarcar'}:hasRod()&&waterAhead()?{k:'fish',l:landNear(P.x,P.y,6)?'Pescar da jangada':'Pescar em mar aberto'}:null;
  if(nearRaft())return{k:'raft',l:'Embarcar'};
  const fx=P.x+P.fx*9,fy=P.y-3+P.fy*9;
  for(const n of npcs){if(hyp(n.x-fx,n.y-4-fy)<20)return{k:'npc',n,l:n.vill?'Conversar com '+n.name:'Falar com '+n.name}}
  for(const a of animals)if(hyp(a.x-fx,a.y-fy)<13)return{k:'pet',a,l:'Fazer carinho na galinha'};
  for(const c of critters)if(c.type==='capy'&&hyp(c.x-fx,c.y-4-fy)<15)return{k:'capy',c,l:'Fazer carinho na capivara'};
  let bn=null,bd=19;nodesNear(fx,fy,1,n=>{if(!nodeLabel(n))return;const d=hyp(n.x-fx,n.y-4-fy)-(n.type==='wreck'?12:n.type==='rede'?6:n.type==='armadilha'?8:n.type==='acamp'?6:0);if(d<bd){bd=d;bn=n}});if(bn)return{k:'node',n:bn,l:nodeLabel(bn)};
- if(tools.vara&&waterAhead())return{k:'fish',l:'Pescar'};
+ if(hasRod()&&waterAhead())return{k:'fish',l:'Pescar'};
  return null}
 function interactWith(it){
  if(it.k==='land')return disembark();if(it.k==='raft')return board();if(it.k==='npc')return npcTalk(it.n);if(it.k==='fish')return startFish();
