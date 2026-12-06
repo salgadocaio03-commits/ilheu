@@ -106,4 +106,5 @@ Cada uma passa por proposta e aprovação antes de construir.
 - Arena de desafio em rodadas (pode virar as Ruínas da Maré).
 - Raridade e efeitos também no arco e no estilingue.
 - Furtividade: inimigos que te veem ou não (cone de visão, barulho, escuro), passar escondido e ataque surpresa pelas costas; um quarto estilo de equipamento, "Sombra". O Caio quer fazer depois das armaduras por partes.
+- Visual HD (pausado, "para mais pra frente"): o jogo inteiro com o dobro de pixels (pessoas ~64 px, casa do mapa 32×32 de desenho, mesma área na tela, ampliação sempre inteira), em 4 etapas (pessoas, chão, criaturas e chefes, objetos) publicadas juntas como v1.0. O Caio escolheu tudo (C), pixel menor (B) e entrega única. Proposta em `docs/superpowers/specs/2026-12-06-visual-hd-design.md`. Estimativa dada: umas 5 a 6 versões do tamanho da v0.9.
 - v0.9 Descoberta (pausada): lugares secretos e pessoas com mistérios, achados por acaso, com pistas no Diário. Rascunho em `docs/superpowers/specs/2026-12-06-descoberta-rascunho.md`.

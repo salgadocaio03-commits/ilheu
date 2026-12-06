@@ -1,5 +1,7 @@
 # Visual HD: o jogo inteiro com o dobro de pixels
 
+> **Pausado.** O Caio achou grande demais por agora e pediu para deixar "para mais pra frente". A proposta não foi aprovada nem recusada: quando voltar, retome daqui.
+
 ## Por que
 
 O Caio quer o jogo "muito mais bonito". Depois da v0.9 (armaduras e personagem), ele pediu para ver o personagem com mais pixels. Comparou três exemplos e escolheu:
