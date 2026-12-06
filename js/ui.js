@@ -19,7 +19,7 @@ function hud(){
  $('hpI').style.width=(P.hp/P.maxHp*100)+'%';setH($('hpT'),'hpt',`Vida ${Math.ceil(P.hp)}/${P.maxHp}`);$('foI').style.width=P.fome+'%';setH($('foT'),'fot',`Fome ${Math.ceil(P.fome)}`);$('stI').style.width=(P.sta/P.maxSta*100)+'%';$('fuI').style.width=(P.fury||0)+'%';$('fuI').parentNode.classList.toggle('full',(P.fury||0)>=100);
  const h=hour(),hh=Math.floor(h),mm=Math.floor((h-hh)*6)*10;setH($('clock'),'clk',`Dia ${day} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}${isNight()?' · noite':''}${weather.rain>.5?' · chuva':''}`);
  setH($('coins'),'coins',`${ic('concha')}${coins} conchas`);
- const hasBed=furn.some(f=>f.type==='cama');setH($('cmf'),'cmf',hasBed?`Conforto ${comfort} · ${['Abrigo simples','Aconchegante','Confortável','Lar'][comfortLv]}`:'Sem lar ainda');
+ const hasBed=furn.some(f=>f.type==='cama');setH($('cmf'),'cmf',hasBed?`Conforto ${comfort} · ${['Abrigo simples','Aconchegante','Confortável','Lar'][comfortLv]}`:flags.base?'Base: '+ISLB[flags.base].n.replace('Ilhota ','').replace(/^(da|do|das|dos) /,''):'Sem lar ainda');
  setH($('buffs'),'buffs',Object.keys(buffs).filter(b=>buffs[b]>0).map(b=>`<span class="bf" style="border-color:${BUFF[b].c};color:${BUFF[b].c}">${BUFF[b].n} ${Math.ceil(buffs[b])}s</span>`).join(''));
  if(activeBoss&&!activeBoss.dead){$('bossI').style.width=(activeBoss.hp/activeBoss.max*100)+'%';$('bossPI').style.width=(activeBoss.broken?100:(activeBoss.pos||0)/(activeBoss.pm||1)*100)+'%'}
  if((tick.goal-=1/60)<=0){tick.goal=.4;goalIdx=GOALS.findIndex(q=>!q.d());setH($('goal'),'goal',goalIdx<0?'<small>Objetivo</small>O arquipélago é seu. Explore à vontade.':`<small>Objetivo ${goalIdx+1} de ${GOALS.length}</small>${GOALS[goalIdx].t()}`)}
@@ -201,7 +201,7 @@ function loadGame(d,i){if((d.v||0)<5){oldSave(d,i);return}const mig=d.v<6;if(mig
  furn=[];raft=d.raft||null;day=d.day||1;dayT=d.dayT||0;T=d.T||0;playTime=d.pt||0;lastHour=-1;weather.from=d.weather?d.weather.from:-1;weather.to=d.weather?d.weather.to:-1;weather.rain=0;
  known=d.known||{};knownC=d.knownC||{};newRec=d.newRec||{};stats=Object.assign(mkStats(),d.stats||{});
  if(!d.v||d.v<4){for(const R of RC)known[R.id]=1;for(const c of COOK)knownC[c.id]=1;newRec={};if(flags.boss1){flags.iara2=1}if(flags.boss2||inv.ferro||tools.espadaferro||tools.lancaferro)flags.ruteT2=1;if(flags.boss3||tools.martelo)flags.ruteT3=1;flags.metNena=1;flags.metTiao=1;flags.wreck=1;for(const k of['pedra','couro','casco','ferro','osso','pedralua','fibra','madeira'])if(inv[k])flags['got_'+k]=1}
- known.jangada=1;
+ known.jangada=1;known.bandeira=1;
  P=mkPlayer(d.p.x,d.p.y);P.fome=d.p.fome;P.ws=d.p.ws===2?2:1;P.boat=!!(d.p.boat&&raft);spawnPoint=d.spawn||{x:startPt.x,y:startPt.y};
  for(const[t,x,y,ex]of d.furn||[])placeFurn(t,x,y,ex||FURNX(t));for(const k of d.floors||[])floorG[k]=1;animals=(d.animals||[]).map(([x,y,hx,hy])=>({type:'galinha',x,y,hx,hy,r:3,t:0,st:'walk',vx:0,vy:0,f:1}));
  for(const n of nodes)if(n.type==='bau'&&opened[key(n)])n.open=true;loadBag(d);lgCatchUp();if(d.exp)decExp(d.exp);

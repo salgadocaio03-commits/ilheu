@@ -49,3 +49,18 @@ DN.casco=n=>{shadow(n.x,n.y,10,3);const x=Math.round(n.x),y=Math.round(n.y),s=n.
 DN.ninho=n=>{shadow(n.x,n.y,5,2);const x=Math.round(n.x),y=Math.round(n.y);px(x-5,y-4,10,3,'#8a6a3a');px(x-4,y-5,8,1,'#a8833a');if(!n.empty){px(x-2,y-6,2,2,'#efe8d4');px(x+1,y-6,2,2,'#e0d8c0')}return true};
 DN.cristal=n=>{if(n.gone)return true;shadow(n.x,n.y,6,2);const x=Math.round(n.x),y=Math.round(n.y);px(x-4,y-8,3,8,'#5a8ab0');px(x-1,y-12,3,12,'#9fe0ff');px(x+2,y-7,3,7,'#7ab8d8');px(x,y-11,1,5,'#e8fbff');return true};
 DN.cabana=n=>{const x=Math.round(n.x),y=Math.round(n.y);shadow(x,y+2,22,5);px(x-18,y-18,36,18,'#6b4423');for(let i=0;i<5;i++)px(x-18,y-15+i*3,36,1,'#5a3a1c');px(x-22,y-26,44,8,'#8a6a3a');px(x-18,y-30,36,4,'#a8833a');px(x-4,y-11,8,11,'#3a2414');px(x+8,y-14,6,5,'#ffd27a');return true};
+
+/* ---------- bandeira e regras da base ---------- */
+const TRAVEL=new Set(['fogueira','acamp','armadilha','covo','jangada']);
+function buildOk(id,tx,ty){if(TRAVEL.has(id))return true;const il=islT[ty*W+tx];if(id==='bandeira')return !!(ISLB[il]&&ISLB[il].kind==='base');return !!flags.base&&il===flags.base}
+function buildMsg(id){if(id==='bandeira')return 'A bandeira vai numa ilhota de base';return flags.base?'Só na sua ilhota ('+ISLB[flags.base].n+')':'Finque uma Bandeira de base numa ilhota'}
+function onBuilt(id,n){if(id!=='bandeira')return;const il=islT[n.ty*W+n.tx],old=flags.base;
+ if(old&&old!==il){for(const f of furn.filter(f=>f.type==='bandeira'&&islT[f.ty*W+f.tx]===old)){removeNode(f);furn.splice(furn.indexOf(f),1)}give('bandeira',1);if(typeof raidCancel==='function')raidCancel()}
+ flags.base=il;hudDirty=true;save();toast(old&&old!==il?`A base mudou para a <b>${ISLB[il].n}</b>. A bandeira antiga voltou para a mochila.`:`<b>${ISLB[il].n}</b> agora é a sua base. Estações, defesas e móveis só se constroem aqui.`);sfx('level')}
+IT.bandeira={n:'Bandeira de base',place:1,d:'Finque numa ilhota de base: ela vira sua ilha.'};
+ICON.bandeira=r=>{r(1,0,1,8,'#6b4423');r(2,1,5,3,'#a83a2a');r(2,1,5,1,'#d8604a');r(3,2,1,1,'#efe8d4')};
+ND.bandeira={solid:1,r:3,sh:4,fur:1,mc:'#a83a2a'};
+DN.bandeira=n=>{const x=Math.round(n.x),y=Math.round(n.y),w=Math.sin(T*3+n.x)*1.5;shadow(x,y,4,1.5);px(x-1,y-20,2,20,'#6b4423');px(x+1,y-19,9,6,'#a83a2a');px(x+1,y-19,9,1,'#d8604a');px(x+9,y-18+Math.round(w),2,5,'#8a2a20');px(x+4,y-17,2,2,'#efe8d4');return true};
+RC.push({id:'bandeira',tab:'constr',need:{madeira:4,fibra:3},d:'Finque numa ilhota de base. Lá você constrói estações, defesas e móveis.'});
+START_KNOWN.push('bandeira');
+function onUnflag(n){if(islT[n.ty*W+n.tx]!==flags.base)return;flags.base=0;if(typeof raidCancel==='function')raidCancel();hudDirty=true;toast('Você recolheu a bandeira. A ilhota deixou de ser sua base (o que está construído fica lá).')}

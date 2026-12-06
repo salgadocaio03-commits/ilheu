@@ -72,7 +72,7 @@ function inLot(tx,ty,m){if(!flags.lot||!VIL)return false;m=m||0;const r=lotRect(
 function canPlace(id,tx,ty){if(tx<1||ty<1||tx>=W-1||ty>=H-1)return false;const k=ty*W+tx,t=tiles[k];if(id==='jangada')return t<=1&&!raft;
  const town=islT[k]===4;
  if(id==='armadilha'||id==='covo'){const n=nodeGrid[k];return t===1&&(!n||n.gone)&&(!town||inLot(tx,ty,3))}
- if(town&&!inLot(tx,ty))return false;if(t<2||t===7||t===14)return false;if(id==='piso')return!floorG[k]&&(!nodeGrid[k]||!ND[nodeGrid[k].type].solid||ND[nodeGrid[k].type].fur);
+ if(town&&!inLot(tx,ty))return false;if(!town&&!buildOk(id,tx,ty))return false;if(t<2||t===7||t===14)return false;if(id==='piso')return!floorG[k]&&(!nodeGrid[k]||!ND[nodeGrid[k].type].solid||ND[nodeGrid[k].type].fur);
  if(id==='canteiro'&&!(t===3||t===4||t===9||t===6||t===2))return false;const n=nodeGrid[k];if(n&&!n.gone)return false;if(hyp(tx*TS+8-P.x,ty*TS+12-P.y)<9&&id!=='tapete')return false;return true}
 function buyLot(){if(flags.lot)return;if(coins<150){sfx('deny');toast('O lote custa 150 conchas. Contratos e peixes do dia ajudam a juntar.');return}spend(150);flags.lot=1;sfx('coin');sfx('level');hudDirty=true;save();
  dialog('Capitã Iara','Negócio fechado. O lote é seu: fica no bairro, ao sul da praça, entre as casas e o mar.<br><br>Lá dentro você constrói o que quiser. Parede, porta e um teto que aparece sozinho quando a casa fica fechada. Dá até pra pôr armadilha na água, no fundo do quintal.<br><br>Na cidade ninguém ataca sua casa. Aqui a gente cuida dos vizinhos.')}
