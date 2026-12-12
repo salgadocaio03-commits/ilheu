@@ -135,14 +135,6 @@ function drawDummy(e){const x=Math.round(e.x),y=Math.round(e.y),f=e.flash>0,wob=
  let a;const base=Math.atan2(e.dir.y,e.dir.x);if(e.state==='swingTele')a=base-1.5;else if(e.state==='swing')a=base-1.5+3*(1-Math.max(0,e.t)/.14);else a=.6;
  ctx.strokeStyle=e.state==='swingTele'&&Math.floor(T*14)%2?'#ff6b4a':'#8a5a2e';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(bx,y-18);ctx.lineTo(bx+Math.cos(a)*14,y-18+Math.sin(a)*14);ctx.stroke();
  if(e.state==='swingTele')bang(x,y-36);if(e.state==='stun')stars(x,y-34,7)}
-function drawGolem(e){
- const x=Math.round(e.x),y=Math.round(e.y-(e.z||0)),sl=e.state==='sleep'||e.state==='return'||e.state==='wake'&&e.t>.6;shadow(e.x,e.y,13,4);
- const rune=e.state==='stuck'||e.state==='stun'||sl?'#35606a':e.phase===2?'#ff7a3c':'#6ff3ff',raise=e.state==='slamTele'||e.state==='volleyTele',dy=sl?4:0;
- px(x-9,y-8,6,8,C(e,'#5f6168'));px(x+3,y-8,6,8,C(e,'#5f6168'));px(x-12,y-26+dy,24,18,C(e,'#7d7f86'));px(x-12,y-26+dy,24,3,C(e,'#9a9ca3'));px(x+6,y-23+dy,6,15,C(e,'#66686f'));
- px(x-6,y-20+dy,2,8,rune);px(x-2,y-16+dy,6,2,rune);px(x+3,y-22+dy,2,4,rune);px(x-12,y-26+dy,5,2,'#6d8f4e');
- const ay=raise?y-38:sl?y-18:y-24;px(x-19,ay,7,14,C(e,'#6f7178'));px(x+12,ay,7,14,C(e,'#6f7178'));px(x-19,ay+11,7,5,C(e,'#5a5c63'));px(x+12,ay+11,7,5,C(e,'#5a5c63'));
- px(x-6,y-34+dy*2,12,9,C(e,'#8a8c93'));px(x-6,y-34+dy*2,12,2,C(e,'#a3a5ab'));const ec=sl?'#2b2b2b':e.phase===2?'#ff4a2a':'#ffb340';px(x-4,y-30+dy*2,3,2,ec);px(x+1,y-30+dy*2,3,2,ec);
- if(e.state==='stun'||e.state==='stuck')stars(x,y-40,10);if(e.state==='sleep'&&Math.floor(T*1.5)%2){ctx.font='9px "Pixelify Sans",monospace';ctx.fillStyle='#d8ffff';ctx.textAlign='center';ctx.fillText('z',x+12,y-38)}}
 function drawToad(e){
  const x=Math.round(e.x),y=Math.round(e.y-(e.z||0)),sl=e.state==='sleep'||e.state==='return'||e.state==='wake'&&e.t>.6,p2=e.phase===2;shadow(e.x,e.y,17,5);
  const sac=e.state==='tongueTele'||e.state==='spitTele'||e.state==='summonTele'?1-Math.max(0,e.t)/.8:0,body=C(e,'#6f8f3a'),dkc=C(e,'#4f6a2a');
@@ -226,7 +218,7 @@ function render(){
   if(P&&state!=='title')light(P.x,P.y-6,64);for(const l of LIGHTS)light(l[0],l[1],l[2]+Math.sin(T*9+l[0])*2);
   ctx.drawImage(dark,0,0);ctx.globalCompositeOperation='lighter';for(const l of LIGHTS){if(l[2]<50)continue;const X=(l[0]-L)*Sz,Y=(l[1]-Tp)*Sz,R=l[2]*.6*Sz,gr=ctx.createRadialGradient(X,Y,0,X,Y,R);gr.addColorStop(0,`rgba(255,140,50,${.2*dk})`);gr.addColorStop(1,'rgba(255,140,50,0)');ctx.fillStyle=gr;ctx.fillRect(X-R,Y-R,R*2,R*2)}ctx.globalCompositeOperation='source-over'}
  if(weather.rain>.02&&P&&state!=='title'){const n=Math.round(170*weather.rain),w=cv.width,h=cv.height;ctx.strokeStyle=`rgba(200,220,255,${.35+.2*weather.rain})`;ctx.lineWidth=Math.max(1,Sz*.35);ctx.beginPath();for(let i=0;i<n;i++){const x=((i*97.31+T*60*(1+i%3))%w+w)%w,y=((i*57.13*7+T*(520+i%5*40)*Sz/3)%h+h)%h;ctx.moveTo(x,y);ctx.lineTo(x-2*Sz,y+7*Sz)}ctx.stroke()}
- drawGuide(L,Tp,Sz,S);drawVignette();
+ drawGuide(L,Tp,Sz,S);drawVignette();drawCine();
  if(P&&state==='play'){for(const e of enemies){if(e.dead||e.type==='dummy')continue;if(!(e.state==='tele'||e.state==='swingTele'||e.state==='chargeTele'||e.state==='slamTele'||e.state==='tongueTele'||e.state==='spitTele'||e.state==='volleyTele'||e.state==='ambushTele'))continue;
   const gx=(e.x-L)*Sz,gy=(e.y-10-Tp)*Sz,m=26*Math.min(2,S/2);if(gx>0&&gy>0&&gx<cv.width&&gy<cv.height)continue;if(hyp(e.x-P.x,e.y-P.y)>360)continue;
   const cx=cv.width/2,cy=cv.height/2,a=Math.atan2(gy-cy,gx-cx),k=Math.min((cv.width/2-m)/Math.abs(Math.cos(a)||1e-3),(cv.height/2-m)/Math.abs(Math.sin(a)||1e-3)),ax=cx+Math.cos(a)*k,ay=cy+Math.sin(a)*k,u=S*3.5,bl=.6+.4*Math.sin(T*24);

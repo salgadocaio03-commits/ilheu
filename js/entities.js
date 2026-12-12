@@ -155,7 +155,7 @@ function killEnemy(e,heavy){
  wLoot(e);const c=Math.round((ri(d.coin[0],d.coin[1])*(e.elite?2:1)+(e.raid?2:0))*gCoin());if(c>0)drop('concha',e.x,e.y-4,Math.min(c,12)),c>12&&(coinsPending(c-12));if(stats){stats.kills[e.type]=(stats.kills[e.type]||0)+1;const w=curWeapon();stats.wk[w]=(stats.wk[w]||0)+1}
  if(P.lock===e)P.lock=null;xp(curWeapon()==='punho'?'espada':wset(),d.boss?40:e.elite?10:4);
  for(const ct of contracts){if(ct.claimed)continue;if(ct.k==='caca'&&ct.ty===e.type)ct.prog=Math.min(ct.n,ct.prog+1);if(ct.k==='elite'&&e.elite)ct.prog=1}
- const bi=d.boss;if(bi){flags['boss'+bi]=true;setTimeout(()=>{give('trofeu'+bi,1,true);toast(`Você ganhou: <b>${IT['trofeu'+bi].n}</b>. Pendure em casa.`)},2600);shake=10;rumble(.6,1,1);sfx('boom');bossBar(null);setTimeout(()=>toast(`${d.n} caiu! Leve o fragmento até o totem.`),600);save()}}
+ const bi=d.boss;if(bi){bossDown(e);flags['boss'+bi]=true;setTimeout(()=>{give('trofeu'+bi,1,true);toast(`Você ganhou: <b>${IT['trofeu'+bi].n}</b>. Pendure em casa.`)},2600);shake=10;rumble(.6,1,1);sfx('boom');bossBar(null);setTimeout(()=>toast(`${d.n} caiu! Leve o fragmento até o totem.`),600);save()}}
 function coinsPending(n){earn(n)}
 function die(){if(bless('segundoFolego')&&flags.sfDay!==day&&P.state!=='dead'){flags.sfDay=day;P.hp=Math.round(P.maxHp*.3);P.inv=1.6;P.state='idle';ftext(P.x,P.y-30,'Segundo fôlego!','#ffd23f',11);sfx('level');burst(P.x,P.y-10,'#ffd23f',20,90);return}if(stats){const c=P.lastSrc||'?';stats.deaths[c]=(stats.deaths[c]||0)+1}P.hp=0;P.state='dead';deadT=1.3;slow=0;sfx('die');rumble(.5,1,1);P.lock=null;if(P.fish)endFish()}
 function hurtPlayer(dmg,sx,sy,src,o){if(bless('pele'))dmg=Math.round(dmg*.85);
@@ -184,7 +184,7 @@ function spawnGroup(gr){gr.members=(gr.members||[]).filter(m=>!m.dead);const nee
  for(const ty of need){let x=gr.x+rnd(-22,22),y=gr.y+rnd(-16,16);const t=tileAt(x,y);if(ty!=='fly'&&(t<2||t===7&&ty!=='frog')||ty==='eel'&&t>1){x=gr.x;y=gr.y}spawnEnemy(ty,x,y,{grp:gr,zone:gr.zone})}}
 function refillGroups(force){for(const gr of GROUPS){if(!force&&P&&hyp(gr.x-P.x,gr.y-P.y)<380)continue;spawnGroup(gr)}}
 function spawnBosses(){for(const i of JOURNEY){if(flags['boss'+i])continue;const A=ARENA[i],e=spawnEnemy(BOSST[i],A.hx,A.hy,{noElite:1});e.hx=A.hx;e.hy=A.hy;e.state='sleep';e.phase=1;e.tx=0;e.ty=0;e.boss=true;e.alpha=1}}
-function wakeBoss(e){e.state='wake';e.t=1.3;shake=6;rumble(.5,.8,.6);sfx(e.type==='toad'?'croak':'boom');toast(`${EN[e.type].n} desperta!`);bossBar(e)}
+function wakeBoss(e){e.state='wake';e.t=1.3;shake=6;rumble(.5,.8,.6);sfx(e.type==='toad'?'croak':'boom');bossIntro(e);bossBar(e)}
 function bossBar(e){activeBoss=e;if(e){$('boss').hidden=false;$('bossN').textContent=EN[e.type].n}else $('boss').hidden=true}
 function inHome(o){if(!homeSet)return false;const k=Math.floor(o.y/TS)*W+Math.floor(o.x/TS);return homeSet.has(k)}
 const DASH={crab:170,boar:205,shade:155,hermit:150,fly:210,saqa:130};
