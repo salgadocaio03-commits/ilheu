@@ -209,7 +209,7 @@ function goalTarget(a){if(a==='porto')return VIL;if(a==='lot'){const L=VIL.lot;r
 
 /* ----- tique da v0.5: lava, fogo, fim de dia ----- */
 let fires=[];
-function v5Tick(dt){
+function v5Tick(dt){studyTick();
  if(!flags.tipRaft&&!flags.raftPlaced&&!raft&&!(inv.jangada>0)&&(inv.madeira||0)>=14&&(inv.fibra||0)>=8&&state==='play'){flags.tipRaft=1;toast(`Você já tem material para a <b>jangada</b>! Menu ${g('bag')}, aba Fabricar. Depois coloque na água com ${g('use')}.`)}
  if(P&&!P.boat&&P.state!=='dead'&&state==='play'){const t=tileAt(P.x,P.y);if(t===14){P.burnT=(P.burnT||0)-dt;if(P.burnT<=0){P.burnT=.45;const dm=Math.max(2,Math.round(7*(1-armor()*.5)));P.hp-=dm;P.lastSrc='lava';P.lastHurt=T;ftext(P.x,P.y-22,'-'+dm,'#ff8a40',9);burst(P.x,P.y-2,'#ff8a40',5,40);sfx('hurt');if(!flags.tipLava){flags.tipLava=1;toast('Lava queima! Atravesse pelas pontes de pedra escura.')}if(P.hp<=0)die()}}}
  for(const f of fires){f.life-=dt;if(f.life>0&&!f.friendly&&P&&!P.boat&&P.state!=='dead'&&hyp(P.x-f.x,(P.y-f.y)*1.8)<f.r){P.fireT=(P.fireT||0)-dt;if(P.fireT<=0){P.fireT=.5;hurtPlayer(f.dmg||6,f.x,f.y,null,{unb:1,cause:'fogo'})}}}
