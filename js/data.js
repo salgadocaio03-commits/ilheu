@@ -210,7 +210,6 @@ const GOALS=[
  {t:()=>'Monte uma fogueira e cozinhe algo nela',d:()=>flags.cooked||flags.boss1||flags.raftPlaced},
  {t:()=>'Examine os destroços do avião: talvez dê pra aproveitar algo',d:()=>flags.boss1||!!known.jangada},
  {t:()=>`Fabrique a jangada (menu ${g('bag')}, aba Fabricar) e coloque-a na água com ${g('use')}`,d:()=>flags.raftPlaced||flags.boss1},
- {t:()=>'Opcional: leve a jangada até uma ilhota, finque uma Bandeira de base e faça uma cama lá',d:()=>flags.metIara||flags.boss1||(flags.base&&furn.some(f=>f.type==='cama'&&islT[f.ty*W+f.tx]===flags.base))},
  {t:()=>'Navegue a leste até Porto Remendo e fale com a Capitã Iara',d:()=>flags.metIara||flags.boss1,a:'porto'},
  {t:()=>'Siga a trilha ao norte da sua ilha e derrote o Guardião de Pedra',d:()=>flags.boss1,a:1},
  {t:()=>'Leve o fragmento até o totem das ruínas',d:()=>flags.totem1,a:1},

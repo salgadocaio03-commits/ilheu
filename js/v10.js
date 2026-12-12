@@ -263,7 +263,7 @@ function secretTick(dt){secT-=dt;if(secT>0||!P||state!=='play')return;secT=.3;co
  for(const S of SECRETS){if(fs[S.id]||!S.node)continue;if(hyp(S.node.x-P.x,S.node.y-P.y)<40){fs[S.id]=1;secretFound(S);return}}}
 function secretFound(S){const n=S.node;contemplate={n,t:0,cx:n.x,cy:n.y-16};state='contemplate';$('lbox').classList.add('on');$('hud').classList.add('dim');areaTitle(S.n,S.sub);sfx('bell');
  setTimeout(()=>{if(S.w){const[id,r,fx]=S.w;give(id,1,true,mkWeapon(id,r,fx).d)}for(const[id,q]of S.it||[])give(id,q,true);if(S.coins)earn(S.coins);give('nota',1,true);
-  if(S.fer){(flags.myst.fer=flags.myst.fer||{})[S.fer]=1;addClue('c_ferr')}
+  if(S.fer){const m=flags.myst||(flags.myst={});(m.fer=m.fer||{})[S.fer]=1;addClue('c_ferr')}
   toast(`<b style="color:var(--gold)">Lugar secreto:</b> ${S.n}. Você achou ${secPrize(S)} e uma anotação de estudo.`);save()},2200);hudDirty=true;save()}
 function secPrize(S){const o=[];if(S.w)o.push(IT[S.w[0]].n+' '+RAR[S.w[1]].n.toLowerCase());for(const[id,q]of S.it||[])o.push(q+' '+IT[id].n.toLowerCase());if(S.coins)o.push(S.coins+' conchas');return o.join(', ')||'algo'}
 NLAB.segredo=n=>n.sid==='porao'&&flags.secrets&&flags.secrets.porao&&!(flags.myst&&flags.myst.ferEnd)?'Porta de ferro (três fechaduras)':null;

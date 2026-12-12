@@ -4,6 +4,8 @@ async def main():
     async with async_playwright() as p:
         b,pg,errs=await boot(p)
         # colocar quadro e troféu no chão não pode travar (o HUD procurava o nome com o tipo do nó)
+        # v0.10: móveis só na ilhota da base; aqui a ilha inicial faz o papel da base
+        await ev(pg,"flags.base=islAt(startPt.x,startPt.y);0")
         for k,id in enumerate(['pintura1','trofeu1','fogueira']):
             await ev(pg,f"give('{id}',1,true);0")
             for tries in range(16):  # o terreno em volta do início muda a cada jogo: tenta outro lugar se não couber
