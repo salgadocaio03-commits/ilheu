@@ -137,19 +137,19 @@ function damageEnemy(e,dmg,crit,fx,fy,A,label){
  if(e.sub)return;if(e.trans){ftext(e.x,e.y-(EN[e.type].h||20),'Imune','#cfe3e8',8);return}
  if(e.state==='bones'){e.crushed=true;killEnemy(e,true);ftext(e.x,e.y-12,'Esmagado!','#e8e2cc',9);return}
  if(e.type==='dummy'){e.sum=(e.sum||0)+dmg;e.sumN=(e.sumN||0)+1;e.sumT=T}
- e.hp-=dmg;e.flash=.12;if(e.type==='dummy')e.hp=e.max;{const k=Math.atan2(e.y-fy,e.x-fx);camKick.x+=Math.cos(k)*(A&&A.heavy?3:1.6);camKick.y+=Math.sin(k)*(A&&A.heavy?3:1.6)}
+ e.hp-=dmg;e.flash=.12;lastFight=T;if(e.type==='dummy')e.hp=e.max;{const k=Math.atan2(e.y-fy,e.x-fx);camKick.x+=Math.cos(k)*(A&&A.heavy?3:1.6);camKick.y+=Math.sin(k)*(A&&A.heavy?3:1.6)}
  if(!EN[e.type].boss&&e.type!=='dummy'){e.hs=T-e.hsT<1.3?e.hs+1:1;e.hsT=T;const gt=GUARDT[e.type];if(gt&&e.hs>=gt&&e.state!=='stun'&&!e.broken){e.wantGuard=true;e.hs=0}if(MELEE.has(e.type))e.wait=Math.max(e.wait,.8)}const ang=Math.atan2(e.y-fy,e.x-fx),kb=A?A.kb:160,heavy=A&&A.heavy,bossE=EN[e.type].boss;
  const armored=bossE||(!heavy&&((e.type==='boar'&&e.state==='atk')||(e.type==='crab'&&e.state==='atk')||(e.type==='hermit'&&e.state==='atk')||(e.type==='saql'&&e.state==='swing')));const km=bossE?.1:armored?.25:1;
  e.kbx=Math.cos(ang)*kb*km;e.kby=Math.sin(ang)*kb*km;if(!armored&&e.state!=='stun'){e.state='hurt';e.t=heavy?.45:.25;e.z=0}
  if(!bossE){groupAlert(e)}if(bossE&&e.state==='sleep')wakeBoss(e);
  const st=(A?A.stop:.07)*1.3;hitstop=Math.max(hitstop,st+(crit?.05:0));if(A&&(A.heavy||A.spec))ring(e.x,e.y-6,'#fff3b0');shake=Math.max(shake,A?A.shake:3);rumble(.08,.25+(A&&A.mul?A.mul*.15:.3),.5);
- burst(e.x,e.y-6,crit?'#ffd23f':'#ffffff',crit?10:6,90);burst(e.x,e.y-6,EN[e.type].gore,4,60,1);
+ burst(e.x,e.y-6,crit?'#ffd23f':'#ffffff',crit?10:6,90);hitSpark(e.x,e.y-8,ang+1.57+rnd(-.5,.5),crit||heavy);burst(e.x,e.y-6,EN[e.type].gore,4,60,1);
  ftext(e.x+rnd(-4,4),e.y-(EN[e.type].h||18),label||String(dmg),label&&label.startsWith('Resistente')?'#9aa6ad':crit?'#ffd23f':label?'#6ff3ff':'#fff',crit?11:9);sfx('hit',crit);
  if(e.hp<=0)killEnemy(e,heavy);
 }
 function killEnemy(e,heavy){
  if(e.type==='skel'&&!heavy&&!e.crushed){e.state='bones';e.t=5;e.hp=0;e.kbx=e.kby=0;burst(e.x,e.y-6,'#e8e2cc',12,70,1);sfx('clank');if(!flags.tipBones){flags.tipBones=1;toast('O Ossudo desmontou. Bata nos ossos antes que ele se remonte!')}if(P.lock===e)P.lock=null;return}
- e.dead=true;hitstop=Math.max(hitstop,.1);sfx('die');burst(e.x,e.y-6,EN[e.type].gore,18,110,1,.7);burst(e.x,e.y-6,'#fff',8,60);
+ e.dead=true;hitstop=Math.max(hitstop,.1);sfx('die');if(e.type!=='dummy'&&!EN[e.type].boss&&!enemies.some(o=>o!==e&&!o.dead&&o.type!=='dummy'&&o.state!=='sleep'&&hyp(o.x-P.x,o.y-P.y)<220)){slow=Math.max(slow,.32);hitstop=Math.max(hitstop,.14)}burst(e.x,e.y-6,EN[e.type].gore,18,110,1,.7);burst(e.x,e.y-6,'#fff',8,60);
  const d=EN[e.type],dm=e.elite?2:1,lt=[];for(const[id,a,b]of d.drop)lt.push([id,ri(a,b)*dm]);if(e.elite)lt.push([pick(['couro','ferro','osso','pedralua']),ri(1,2)]);if(e.loot)for(const k of e.loot)lt.push([k,1]);const lq=lt.filter(x=>x[1]>0);
  if(!(e.type.startsWith('saq')&&raiderBundle(e,lq)))for(const[id,q]of lq)drop(id,e.x,e.y-4,q);if(bless('vampiro')&&e.type!=='dummy'&&!e.summoned&&!e.clone)P.hp=Math.min(P.maxHp,P.hp+4);
  wLoot(e);const c=Math.round((ri(d.coin[0],d.coin[1])*(e.elite?2:1)+(e.raid?2:0))*gCoin());if(c>0)drop('concha',e.x,e.y-4,Math.min(c,12)),c>12&&(coinsPending(c-12));if(stats){stats.kills[e.type]=(stats.kills[e.type]||0)+1;const w=curWeapon();stats.wk[w]=(stats.wk[w]||0)+1}
@@ -171,7 +171,7 @@ function hurtPlayer(dmg,sx,sy,src,o){if(bless('pele'))dmg=Math.round(dmg*.85);
  if(o.train){if(src)dummyChal(0,src);P.state='hurt';P.t=.15;const k=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(k)*110;P.kby=Math.sin(k)*110;ftext(P.x,P.y-24,'Pego!','#ffcf6e',9);sfx('block');P.inv=.4;return true}
  P.lastSrc=src?src.type:(o.cause||'?');dmg=Math.max(1,Math.round(dmg*(1-armor(src))*gUndead(src)));
  P.hp-=dmg;P.inv=.75;P.lastHurt=T;const a=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(a)*170*gKb();P.kby=Math.sin(a)*170*gKb();P.state='hurt';P.t=.18;P.full=false;
- hitstop=Math.max(hitstop,.08);shake=Math.max(shake,5);rumble(.25,1,.6);sfx('hurt');ftext(P.x,P.y-24,'-'+dmg,'#ff6b4a',10);burst(P.x,P.y-8,'#ff6b4a',8,80);
+ hitstop=Math.max(hitstop,.08);shake=Math.max(shake,5);rumble(.25,1,.6);sfx('hurt');hurtFlash=1;lastFight=T;ftext(P.x,P.y-24,'-'+dmg,'#ff6b4a',10);burst(P.x,P.y-8,'#ff6b4a',8,80);
  const v=$('vig');v.style.opacity=1;setTimeout(()=>v.style.opacity=0,180);
  if(P.hp<=0)die();return true;
 }
@@ -320,8 +320,8 @@ function firstGot(id){const L=LEARN.item[id];if(L)setTimeout(()=>learn(L,'Com '+
  if(id==='ferro'&&!flags.ruteT2)setTimeout(()=>toast('Ferro do brejo! A <b>Rute</b>, no porto, sabe forjar armas de nível 2 com ele.'),1200);
  if((id==='osso'||id==='pedralua')&&!flags.ruteT3&&!flags.got_osso_pl){flags.got_osso_pl=1;setTimeout(()=>toast('Leve osso e pedra-lua até a <b>Rute</b>: dá pra forjar armas de nível 3.'),1200)}}
 function burst(x,y,col,n,spd,gr,life,s){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rnd(spd*.3,spd);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(gr?40:0),g:gr?220:0,life:rnd((life||.4)*.6,life||.4),max:life||.4,col,s:s||(Math.random()<.5?1:2)})}}
-function ftext(x,y,txt,col,size){texts.push({x,y,txt,col:col||'#fff',size:size||9,t:0})}
-function toast(msg){const d=document.createElement('div');d.className='toast panel';d.innerHTML=msg;const box=$('toasts');box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),3300)}
+function ftext(x,y,txt,col,size){const num=/^[-+]?\d+$/.test(String(txt));texts.push({x,y,txt,col:col||'#fff',size:size||9,t:0,vx:num?rnd(-14,14):0,vy:num?-52:-16,g:num?80:0})}
+function toast(msg){const box=$('toasts');for(const o of box.children)if(o.innerHTML===msg)o.remove();const d=document.createElement('div');d.className='toast panel';d.innerHTML=msg;box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),3300)}
 function areaTitle(n,s){const a=$('area');$('areaN').textContent=n;$('areaS').textContent=s||'';a.classList.remove('on');void a.offsetWidth;a.classList.add('on')}
 const hour=()=>(6+dayT*24)%24,isNight=()=>{const h=hour();return h>=19||h<5};
 function darkness(){const h=hour();let d;if(h>=19.5||h<4)d=.74;else if(h<6.5)d=.74*(1-(h-4)/2.5);else if(h<17.5)d=0;else d=.74*(h-17.5)/2;return Math.min(.82,d+weather.rain*.12)}

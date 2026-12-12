@@ -93,6 +93,10 @@ button.main{background:var(--coral);border-color:#ffb19e;color:#2a0d05}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;font-size:15px;margin:10px 0;align-items:center;overflow:auto}
 .ctl .h{color:var(--mute);font-size:12px}
 @media(max-width:700px){#goal{top:auto;bottom:190px}#info{font-size:12px}#bars{width:46vw}#mini{width:110px;height:110px}#minik{bottom:130px}}
+#hotwrap.none{display:none}
+#toasts{top:17%}.toast{font-size:14px}
+#bars,#info,#goal{transition:opacity .8s}
+body.calm #info,body.calm #goal{opacity:.3}body.calm #bars{opacity:.5}
 @media(prefers-reduced-motion:reduce){.toast,#area.on{animation-duration:.01s}}
 
 #buffs{display:flex;gap:4px;flex-wrap:wrap}#buffs:empty{display:none}
@@ -319,7 +323,7 @@ b,strong{font-weight:800}
 <script src="js/render.js?v=0.9.1"></script>
 <script src="js/v66.js?v=0.9.1"></script>
 <script src="js/v7.js?v=0.9.1"></script><script src="js/v8.js?v=0.9.1"></script><script src="js/v9.js?v=0.9.1"></script>
-<script src="js/v10.js?v=0.9.1"></script>
+<script src="js/v10.js?v=0.9.1"></script><script src="js/feel.js?v=0.9.1"></script>
 <script src="js/ui.js?v=0.9.1"></script>
 <script src="js/ui5.js?v=0.9.1"></script>
 <script src="js/ui7.js?v=0.9.1"></script>

@@ -10,7 +10,7 @@ function navAxes(dt){
  return[dv,dh]}
 function updFx(dt){
  for(const p of parts){p.life-=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const k=1-Math.min(1,dt*3);p.vx*=k;if(!p.g)p.vy*=k}parts=parts.filter(p=>p.life>0);if(parts.length>700)parts.splice(0,parts.length-700);
- for(const t of texts){t.t+=dt;t.y-=dt*16}texts=texts.filter(t=>t.t<.9);
+ for(const t of texts){t.t+=dt;t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy+=t.g*dt}texts=texts.filter(t=>t.t<.9);
  for(const s of slashes)s.t+=dt;slashes=slashes.filter(s=>s.t<.6);
  shake=Math.max(0,shake-dt*22)}
 function shadeSpot(){for(let i=0;i<10;i++){const a=Math.random()*6.283,r=rnd(190,260),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,t=tileAt(x,y);if(t<2||t===7||t===10)continue;if(zoneAt(x,y)<1||islAt(x,y)===4)continue;return{x,y}}return null}
@@ -24,7 +24,7 @@ function ambient(dt){
  if(stats){const il=islAt(P.x,P.y);if(il&&!P.boat)stats.isl[il]=(stats.isl[il]||0)+dt}
  if((tick.sch=(tick.sch||0)-dt)<=0){tick.sch=rnd(20,40);schools=schools.filter(c=>T-c.t<150);if(schools.length<3){for(let i=0;i<14;i++){const a=Math.random()*6.283,r=rnd(60,300),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,t=tileAt(x,y);if(t!==1&&t!==7&&!(t===0&&Math.random()<.4))continue;let land=false;for(const[ox,oy]of[[24,0],[-24,0],[0,24],[0,-24],[40,0],[-40,0],[0,40],[0,-40]]){const q=tileAt(x+ox,y+oy);if(q>=2&&q!==7){land=true;break}}if(land){schools.push({x,y,t:T});break}}}}
  if(buffs.regen>0&&P.state!=='dead')P.hp=Math.min(P.maxHp,P.hp+dt);
- updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);v7Tick(dt);v8Tick(dt);
+ updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);v7Tick(dt);v8Tick(dt);feelTick(dt);
  for(const n of shaking){n.shake-=dt;if(n.shake<=0){n.shake=0;shaking.delete(n)}}
  if((tick.amb-=dt)<=0){tick.amb=rnd(3.5,7.5);const il=islAt(P.x,P.y),bio=P.boat||!il?'mar':ISLB[il].bio,pool=AMB[bio]||AMB.mar;if(weather.rain<.6||Math.random()<.3)sfx(pick(pool[isNight()?1:0]))}
  if((tick.mood-=dt)<=0){tick.mood=.5;const il=islAt(P.x,P.y);
