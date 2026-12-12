@@ -61,7 +61,7 @@ function gSpd(){const g=gearPts();let m=1-.04*g.p+.03*g.e;if(P&&!P.boat&&setOn('
 const gRollCost=()=>1+.08*gearPts().p,gRollIF=()=>.02*gearPts().l,gRegen=()=>1+.1*gearPts().l,gHunger=()=>1-.08*gearPts().e,gKb=()=>1-.15*gearPts().p,gKgPlus=()=>5*gearPts().e;
 const UNDEAD=new Set(['skel','shade','wshade']);
 function gBackMul(e){if(!setOn('saq')||e.fa===undefined)return 1;const a=Math.atan2(P.y-e.y,P.x-e.x);return Math.abs(angDiff(e.fa,a))>1.745?1.25:1}
-const gCoin=()=>setOn('cap')?1.2:1,gBoat=()=>(setOn('cap')?1.25:1)*(flags.velag?1.3:1),gLine=()=>setOn('rec')?.8:1,gUndead=src=>src&&UNDEAD.has(src.type)&&setOn('oss')?.8:1;
+const gCoin=()=>setOn('cap')?1.2:1,gBoat=()=>(setOn('cap')?1.25:1)*(flags.velag?1.3:1)*(flags.cascof?1.15:1),gLine=()=>setOn('rec')?.8:1,gUndead=src=>src&&UNDEAD.has(src.type)&&setOn('oss')?.8:1;
 
 /* --- de onde vêm as peças: bancada, Rute, lojas e saque --- */
 RC.push(

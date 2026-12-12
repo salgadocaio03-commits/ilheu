@@ -213,7 +213,7 @@ function v7Tick(dt){for(let i=nodes.length-1;i>=0;i--){const n=nodes[i];if(n.typ
 /* ===== material: mochila + baús a até 80 px (5 tiles) ===== */
 function nearChests(){if(!P)return[];const o=[];for(const n of nodes)if((n.type==='arca'||n.type==='baugrande'||n.type==='baucais'||n.type==='bautr')&&hyp(n.x-P.x,n.y-P.y)<=80){if(n.type==='baucais')o.push(...(dockPages.length?dockPages:[contGrid(n)]));else o.push(contGrid(n))}return o}
 function matCount(id){let n=inv[id]||0;for(const g of nearChests())n+=gCount(g,id);return n}
-function matUse(id,n){if(matCount(id)<n)return false;n-=gRemove(bag,id,n);for(const g of nearChests()){if(n<=0)break;n-=gRemove(g,id,n)}hudDirty=true;return true}
+function matUse(id,n){if(matCount(id)<n)return false;if(isQuest(id)){questItems[id]-=n;hudDirty=true;return true}n-=gRemove(bag,id,n);for(const g of nearChests()){if(n<=0)break;n-=gRemove(g,id,n)}hudDirty=true;return true}
 
 /* ===== mochilas novas: receitas, loja, objetivos ===== */
 RC.push({id:'mochfibra',tab:'ferr',need:{fibra:20,madeira:4},d:'Mochila trançada de fibra: grade 7×5 e +10 kg no limite.'},

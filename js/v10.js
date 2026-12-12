@@ -11,7 +11,7 @@ const ISLETS=[
  {id:27,n:'Ilhota da Gruta',s:'algo brilha lá dentro',kind:'gruta',rx:7,ry:6},
  {id:28,n:'Ilhota sem Nome',s:'nenhum mapa fala dela',kind:'semnome',rx:5,ry:4},
  {id:29,n:'Ilhota do Eremita',s:'uma cabana e fumaça fina',kind:'eremita',rx:7,ry:5}];
-for(const I of ISLETS){I.bio='verde';I.ilhota=1;ISLB[I.id]=I}
+for(const I of ISLETS){I.bio='verde';I.ilhota=1;I.r=I.rx;I.el=I.rx/I.ry;ISLB[I.id]=I}
 function seaFree(cx,cy,rx,ry){const m=9;if(cx-rx-m<3||cy-ry-m<3||cx+rx+m>W-4||cy+ry+m>H-4)return false;
  for(let y=cy-ry-m;y<=cy+ry+m;y+=2)for(let x=cx-rx-m;x<=cx+rx+m;x+=2)if(tiles[y*W+x]!==0)return false;return true}
 function genIslets(sd){const R=mulberry((sd^0x1D07)>>>0),placed=[];
@@ -39,7 +39,7 @@ function carveIslet(I,R){const ph=R()*6.283,w1=.1+R()*.08;I.land=0;
   if(t===3){if(q<.06*veg)add('tree',x,y,R()*3|0);else if(q<.08*veg)add('rock',x,y,R()*2|0);else if(q<.11*veg)add('bush',x,y);else if(q<.15*veg)add('fiber',x,y)}
   else if(t===2&&q<.025)add('pebble',x,y)}}
 function moveRaftOut(){const tx=Math.floor(raft.x/TS),ty=Math.floor(raft.y/TS);for(let r=1;r<40;r++)for(let a=0;a<16;a++){const x=Math.round(tx+Math.cos(a/16*6.283)*r),y=Math.round(ty+Math.sin(a/16*6.283)*r),k=y*W+x;if(tiles[k]===0&&!islT[k]){raft.x=x*TS+8;raft.y=y*TS+8;return}}}
-const _genWorld10=genWorld;genWorld=function(sd){const r=_genWorld10.apply(this,arguments);genIslets(sd);return r};
+const _genWorld10=genWorld;genWorld=function(sd){const r=_genWorld10.apply(this,arguments);genIslets(sd);placeSecrets(sd);placeMyst();return r};
 /* nós das ilhotas */
 Object.assign(ND,{casco:{solid:1,r:6,sh:7,mc:'#6b4a2e'},ninho:{act:'Pegar ovos',r:4,sh:3,regrow:300},cristal:{solid:1,r:5,hp:3,act:'Quebrar cristal',sh:5,mc:'#9fe0ff'},cabana:{solid:1,r:14,sh:16,mc:'#6b4423'}});
 NACT.ninho=n=>{if(n.empty)return;n.empty=true;n.regrowAt=T+ND.ninho.regrow;give('ovo',ri(1,2));if(Math.random()<.25)give('fibra',2);sfx('pick');burst(n.x,n.y-4,'#efe8d4',5,30,1)};
@@ -170,7 +170,7 @@ function defTick(dt){
  for(const t of defs){if(t.type!=='torre'||t.gone)continue;t.cd=(t.cd||0)-dt;if(t.cd>0)continue;
   let best=null,bd=120;for(const e of enemies){if(e.dead||e.type==='dummy'||e.state==='sleep'||e.sub)continue;const d=hyp(e.x-t.x,e.y-t.y);if(d<bd){bd=d;best=e}}
   if(!best){t.cd=.3;continue}const g=contGrid(t);if(!gCount(g,'flecha')){t.cd=2;continue}gRemove(g,'flecha',1);
-  const sx=t.x,sy=t.y-28,a=Math.atan2(best.y-6-sy,best.x-sx),sp=230;projs.push({kind:'arrow',x:sx,y:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:2,dmg:14,friendly:true,life:1,tw:1});sfx('shoot');t.cd=1.2}}
+  const sx=t.x,sy=t.y-28,a=Math.atan2(best.y-6-sy,best.x-sx),sp=230;projs.push({kind:'arrow',x:sx,y:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:2,dmg:flags.torref?20:14,friendly:true,life:1,tw:1});sfx('shoot');t.cd=1.2}}
 function defPower(){let s=0;for(const f of defList()){if(islT[f.ty*W+f.tx]!==flags.base)continue;let p=DEF[f.type].p;if(f.type==='torre'&&gCount(contGrid(f),'flecha')<5)p=1;s+=p*Math.max(.2,f.dh/f.mhp)}return Math.round(s*10)/10}
 function defRest(){for(const f of defList())if(islT[f.ty*W+f.tx]===flags.base)f.dh=Math.min(f.mhp,f.dh+Math.round(f.mhp*.25))}
 const repTxt=r=>Object.entries(r).map(([k,v])=>v+' '+IT[k].n.toLowerCase()).join(', ');
@@ -232,3 +232,95 @@ function raidTick(dt){const r=flags.raid;
  if(r.warned&&onIsl&&r.at-now>20)r.at=now+20;
  if(r.warned){const el=$('raidT'),left=Math.max(0,r.at-now),h=Math.floor(left/HOUR),m=Math.floor(left%HOUR/HOUR*60);el.hidden=false;const tt=`Barcos chegando à base: ${h?h+'h':''}${String(m).padStart(2,'0')}min`;if(el.textContent!==tt)el.textContent=tt}
  if(now>=r.at){$('raidT').hidden=true;if(onIsl)raidLand();else raidResolve()}}
+
+/* ---------- Descoberta: lugares secretos ---------- */
+const SECRETS=[
+ {id:'grutan',isl:1,n:'Gruta atrás das pedras',sub:'o mar ecoa lá dentro',dw:'gruta',w:['sabre','r','frz'],lore:'"Vinte e três marcas na parede. Vinte e três dias esperando um barco. Se alguém ler isto: o barco não vem. Construa o seu."'},
+ {id:'ruinab',isl:2,n:'Ruína do Povo da Maré',sub:'pedras que ainda cantam',dw:'ruina',it:[['pedralua',3]],lore:'"Eles cantavam para a maré subir devagar. Quando pararam de cantar, a água subiu de uma vez."'},
+ {id:'ossario',isl:3,n:'Ossário fundo',sub:'os mortos foram empilhados com cuidado',dw:'ossos',w:['costela','r','blood'],fer:2,lore:'Um bilhete preso num crânio: "O ferreiro desceu aqui buscando ferro dos mortos. Voltou outro."'},
+ {id:'cascor',isl:5,n:'Casco afundado',sub:'a maré baixa mostra o que esconde',dw:'casco',it:[['nacar',4]],coins:60,lore:'"Navio Esperança. Carga: sal, cordas e um baú com o selo de uma bigorna."'},
+ {id:'forjaab',isl:6,n:'Forja abandonada',sub:'o fogo ainda lembra',dw:'forja',w:['cutelo','r','burn'],fer:1,lore:'Um bilhete queimado nas bordas: "Aprendi a forjar no porto, com a mãe da Rute. Prometi voltar. Não voltei."'},
+ {id:'semnome',isl:28,n:'Círculo de pedras',sub:'a ilhota que nenhum mapa conhece',dw:'circulo',it:[['pedralua',2],['obsidiana',2]],lore:'"Aqui o mar fica em silêncio. Até as gaivotas passam longe."'},
+ {id:'porao',isl:4,n:'Porão do farol',sub:'debaixo dos pés do Abel',dw:'porao',coins:40,lore:'Um alçapão sob o farol. Uma porta de ferro com o desenho de uma bigorna, e três fechaduras.'}];
+Object.assign(IT,{nota:{n:'Anotação de estudo',v:10,quest:1,d:'Leve à Mesa de estudo da sua base.'},aventalf:{n:'Avental do Ferreiro',tool:1}});
+ICON.nota=r=>{r(1,1,6,6,'#efe8d4');r(2,2,4,1,'#8a7a5a');r(2,4,3,1,'#8a7a5a');r(6,0,1,3,'#c8553d')};icoMk('nota');
+APC.aventalf={s:'arm',t:4,sty:'p',set:null,n:'Avental do Ferreiro',c:['#3a2a24','#c8553d'],dw:'plain'};
+{const a=APC.aventalf;a.def=+(ADEF[a.t]*ASH[a.s]*ASM[a.sty]).toFixed(3);a.kg=+(AKG[a.sty][a.t]*ASH[a.s]).toFixed(1);ARM.aventalf=a.def;ARMC.aventalf=a.c;IT.aventalf={n:a.n,tool:1};ISZ.aventalf={w:2,h:2,kg:a.kg};
+ ICON.aventalf=r=>{r(1,1,6,6,a.c[0]);r(0,1,1,3,a.c[0]);r(7,1,1,3,a.c[0]);r(2,3,4,4,a.c[1]);r(3,1,2,1,'#8a8c94')};icoMk('aventalf')}
+STUDY.push({id:'cascof',n:'Casco reforçado',t:540,need:{nota:2,madeira:10},flag:'cascof',d:'A jangada aguenta mais e corta a água: navega 15% mais rápido.'},
+ {id:'torref',n:'Besta de torre afiada',t:540,need:{nota:2,lingote:1},flag:'torref',d:'As torres passam a acertar com mais força.'});
+Object.assign(ND,{segredo:{solid:1,r:6,sh:8},andarilho:{solid:1,r:5,sh:5},desertor:{solid:1,r:5,sh:5}});
+let SNODE={};
+function freeTile(tx,ty,ok){const k=ty*W+tx;if(tx<2||ty<2||tx>W-3||ty>H-3||nodeGrid[k])return false;return ok(tiles[k])}
+function placeSecrets(sd){const R=mulberry((sd^0x5EC2)>>>0);SNODE={};
+ for(const S of SECRETS){S.node=null;let tx=0,ty=0,ok=false;
+  if(S.id==='porao'&&VIL&&VIL.farol){const fx=Math.floor(VIL.farol.x/TS),fy=Math.floor(VIL.farol.y/TS);for(let r=2;r<7&&!ok;r++)for(let a=0;a<16&&!ok;a++){tx=fx+Math.round(Math.cos(a/16*6.283)*r);ty=fy+Math.round(Math.sin(a/16*6.283)*r);ok=freeTile(tx,ty,t=>t>=2&&t!==7)&&islT[ty*W+tx]===4}}
+  else{const I=ISLB[S.isl],water=S.id==='cascor';for(let k=0;k<4000&&!ok;k++){const a=R()*6.283,rr=(S.isl>=20?R()*.5:.45+R()*.5)*(I.r||I.rx||10);tx=Math.round(I.cx+Math.cos(a)*rr);ty=Math.round(I.cy+Math.sin(a)*rr*(S.isl>=20?I.ry/I.rx:1/(I.el||1)));
+   if(islT[ty*W+tx]!==S.isl)continue;ok=freeTile(tx,ty,t=>water?t===1:(t>=2&&t!==7&&t!==14&&t!==9&&t!==10));if(ok&&!water)for(let j=-1;j<=1&&ok;j++)for(let i=-1;i<=1&&ok;i++)if(nodeGrid[(ty+j)*W+tx+i]&&ND[nodeGrid[(ty+j)*W+tx+i].type].solid)ok=false}}
+  if(ok){S.node=addNode('segredo',tx,ty,0,{sid:S.id});SNODE[S.id]=S.node}}}
+let secT=0;
+function secretTick(dt){secT-=dt;if(secT>0||!P||state!=='play')return;secT=.3;const fs=flags.secrets||(flags.secrets={});
+ for(const S of SECRETS){if(fs[S.id]||!S.node)continue;if(hyp(S.node.x-P.x,S.node.y-P.y)<40){fs[S.id]=1;secretFound(S);return}}}
+function secretFound(S){const n=S.node;contemplate={n,t:0,cx:n.x,cy:n.y-16};state='contemplate';$('lbox').classList.add('on');$('hud').classList.add('dim');areaTitle(S.n,S.sub);sfx('bell');
+ setTimeout(()=>{if(S.w){const[id,r,fx]=S.w;give(id,1,true,mkWeapon(id,r,fx).d)}for(const[id,q]of S.it||[])give(id,q,true);if(S.coins)earn(S.coins);give('nota',1,true);
+  if(S.fer){(flags.myst.fer=flags.myst.fer||{})[S.fer]=1;addClue('c_ferr')}
+  toast(`<b style="color:var(--gold)">Lugar secreto:</b> ${S.n}. Você achou ${secPrize(S)} e uma anotação de estudo.`);save()},2200);hudDirty=true;save()}
+function secPrize(S){const o=[];if(S.w)o.push(IT[S.w[0]].n+' '+RAR[S.w[1]].n.toLowerCase());for(const[id,q]of S.it||[])o.push(q+' '+IT[id].n.toLowerCase());if(S.coins)o.push(S.coins+' conchas');return o.join(', ')||'algo'}
+NLAB.segredo=n=>n.sid==='porao'&&flags.secrets&&flags.secrets.porao&&!(flags.myst&&flags.myst.ferEnd)?'Porta de ferro (três fechaduras)':null;
+NACT.segredo=n=>{if(n.sid!=='porao')return;const f=(flags.myst&&flags.myst.fer)||{},c=Object.keys(f).length;
+ if(c<3){dialog('Porta de ferro',`Três fechaduras com o desenho de uma bigorna. Você tem <b>${c} de 3</b> bilhetes do Ferreiro. Quem mais o conheceu?`);addClue('c_ferr');return}
+ flags.myst.ferEnd=1;give('aventalf',1,true);give('lingote',3,true);sfx('level');
+ dialog('O Ferreiro Sem Nome','Os três bilhetes contam a mesma história. Ele se chamava <b>Tomé</b>. Aprendeu a forjar aqui no porto, com a mãe da Rute, e foi às Cinzas buscar o metal que nunca esfria. Achou, e o fogo ficou com ele.<br><br>Atrás da porta, pendurado num prego, está o avental dele. Ainda quente.<br><br><span style="color:var(--gold)">Você recebeu o Avental do Ferreiro e 3 lingotes.</span>');save()};
+const SDRAW={
+ gruta:(x,y)=>{pel(x,y-6,12,8,'#4a4c52');pel(x-1,y-8,10,6,'#6e7078');pel(x,y-3,6,4,'#0b0d10');px(x-3,y-11,3,2,'#5f8a3e')},
+ ruina:(x,y)=>{px(x-10,y-16,4,16,'#7a8a7a');px(x-10,y-16,4,2,'#9aaa9a');px(x+6,y-11,4,11,'#7a8a7a');px(x-6,y-4,12,4,'#6a7a6a');px(x-9,y-10,2,2,'#6ff3ff');px(x+7,y-7,2,2,'#6ff3ff')},
+ ossos:(x,y)=>{pel(x,y-3,11,5,'#3a3028');for(const[a,b]of[[-6,-6],[2,-7],[-2,-4],[6,-5]]){px(x+a,y+b,4,3,'#e8e2cc');px(x+a+1,y+b+1,1,1,'#2a1e14')}},
+ casco:(x,y)=>{px(x-12,y-6,24,5,'#4a3020');px(x-12,y-6,24,1,'#6a4a2a');px(x-8,y-12,2,7,'#3a2418');px(x+5,y-9,2,4,'#3a2418');px(x-12,y-2,24,2,'#2a6a8a')},
+ forja:(x,y)=>{px(x-9,y-10,18,10,'#3a3a40');px(x-9,y-10,18,2,'#5a5a62');px(x-4,y-7,8,4,'#2a1e14');px(x-2,y-6,4,2,`rgba(255,${90+40*Math.sin(T*3)|0},30,1)`);px(x+4,y-18,4,8,'#2a2a30')},
+ circulo:(x,y)=>{for(let i=0;i<7;i++){const a=i/7*6.283;px(Math.round(x+Math.cos(a)*11)-1,Math.round(y-4+Math.sin(a)*6)-7,3,7,'#8a8c94');px(Math.round(x+Math.cos(a)*11)-1,Math.round(y-4+Math.sin(a)*6)-7,3,1,'#b0b2b8')}px(x-1,y-5,2,2,'#d8ffff')},
+ porao:(x,y)=>{px(x-6,y-6,12,8,'#5a3a1c');px(x-6,y-6,12,1,'#7a5030');px(x-6,y-2,12,1,'#3a2418');px(x+3,y-4,2,2,'#c8c8d0')}};
+DN.segredo=n=>{const S=SECRETS.find(s=>s.id===n.sid);if(!S)return true;const x=Math.round(n.x),y=Math.round(n.y);if(S.dw!=='casco'&&S.dw!=='porao')shadow(x,y,10,3);SDRAW[S.dw](x,y);return true};
+
+/* ---------- pistas no Diário ---------- */
+const CLUES={
+ c_grutan:{t:'O vento sai de dentro das pedras, em algum canto da Ilha do Naufrágio.',reg:'Ilha do Naufrágio',ok:()=>flags.secrets&&flags.secrets.grutan},
+ c_ruinab:{t:'No Brejo, pedras que cantam quando ninguém está olhando.',reg:'Brejo das Lamúrias',ok:()=>flags.secrets&&flags.secrets.ruinab},
+ c_ossario:{t:'Os mortos da Ilha dos Ossos foram empilhados num buraco fundo. Alguém cuidou deles.',reg:'Ilha dos Ossos',ok:()=>flags.secrets&&flags.secrets.ossario},
+ c_cascor:{t:'Na maré baixa do Recife, aparece um casco de navio.',reg:'Recife das Gaivotas',ok:()=>flags.secrets&&flags.secrets.cascor},
+ c_forjaab:{t:'Tem uma forja velha nas Cinzas, longe do covil.',reg:'Ilha das Cinzas',ok:()=>flags.secrets&&flags.secrets.forjaab},
+ c_semnome:{t:'Uma ilhota que nenhum mapa conhece. Os pescadores desviam dela.',reg:'mar aberto',ok:()=>flags.secrets&&flags.secrets.semnome},
+ c_porao:{t:'O Abel nunca deixa ninguém descer no porão do farol.',reg:'Porto Remendo',ok:()=>flags.secrets&&flags.secrets.porao},
+ c_andar:{t:'Um homem de capa anda pelas ilhas e nunca dorme no mesmo lugar. Ele sabe coisas.',reg:'várias ilhas',ok:()=>flags.myst&&flags.myst.and>=4},
+ c_desert:{t:'Fumaça fina numa ilhota com uma cabana. Alguém mora lá sozinho.',reg:'Ilhota do Eremita',ok:()=>flags.myst&&flags.myst.des},
+ c_ferr:{t:'O Ferreiro das Cinzas tinha um nome. Três bilhetes contam a história dele.',reg:'Cinzas, Ossos e Porto',ok:()=>flags.myst&&flags.myst.ferEnd}};
+function addClue(id){const c=flags.clues||(flags.clues={});if(c[id]||!CLUES[id])return;c[id]=1;setTimeout(()=>toast('<b style="color:var(--gold)">Nova pista</b> no Diário'),400)}
+RUM.push({clue:'c_grutan',t:'Na Ilha do Naufrágio tem pedra que assobia. Meu tio jura que é o vento saindo de dentro.'},{clue:'c_ruinab',t:'No Brejo tem umas pedras que cantam. Eu não volto lá.'},
+ {clue:'c_cascor',t:'Quando a maré baixa no Recife, aparece um navio inteiro debaixo da água.'},{clue:'c_semnome',t:'Tem uma ilhota que não está em mapa nenhum. Os pescadores desviam dela sem saber por quê.'},
+ {clue:'c_andar',t:'Ontem vi o homem da capa de novo. Ele aparece numa ilha diferente a cada dois dias.'},{clue:'c_desert',t:'Um saqueador fugiu do bando e foi morar numa ilhota com uma cabana. Dizem que não é mau.'},
+ {clue:'c_porao',t:'O Abel guarda alguma coisa no porão do farol. Nunca deixa ninguém descer.'});
+
+/* ---------- mistérios: o Andarilho e o Desertor ---------- */
+const ANDP={skin:'#c89a70',hair:'#8a8a8a',top:'#4a4a3a',top2:'#6a6a50',pants:'#3a3428',boots:'#2a2420',hs:'long',beard:'#9a9a9a',beardS:1,hood:'#3a3a2a',coat:'#4a4a3a',ts:'vest',eye:'#1d1410'};
+const DESP={skin:'#b8845a',hair:'#2a1e14',top:'#5a2a24',top2:'#a83a2a',pants:'#2a2420',boots:'#3a2a1c',hs:'messy',beard:'#2a1e14',beardS:3,scarf:'#a83a2a',eye:'#1d1410'};
+const AND_T=['Você é o do hidroavião. O mar fala de você. Ele fala de todos que chegam... e de quase ninguém que sai.',
+ 'Antes do porto, havia o Povo da Maré. Cantavam para a água. Procure as pedras deles no Brejo: ainda lembram a música.',
+ 'Os mortos da Ilha dos Ossos não são do Povo da Maré. São de quem veio depois, buscando ferro. O Vigia guarda os dois.',
+ 'Eu? Só ando. Quem fica parado, o mar leva. Tome isto, eu não preciso mais.'];
+const AND_CL=['c_andar','c_ruinab','c_ossario','c_forjaab'];
+let andN=null;
+function andSpots(){const o=[];for(const id of[1,2,3,5,6]){const I=ISLB[id];for(let k=0;k<200;k++){const a=k*2.4,r=3+k*.08,tx=Math.round(I.cx+Math.cos(a)*r),ty=Math.round(I.cy+Math.sin(a)*r);if(islT[ty*W+tx]===id&&freeTile(tx,ty,t=>t===3||t===2||t===8||t===13||t===5)){o.push([tx,ty]);break}}}return o}
+let AND_S=[];
+function andTick(){if(!AND_S.length)return;const i=Math.floor(day/2)%AND_S.length,[tx,ty]=AND_S[i];if(andN&&andN.tx===tx&&andN.ty===ty&&!andN.gone)return;if(andN)removeNode(andN);andN=addNode('andarilho',tx,ty,0,{})}
+function placeMyst(){andN=null;AND_S=andSpots();andTick();const I=ISLB[29];if(I&&I.cx!=null){const d=I.door?{x:I.door.x/TS|0,y:I.door.y/TS|0}:{x:I.cx,y:I.cy};for(let r=1;r<5;r++)for(let a=0;a<8;a++){const tx=d.x+Math.round(Math.cos(a/8*6.283)*r),ty=d.y+1+Math.round(Math.sin(a/8*6.283)*r);if(islT[ty*W+tx]===29&&freeTile(tx,ty,t=>t>=2&&t!==7)){addNode('desertor',tx,ty,0,{});return}}}}
+NLAB.andarilho=()=>'Falar com o andarilho';
+NACT.andarilho=()=>{const m=flags.myst||(flags.myst={}),k=m.and||0;if(m.andDay===day&&k>0){dialog('Andarilho','Amanhã eu já estou em outro lugar. Me procure.');return}
+ const i=Math.min(k,3);m.and=Math.min(4,k+1);m.andDay=day;addClue(AND_CL[i]);if(m.and===4&&!m.andGift){m.andGift=1;give('nota',2,true);earn(50)}dialog('Andarilho',AND_T[i]+(i===3?'<br><br><span style="color:var(--gold)">Ele te deu 2 anotações de estudo e 50 conchas.</span>':''));save()};
+DN.andarilho=n=>{shadow(n.x,n.y,5,2);drawHuman(Math.round(n.x),Math.round(n.y),ANDP,'d',Math.sin(T*1.5)*.3,{});return true};
+DN.desertor=n=>{shadow(n.x,n.y,5,2);drawHuman(Math.round(n.x),Math.round(n.y),DESP,dirOf(P.x-n.x,P.y-n.y),0,{});return true};
+SHOPS.desertor={n:'O Desertor',buy:[['bandana',20],['gibao',45],['calcalona',30],['botacouro',40],['flecha',2],['bandagem',8]]};
+function desShop(){openScr('shop',{shop:'desertor',tab:0})}
+NLAB.desertor=()=>'Falar com o desertor';
+NACT.desertor=()=>{const m=flags.myst||(flags.myst={});const first=!m.des;m.des=1;
+ const ch=[{t:'Ver o que ele vende',f:desShop},{t:'Perguntar sobre o Ferreiro',f:()=>{const f=m.fer||(m.fer={});if(f[3]){dialog('Desertor','Já te contei o que sei. Os outros bilhetes estão nas Cinzas e nos Ossos.');return}f[3]=1;addClue('c_ferr');addClue('c_forjaab');addClue('c_porao');sfx('page');
+  dialog('Desertor','O chefe do meu bando guardava isto. Um bilhete do Ferreiro: <i>"Se eu não voltar, a chave é a minha história. Três pedaços: o fogo, os mortos e o farol."</i><br><br><span style="color:var(--gold)">Bilhete do Ferreiro (3 de 3) anotado no Diário.</span>');save()}},{t:'Até mais',f:()=>{}}];
+ dialog('Desertor',first?'Calma! Não estou mais com eles. Larguei o bando faz um ano. Eles atacam quem tem o que perder... se você tem uma base, cuide dos muros.<br><br>Tenho umas roupas do bando. Vendo barato.':'De volta? Fique à vontade.',ch);save()};
