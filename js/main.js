@@ -14,7 +14,8 @@ function updFx(dt){
  for(const s of slashes)s.t+=dt;slashes=slashes.filter(s=>s.t<.6);
  shake=Math.max(0,shake-dt*22)}
 function shadeSpot(){for(let i=0;i<10;i++){const a=Math.random()*6.283,r=rnd(190,260),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,t=tileAt(x,y);if(t<2||t===7||t===10)continue;if(zoneAt(x,y)<1||islAt(x,y)===4)continue;return{x,y}}return null}
-const AMB={verde:[['chirp','chirp','wind'],['cricket','cricket','wind']],porto:[['gull','wave','bell','chirp'],['cricket','wave']],brejo:[['frogA','frogA','wind'],['frogA','cricket','cricket']],ossos:[['wind','wind','gull'],['wind','cricket']],mar:[['wave','wave','gull'],['wave','wave']]};
+const AMB={verde:[['chirp','chirp','wind'],['cricket','cricket','wind']],porto:[['gull','wave','bell','chirp','hammer','creak'],['cricket','wave']],brejo:[['frogA','frogA','wind'],['frogA','cricket','cricket']],ossos:[['wind','wind','gull'],['wind','cricket']],mar:[['wave','wave','gull'],['wave','wave']],
+ recife:[['gull','wave','drip','gull'],['wave','drip','cricket']],cinzas:[['crackle','crackle','rumble','hiss'],['crackle','hiss','rumble']]};
 /* o que corre mesmo durante a contemplação: tempo, clima, fauna, música */
 function ambient(dt){
  T+=dt;playTime+=dt;dayT+=dt/DAY;if(dayT>=1){dayT-=1;newDay();toast(`Amanhece o dia ${day}`)}
@@ -26,9 +27,9 @@ function ambient(dt){
  if(buffs.regen>0&&P.state!=='dead')P.hp=Math.min(P.maxHp,P.hp+dt);
  updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);v7Tick(dt);v8Tick(dt);feelTick(dt);defTick(dt);raidTick(dt);secretTick(dt);
  for(const n of shaking){n.shake-=dt;if(n.shake<=0){n.shake=0;shaking.delete(n)}}
- if((tick.amb-=dt)<=0){tick.amb=rnd(3.5,7.5);const il=islAt(P.x,P.y),bio=P.boat||!il?'mar':ISLB[il].bio,pool=AMB[bio]||AMB.mar;if(weather.rain<.6||Math.random()<.3)sfx(pick(pool[isNight()?1:0]))}
+ if((tick.amb-=dt)<=0){tick.amb=rnd(3.5,7.5);const il=islAt(P.x,P.y),bio=P.boat||!il?'mar':ISLB[il].bio,pool=AMB[bio]||AMB.mar;if(weather.rain<.6||Math.random()<.3)ambSfx(pick(pool[isNight()?1:0]))}
  if((tick.mood-=dt)<=0){tick.mood=.5;const il=islAt(P.x,P.y);
-  MU.want=state==='contemplate'?'mirante':activeBoss&&!activeBoss.dead?'chefe':combatT>0?'combate':P.boat||!il?'mar':il===4?'porto':isNight()?'noite':ISLB[il].bio}}
+  MU.want=state==='contemplate'?'mirante':activeBoss&&!activeBoss.dead?bossMood(activeBoss):combatT>0?'combate':P.boat||!il?'mar':il===4?'porto':isNight()?'noite':ISLB[il].bio}}
 function update(dt){
  ambient(dt);
  updPlayer(dt);
@@ -104,7 +105,7 @@ function frame(now){
  else if(state==='help'){if(I.p.ok||I.p.back||I.p.help)closeHelp()}
  else if(state==='dead'){updFx(rdt);if(I.p.ok)respawn()}
  else updFx(rdt);
- musicTick();
+ musicTick();somTick(rdt);
  render();hud();requestAnimationFrame(frame);
 }
 addEventListener('keydown',e=>{if(e.code==='Enter')e.preventDefault()},true);
