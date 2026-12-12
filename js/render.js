@@ -107,7 +107,7 @@ function drawEnemy(e){
  else if(e.type==='skel')drawSkel(e,x,y,tele);
  else if(e.type==='saq'||e.type==='saqa'||e.type==='saql')drawSaq(e,x,y,tele);
  else if(e.type==='dummy')drawDummy(e);
- else if(e.type==='golem')drawGolem(e);else if(e.type==='toad')drawToad(e);else if(e.type==='warden')drawWarden(e);else if(DRAW[e.type])DRAW[e.type](e,x,y,tele);
+ else if(e.type==='golem')drawGolem(e);else if(e.type==='toad')drawToad(e);else if(e.type==='warden'){ctx.save();ctx.translate(e.x,e.y);ctx.scale(1.4,1.4);ctx.translate(-e.x,-e.y);drawWarden(e);ctx.restore()}else if(DRAW[e.type])DRAW[e.type](e,x,y,tele);
  if(e.state==='guard'&&e.type!=='hermit'&&e.type!=='saq'&&e.type!=='saqa'&&e.type!=='saql'){ctx.strokeStyle='rgba(255,170,150,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y-6,11,e.fa-.9,e.fa+.9);ctx.stroke()}
  if(e.state==='stun'&&!EN[e.type].boss)stars(x,y-20,7);
  if(e.broken){const b=.5+.5*Math.sin(T*14);ctx.strokeStyle=`rgba(255,220,120,${.5+.4*b})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,e.r+6+b*2,(e.r+6)/2.4,0,0,6.283);ctx.stroke()}

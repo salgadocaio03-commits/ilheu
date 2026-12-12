@@ -115,7 +115,7 @@ const DRAW={
   if(sub||st==='burstTele'){const q=st==='burstTele'?1-e.t/.65:.4;ctx.strokeStyle=`rgba(220,245,255,${.3+.5*q})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(x,y,20+q*18,(20+q*18)*.45,0,0,6.283);ctx.stroke()}
   if(e.wave){ctx.strokeStyle='rgba(159,255,224,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(e.wx,e.wy,e.wave.r,e.wave.r/1.4,0,0,6.283);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1;ctx.stroke()}
   if(st==='tailTele'||st==='dashTele')bang(x,y-30);if(st==='stuck')stars(x,y-26,10);LIGHTS.push([x,y-6,40])},
- ferreiro(e,x,y,tele){const st=e.state;shadow(x,y,11,4);ctx.save();ctx.translate(x,y);ctx.scale(1.55,1.55);ctx.translate(-x,-y);const yy=y-(e.z||0)/1.55;drawHuman(x,yy,FERP,dirOf(P.x-e.x,P.y-e.y),st==='idle'?Math.sin(T*8):0,{flash:e.flash>0});
+ ferreiro(e,x,y,tele){const st=e.state;shadow(x,y,14,5);ctx.save();ctx.translate(x,y);ctx.scale(1.9,1.9);ctx.translate(-x,-y);const yy=y-(e.z||0)/1.9;drawHuman(x,yy,FERP,dirOf(P.x-e.x,P.y-e.y),st==='idle'?Math.sin(T*8):0,{flash:e.flash>0});
   const base=Math.atan2(e.dir.y,e.dir.x),side=e.si%2?-1:1;let a;if(st==='swingTele')a=base-side*1.6;else if(st==='swing')a=base-side*1.6+side*3.2*(1-Math.max(0,e.t)/.16);else if(st==='sweep')a=T*30;else if(st==='leapTele'||st==='leapJump')a=-1.57;else a=-.9;
   const hx=x,hy=yy-9,L=13,hot=e.hot,hc=hot?(Math.floor(T*10)%2?'#ffd23f':'#ff6a2a'):'#3a3a40';ctx.strokeStyle='#4a2f1b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(hx+Math.cos(a)*L,hy+Math.sin(a)*L);ctx.stroke();
   const tx=hx+Math.cos(a)*L,ty=hy+Math.sin(a)*L;ctx.fillStyle=hc;ctx.fillRect(Math.round(tx-3),Math.round(ty-3),6,6);ctx.fillStyle='#7d848c';ctx.fillRect(Math.round(tx-3),Math.round(ty-3),6,1);ctx.restore();
