@@ -54,7 +54,7 @@ DN.cabana=n=>{const x=Math.round(n.x),y=Math.round(n.y);shadow(x,y+2,22,5);px(x-
 const TRAVEL=new Set(['fogueira','acamp','armadilha','covo','jangada']);
 function buildOk(id,tx,ty){if(TRAVEL.has(id))return true;const il=islT[ty*W+tx];if(id==='bandeira')return !!(ISLB[il]&&ISLB[il].kind==='base');return !!flags.base&&il===flags.base}
 function buildMsg(id){if(id==='bandeira')return 'A bandeira vai numa ilhota de base';return flags.base?'Só na sua ilhota ('+ISLB[flags.base].n+')':'Finque uma Bandeira de base numa ilhota'}
-function onBuilt(id,n){if(id!=='bandeira')return;const il=islT[n.ty*W+n.tx],old=flags.base;
+function onBuilt(id,n){if(DEF[id])defInit(n);if(id!=='bandeira')return;const il=islT[n.ty*W+n.tx],old=flags.base;
  if(old&&old!==il){for(const f of furn.filter(f=>f.type==='bandeira'&&islT[f.ty*W+f.tx]===old)){removeNode(f);furn.splice(furn.indexOf(f),1)}give('bandeira',1);if(typeof raidCancel==='function')raidCancel()}
  flags.base=il;learn(BASE_LEARN.filter(i=>!known[i]),'Coisas que só se fazem na base');hudDirty=true;save();toast(old&&old!==il?`A base mudou para a <b>${ISLB[il].n}</b>. A bandeira antiga voltou para a mochila.`:`<b>${ISLB[il].n}</b> agora é a sua base. Estações, defesas e móveis só se constroem aqui.`);sfx('level')}
 IT.bandeira={n:'Bandeira de base',place:1,d:'Finque numa ilhota de base: ela vira sua ilha.'};
@@ -124,3 +124,68 @@ function studyStart(id){const S=STUDY.find(s=>s.id===id);if(!S||flags.study||(fl
  for(const k in S.need)if(matCount(k)<S.need[k])return false;for(const k in S.need)matUse(k,S.need[k]);flags.study={id,end:gameNow()+S.t};hudDirty=true;sfx('page');save();return true}
 function studyTick(){const s=flags.study;if(!s||gameNow()<s.end)return;const S=STUDY.find(q=>q.id===s.id);flags.study=null;(flags.studied=flags.studied||{})[s.id]=1;
  if(S.flag)flags[S.flag]=1;if(S.opens&&S.opens.length)learn(S.opens.filter(i=>IT[i]),'Estudo na Mesa de estudo');toast(`<b style="color:var(--gold)">Estudo concluído:</b> ${S.n}`);sfx('level');save()}
+
+/* ---------- defesas da base ---------- */
+const DEF={murom:{hp:120,p:1,rep:{madeira:2}},murop:{hp:360,p:3,rep:{pedra:2,rebite:1}},portao:{hp:200,p:2,rep:{madeira:3}},estaca:{hp:80,p:1,rep:{madeira:1}},
+ redecap:{hp:60,p:1,rep:{fibra:2}},torre:{hp:220,p:4,rep:{madeira:3}},sino:{hp:80,p:1,rep:{ferro:1}}};
+Object.assign(IT,{murom:{n:'Muro de madeira',place:1},murop:{n:'Muro de pedra',place:1},portao:{n:'Portão',place:1},estaca:{n:'Estacas',place:1},redecap:{n:'Rede de captura',place:1},
+ torre:{n:'Torre com besta',place:1},sino:{n:'Sino de alerta',place:1},bautr:{n:'Baú trancado',place:1}});
+Object.assign(ICON,{
+ murom:r=>{for(let i=0;i<4;i++){r(i*2,2,2,6,i%2?'#7a5030':'#8a6038');r(i*2,1,1,1,'#a8803a')}r(0,5,8,1,'#5a3a1c')},
+ murop:r=>{r(0,2,8,6,'#6e7078');r(0,2,8,1,'#a7a9b0');r(3,2,1,3,'#4a4c52');r(0,5,8,1,'#4a4c52');r(5,5,1,3,'#4a4c52')},
+ portao:r=>{r(0,1,8,7,'#8a6038');r(0,3,8,1,'#3a3a40');r(0,6,8,1,'#3a3a40');r(3,1,2,7,'#6b4423');r(5,4,1,1,'#ffd23f')},
+ estaca:r=>{r(1,3,1,5,'#8a6038');r(1,2,1,1,'#efe8d4');r(4,2,1,6,'#8a6038');r(4,1,1,1,'#efe8d4');r(6,4,1,4,'#8a6038');r(6,3,1,1,'#efe8d4')},
+ redecap:r=>{for(let i=0;i<8;i+=2){r(i,1,1,7,'#c8b080');r(0,i+1,8,1,'#c8b080')}},
+ torre:r=>{r(2,3,1,5,'#6b4423');r(5,3,1,5,'#6b4423');r(1,1,6,2,'#8a6038');r(1,0,6,1,'#a8803a');r(3,4,2,1,'#6b4423');r(6,1,2,1,'#3a3a40')},
+ sino:r=>{r(1,0,6,1,'#6b4423');r(1,0,1,8,'#6b4423');r(6,0,1,8,'#6b4423');r(3,2,2,3,'#d8b060');r(2,4,4,1,'#c8a040');r(3,5,2,1,'#8a6a2a')},
+ bautr:r=>{r(0,2,8,6,'#7a5030');r(0,2,8,1,'#a8803a');r(0,4,8,1,'#3a3a40');r(3,4,2,2,'#c8c8d0');r(3,5,2,1,'#3a3a40')}});
+icoMk('murom','murop','portao','estaca','redecap','torre','sino','bautr');
+Object.assign(ISZ,{murom:{kg:4},murop:{kg:8},portao:{kg:5},estaca:{kg:2},redecap:{kg:1},torre:{kg:12},sino:{kg:3},bautr:{kg:6}});
+Object.assign(ND,{murom:{solid:1,r:7,sh:8,fur:1,mc:'#8a6038'},murop:{solid:1,r:7,sh:8,fur:1,mc:'#8a8c94'},portao:{door:1,r:7,sh:8,fur:1,mc:'#6b4423'},
+ estaca:{r:4,sh:4,fur:1,mc:'#efe8d4'},redecap:{r:4,sh:3,fur:1,mc:'#c8b080'},torre:{solid:1,r:7,sh:8,fur:1,mc:'#6b4423'},sino:{solid:1,r:4,sh:5,fur:1,mc:'#d8b060'},bautr:{solid:1,r:6,sh:6,fur:1,mc:'#c8c8d0'}});
+CONT.torre=[3,2];CONT.bautr=[8,6];
+RC.push(
+ {id:'murom',tab:'base',need:{madeira:6},d:'Bloqueia o caminho dos bandidos. Eles param para quebrar.'},
+ {id:'portao',tab:'base',need:{madeira:8,ferro:1},d:'Você passa, bandido não.'},
+ {id:'estaca',tab:'base',need:{madeira:4},d:'Fere quem pisa. Ponha na frente dos muros.'},
+ {id:'redecap',tab:'base',need:{fibra:6},d:'Prende o bandido por 3 segundos.'},
+ {id:'sino',tab:'base',need:{ferro:2,madeira:3},d:'Toca quando vêm barcos e avisa mais cedo. Conta como defesa.'},
+ {id:'murop',tab:'base',need:{pedra:6,rebite:1},d:'Três vezes mais forte que o de madeira.'},
+ {id:'torre',tab:'base',need:{madeira:10,lingote:2},d:'Atira sozinha nos inimigos a até 7 casas. Ponha flechas no baú dela.'},
+ {id:'bautr',tab:'base',need:{lingote:1,madeira:6},d:'Nenhum bandido consegue abrir. Guarde aqui o que não pode perder.'});
+BASE_LEARN.push('murom','portao','estaca','redecap','sino');
+const isDef=n=>n&&DEF[n.type];
+function defInit(n){if(n.dh==null)n.dh=DEF[n.type].hp;n.mhp=DEF[n.type].hp}
+function defList(){const o=[];for(const f of furn)if(DEF[f.type]){defInit(f);o.push(f)}return o}
+function defBreak(n){burst(n.x,n.y-8,ND[n.type].mc,16,90,1);sfx('boom');shake=Math.max(shake,4);if(n.grid)for(const it of n.grid.items.splice(0))drop(it.id,n.x,n.y-4,it.n);removeNode(n);furn.splice(furn.indexOf(n),1);
+ if(islT[n.ty*W+n.tx]===flags.base&&hyp(n.x-P.x,n.y-P.y)<400)toast(`Os bandidos derrubaram: <b>${IT[n.type].n}</b>`)}
+function defHit(n,d){n.dh-=d;n.shake=.2;shaking.add(n);burst(n.x,n.y-8,ND[n.type].mc,4,50,1);sfx('chop');if(n.dh<=0)defBreak(n)}
+function defTick(dt){
+ const defs=defList();if(!defs.length)return;
+ for(const e of enemies){if(e.dead||EN[e.type].boss||flyer(e)||e.type==='dummy')continue;
+  const k=Math.floor(e.y/TS)*W+Math.floor(e.x/TS),un=nodeGrid[k];
+  if(un&&un.type==='estaca'){e.spT=(e.spT||0)-dt;if(e.spT<=0){e.spT=.8;damageEnemy(e,flags.estaca2?10:5,false,e.x,e.y+4,{kb:40,stop:.02,shake:1});defHit(un,2)}}
+  if(un&&un.type==='redecap'&&!(e.netCd>T)){e.state='stuck';e.t=3;e.netCd=T+8;e.kbx=e.kby=0;ftext(e.x,e.y-20,'Preso!','#ffd23f',9);defHit(un,20)}
+  if(e.raid){e.wT=(e.wT||0)-dt;if(e.wT<=0){let hit=null;nodesNear(e.x,e.y,1,n=>{if(hit||!isDef(n)||!(ND[n.type].solid||ND[n.type].door))return;if(hyp(n.x-e.x,n.y-3-e.y)<ND[n.type].r+e.r+3)hit=n});if(hit){e.wT=1.1;defHit(hit,EN[e.type].dmg||10)}}}}
+ for(const t of defs){if(t.type!=='torre'||t.gone)continue;t.cd=(t.cd||0)-dt;if(t.cd>0)continue;
+  let best=null,bd=120;for(const e of enemies){if(e.dead||e.type==='dummy'||e.state==='sleep'||e.sub)continue;const d=hyp(e.x-t.x,e.y-t.y);if(d<bd){bd=d;best=e}}
+  if(!best){t.cd=.3;continue}const g=contGrid(t);if(!gCount(g,'flecha')){t.cd=2;continue}gRemove(g,'flecha',1);
+  const sx=t.x,sy=t.y-28,a=Math.atan2(best.y-6-sy,best.x-sx),sp=230;projs.push({kind:'arrow',x:sx,y:sy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:2,dmg:14,friendly:true,life:1,tw:1});sfx('shoot');t.cd=1.2}}
+function defPower(){let s=0;for(const f of defList()){if(islT[f.ty*W+f.tx]!==flags.base)continue;let p=DEF[f.type].p;if(f.type==='torre'&&gCount(contGrid(f),'flecha')<5)p=1;s+=p*Math.max(.2,f.dh/f.mhp)}return Math.round(s*10)/10}
+function defRest(){for(const f of defList())if(islT[f.ty*W+f.tx]===flags.base)f.dh=Math.min(f.mhp,f.dh+Math.round(f.mhp*.25))}
+const repTxt=r=>Object.entries(r).map(([k,v])=>v+' '+IT[k].n.toLowerCase()).join(', ');
+function defRepair(n){const r=DEF[n.type].rep;for(const k in r)if(matCount(k)<r[k]){sfx('deny');toast('Para consertar: '+repTxt(r));return false}for(const k in r)matUse(k,r[k]);n.dh=n.mhp;sfx('place');burst(n.x,n.y-8,'#ffd23f',8,50);save();return true}
+for(const k in DEF){NLAB[k]=n=>{defInit(n);return n.dh<n.mhp?`Consertar (${Math.ceil(n.dh)}/${n.mhp}) · ${repTxt(DEF[k].rep)}`:k==='torre'?'Flechas da torre':k==='sino'?'Tocar o sino':null};
+ NACT[k]=n=>{defInit(n);if(n.dh<n.mhp){defRepair(n);return}if(k==='torre')openScr('chest',{node:n});else if(k==='sino'){sfx('bell');toast('Blém! O sino ecoa pela ilhota.')}}}
+NLAB.bautr=()=>'Abrir baú trancado';NACT.bautr=n=>openScr('chest',{node:n});
+/* desenhos: com rachadura e barrinha de vida quando feridos */
+function defBar(n,h){if(n.dh==null||n.dh>=n.mhp)return;if(n.dh<n.mhp*.5){px(n.x-3,n.y-h+4,1,4,'#2a1e14');px(n.x-2,n.y-h+7,2,1,'#2a1e14')}if(hyp(n.x-P.x,n.y-P.y)<70){px(n.x-7,n.y-h-4,14,2,'#2a1e14');px(n.x-7,n.y-h-4,Math.round(14*n.dh/n.mhp),2,n.dh<n.mhp*.35?'#e05a3a':'#7ad03a')}}
+DN.murom=n=>{const x=Math.round(n.x)-8,y=Math.round(n.y);shadow(n.x,n.y,8,2.5);for(let i=0;i<4;i++){const h=17+(i%2)*2;px(x+i*4,y-h,4,h,i%2?'#7a5030':'#8a6038');px(x+i*4,y-h,1,h,'#a8803a');px(x+i*4+1,y-h-2,2,2,'#8a6038')}px(x,y-12,16,2,'#5a3a1c');px(x,y-5,16,2,'#5a3a1c');defBar(n,20);return true};
+DN.murop=n=>{const x=Math.round(n.x)-8,y=Math.round(n.y);shadow(n.x,n.y,9,2.5);px(x,y-18,16,18,'#6e7078');px(x,y-18,16,2,'#a7a9b0');for(const[a,b,c]of[[0,-12,16],[0,-6,16]])px(x+a,y+b,c,1,'#4a4c52');px(x+7,y-18,1,6,'#4a4c52');px(x+3,y-12,1,6,'#4a4c52');px(x+11,y-12,1,6,'#4a4c52');px(x+7,y-6,1,6,'#4a4c52');px(x,y-1,16,1,'#3a3c42');defBar(n,20);return true};
+DN.portao=n=>{const x=Math.round(n.x)-8,y=Math.round(n.y);shadow(n.x,n.y,8,2.5);px(x,y-18,2,18,'#5a3a1c');px(x+14,y-18,2,18,'#5a3a1c');px(x+2,y-16,12,15,'#8a6038');px(x+7,y-16,1,15,'#6b4423');px(x+2,y-13,12,1,'#3a3a40');px(x+2,y-5,12,1,'#3a3a40');px(x+9,y-10,1,2,'#ffd23f');defBar(n,20);return true};
+DN.estaca=n=>{const x=Math.round(n.x),y=Math.round(n.y);for(const[a,b]of[[-5,7],[0,9],[5,7]]){px(x+a-1,y-b,2,b,'#8a6038');px(x+a-1,y-b-2,2,2,flags.estaca2?'#c8c8d0':'#efe8d4')}px(x-7,y-2,14,1,'#5a3a1c');defBar(n,12);return true};
+DN.redecap=n=>{const x=Math.round(n.x)-7,y=Math.round(n.y)-5;ctx.globalAlpha=.85;for(let i=0;i<=14;i+=3){px(x+i,y,1,9,'#c8b080');}for(let j=0;j<=9;j+=3)px(x,y+j,15,1,'#c8b080');ctx.globalAlpha=1;defBar(n,10);return true};
+DN.torre=n=>{const x=Math.round(n.x),y=Math.round(n.y);shadow(x,y,9,3);px(x-7,y-26,2,26,'#6b4423');px(x+5,y-26,2,26,'#6b4423');px(x-6,y-14,12,1,'#5a3a1c');px(x-6,y-7,12,1,'#5a3a1c');
+ px(x-9,y-30,18,4,'#8a6038');px(x-9,y-30,18,1,'#a8803a');px(x-9,y-34,2,4,'#6b4423');px(x+7,y-34,2,4,'#6b4423');const g=n.grid&&gCount(n.grid,'flecha');px(x-3,y-34,7,2,'#3a3a40');px(x+3,y-35,2,4,'#3a3a40');if(g)px(x-6,y-33,1,3,'#d8345f');defBar(n,38);return true};
+DN.sino=n=>{const x=Math.round(n.x),y=Math.round(n.y),sw=Math.round(Math.sin(T*2)*.6);shadow(x,y,5,2);px(x-5,y-18,2,18,'#6b4423');px(x+3,y-18,2,18,'#6b4423');px(x-5,y-19,10,2,'#8a6038');px(x-2+sw,y-16,4,5,'#d8b060');px(x-3+sw,y-12,6,1,'#c8a040');px(x-1+sw,y-11,2,1,'#8a6a2a');defBar(n,20);return true};
+DN.bautr=n=>{const x=Math.round(n.x),y=Math.round(n.y);shadow(x,y,7,2);px(x-7,y-10,14,10,'#7a5030');px(x-7,y-10,14,2,'#a8803a');px(x-7,y-6,14,1,'#3a3a40');px(x-4,y-10,1,10,'#3a3a40');px(x+3,y-10,1,10,'#3a3a40');px(x-2,y-7,4,4,'#c8c8d0');px(x-1,y-5,2,1,'#3a3a40');return true};

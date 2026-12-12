@@ -13,3 +13,4 @@ SCR.study={title:()=>'Mesa de estudo',
  act(r){if(!r.S||r.dis){sfx('deny');return}if(studyStart(r.S.id)){toast(`Você começou a estudar <b>${r.S.n}</b>.`);drawScr()}else sfx('deny')},
  hint:()=>'Estudos abrem defesas e melhorias. Os materiais saem da mochila e dos baús por perto.',
  foot:()=>`<span>${g('ok')} Estudar</span><span>${g('back')} Sair</span>`};
+Object.assign(CONTN,{torre:'Flechas da torre',bautr:'Baú trancado'});

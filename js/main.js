@@ -24,7 +24,7 @@ function ambient(dt){
  if(stats){const il=islAt(P.x,P.y);if(il&&!P.boat)stats.isl[il]=(stats.isl[il]||0)+dt}
  if((tick.sch=(tick.sch||0)-dt)<=0){tick.sch=rnd(20,40);schools=schools.filter(c=>T-c.t<150);if(schools.length<3){for(let i=0;i<14;i++){const a=Math.random()*6.283,r=rnd(60,300),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,t=tileAt(x,y);if(t!==1&&t!==7&&!(t===0&&Math.random()<.4))continue;let land=false;for(const[ox,oy]of[[24,0],[-24,0],[0,24],[0,-24],[40,0],[-40,0],[0,40],[0,-40]]){const q=tileAt(x+ox,y+oy);if(q>=2&&q!==7){land=true;break}}if(land){schools.push({x,y,t:T});break}}}}
  if(buffs.regen>0&&P.state!=='dead')P.hp=Math.min(P.maxHp,P.hp+dt);
- updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);v7Tick(dt);v8Tick(dt);feelTick(dt);
+ updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);v7Tick(dt);v8Tick(dt);feelTick(dt);defTick(dt);
  for(const n of shaking){n.shake-=dt;if(n.shake<=0){n.shake=0;shaking.delete(n)}}
  if((tick.amb-=dt)<=0){tick.amb=rnd(3.5,7.5);const il=islAt(P.x,P.y),bio=P.boat||!il?'mar':ISLB[il].bio,pool=AMB[bio]||AMB.mar;if(weather.rain<.6||Math.random()<.3)sfx(pick(pool[isNight()?1:0]))}
  if((tick.mood-=dt)<=0){tick.mood=.5;const il=islAt(P.x,P.y);
@@ -49,7 +49,7 @@ function update(dt){
   else for(const e of enemies){if(e.dead||e.sub||e.state==='sleep')continue;if(hyp(e.x-p.x,e.y-(EN[e.type].boss?12:4)-p.y)<p.r+e.r){
    if((e.type==='hermit'||e.type==='reicrab'||e.state==='guard')&&e.state!=='stun'&&Math.abs(angDiff(e.fa,Math.atan2(-p.vy,-p.vx)))<1.05){sfx('clank');ftext(e.x,e.y-20,'Bloqueado','#cfe3e8',8);p.gone=true;break}
    if(e.broken&&e.state==='stun'&&p.pl){p.gone=true;break}const crit=e.state==='stun'||e.state==='stuck',tm=p.pl?tierMul(e,p.tier||1):1,dd=Math.max(1,Math.round(p.dmg*(crit?1.6:1)*tm));if(p.pl&&tm<1)tierNote(e,p.tier||1);damageEnemy(e,dd,crit||p.kind==='rock'||p.kind==='glob'||p.kind==='wisp'||p.kind==='spit',p.x,p.y,null);posture(e,dd*(e.type==='fly'?3:.5));if(p.pl&&e.type!=='dummy')xp('pontaria',3);p.gone=true;break}}
-  const n=nodeGrid[Math.floor((p.y+8)/TS)*W+Math.floor(p.x/TS)];if(n&&!n.gone&&ND[n.type].solid&&hyp(n.x-p.x,n.y-6-p.y)<(ND[n.type].r||6)+4)p.gone=true;if(p.life<=0)p.gone=true;
+  const n=nodeGrid[Math.floor((p.y+8)/TS)*W+Math.floor(p.x/TS)];if(n&&!n.gone&&!p.tw&&ND[n.type].solid&&hyp(n.x-p.x,n.y-6-p.y)<(ND[n.type].r||6)+4)p.gone=true;if(p.life<=0)p.gone=true;
   if(p.kind==='wisp'&&Math.random()<.5)parts.push({x:p.x,y:p.y,vx:rnd(-6,6),vy:rnd(-6,6),g:0,life:.3,max:.3,col:p.friendly?'#6ff3ff':'#9fffe0',s:1});
   if(p.gone){burst(p.x,p.y,p.kind==='glob'||p.kind==='spit'?'#8fb04f':p.kind==='wisp'?'#9fffe0':'#9a9ea6',6,50,1);if(p.puddle&&!p.friendly&&tileAt(p.x,p.y+6)>=2)puddles.push({x:p.x,y:p.y+6,r:14,life:4})}}
  if(projs.some(p=>p.gone))projs=projs.filter(p=>!p.gone);
