@@ -103,6 +103,8 @@ body.calm #info,body.calm #goal{opacity:.3}body.calm #bars{opacity:.5}
 #bossCard.on{animation:bcard 2.6s forwards}#bossCard.phase b{font-size:34px;color:#ffb340}#bossCard.phase{animation-duration:1.6s}
 #bossCard.down small{color:#ff8a6a;font-size:22px;font-style:normal;text-transform:uppercase;letter-spacing:6px}
 @keyframes bcard{0%{opacity:0;transform:scale(1.25)}12%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0}}
+#raidT{position:absolute;right:14px;top:160px;padding:6px 12px;font-size:14px;color:#ffb3a0;border-color:#a83a2a!important;animation:rpulse 1.4s infinite}
+@keyframes rpulse{50%{box-shadow:0 0 12px rgba(255,90,60,.6)}}
 @media(prefers-reduced-motion:reduce){.toast,#area.on{animation-duration:.01s}}
 
 #buffs{display:flex;gap:4px;flex-wrap:wrap}#buffs:empty{display:none}
@@ -293,6 +295,7 @@ b,strong{font-weight:800}
  </div>
  <div id="info" class="panel"><div id="clock"></div><div class="row" id="coins"></div><div id="cmf"></div><div class="row" id="res"></div><div class="row" id="eq"></div></div>
  <div id="goal" class="panel"></div>
+ <div id="raidT" class="panel" hidden></div>
  <div id="boss" class="panel" hidden><span id="bossN">Guardião</span><div class="bar"><i id="bossI"></i></div><div class="bar thin post"><i id="bossPI" style="width:0"></i></div></div>
  <div id="fishui" class="panel" hidden><div class="bar thin"><i id="fprog" style="width:0"></i></div><div class="bar thin"><i id="ften" style="width:0"></i></div><span id="fhint"></span></div>
  <div id="prompt" class="panel" hidden></div>

@@ -451,7 +451,4 @@ function rollWeather(){if(Math.random()<.32){const s=rnd(8,19);weather.from=s;we
 function newDay(){day++;rollWeather();cityDay();for(const a of animals)drop('ovo',a.x+rnd(-6,6),a.y+rnd(-4,4),1);contracts=contracts.map(c=>c.claimed?genContract():c);for(const k in flags)if(k.startsWith('raid'))delete flags[k]}
 function hourTick(h){for(const n of furn){if(n.type==='armadilha'&&(n.fish||0)<3&&Math.random()<.3)n.fish=(n.fish||0)+1;if(n.type==='defumador'&&n.cook&&!n.ready&&absH()>=n.at){n.ready=1}}
  for(const n of furn)if(n.type==='canteiro'&&n.crop&&n.g<1&&(n.wd>=day||weather.rain>.5)){n.g=Math.min(1,n.g+1/CROP[n.crop].h*(1+.03*(sk('agricultura')-1)));if(n.g>.995)n.g=1;if(n.g>=1&&!n.ready){n.ready=1}}
- cityHour(Math.floor(h));if(Math.floor(h)===20)checkRaid();if(Math.floor(h)===6)refillGroups(false)}
-function checkRaid(){if(!settings.raids||P.boat)return;const bed=furn.find(f=>f.type==='cama');if(!bed||islAt(bed.x,bed.y)===4||day<4||day%3!==1||flags['raid'+day])return;if(hyp(P.x-bed.x,P.y-bed.y)>320)return;flags['raid'+day]=1;
- const bi=islAt(bed.x,bed.y);for(let k=0;k<3;k++){let x=0,y=0,ok=false;for(let t=0;t<24&&!ok;t++){const a=Math.random()*6.283,r=rnd(170,260);x=bed.x+Math.cos(a)*r;y=bed.y+Math.sin(a)*r;const tt=tileAt(x,y);ok=tt>=2&&tt!==7&&islAt(x,y)===bi&&!(homeSet&&homeSet.has(Math.floor(y/TS)*W+Math.floor(x/TS)))}if(!ok)continue;const e=spawnEnemy(k===2?'saqa':'saq',x,y,{noElite:1});e.raid=true;e.state='alert';e.t=.5}
- toast('Tochas se aproximam da sua casa...');sfx('bell')}
+ cityHour(Math.floor(h));if(Math.floor(h)===6)refillGroups(false)}

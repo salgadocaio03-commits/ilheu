@@ -77,7 +77,7 @@ function drawScr(){if(!scr)return;const D=SCR[scr.id],gm=D.grid&&D.grid(true),ro
  $('uiHint').innerHTML=D.hint?D.hint():'';$('uiFoot').innerHTML=D.foot?D.foot():`<span>${g('ok')} Escolher</span><span>${g('back')} Voltar</span>`}
 $('uiList').addEventListener('click',e=>{const r=e.target.closest('.rc');if(!r||!scr)return;const i=+r.dataset.i;if(i!==scr.idx){scr.idx=i;drawScr();return}const D=SCR[scr.id];if(D.act)D.act(scr.rows[scr.idx]);if(scr)drawScr()});
 $('uiTabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t||!scr)return;scr.tab=+t.dataset.t;scr.idx=0;drawScr()});
-const OPT=[['mus','Volume da música'],['sfx','Volume dos efeitos'],['vib','Vibração do controle'],['raids','Ataques de saqueadores à sua casa'],['guia','Seta-guia apontando o objetivo']];
+const OPT=[['mus','Volume da música'],['sfx','Volume dos efeitos'],['vib','Vibração do controle'],['raids','Ataques de bandidos à sua base'],['guia','Seta-guia apontando o objetivo']];
 const RMAP=[['atk','Atacar'],['shoot','Atirar'],['block','Bloquear / aparar'],['roll','Esquivar'],['act','Interagir'],['use','Usar item'],['wswap','Trocar de arma'],['lock','Travar mira'],['grab','Recolher'],['bag','Menu do sobrevivente']];
 const row=(o)=>o;
 function bagRows(){const t=scr.tab,out=[];

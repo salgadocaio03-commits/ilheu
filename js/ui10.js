@@ -14,3 +14,7 @@ SCR.study={title:()=>'Mesa de estudo',
  hint:()=>'Estudos abrem defesas e melhorias. Os materiais saem da mochila e dos baús por perto.',
  foot:()=>`<span>${g('ok')} Estudar</span><span>${g('back')} Sair</span>`};
 Object.assign(CONTN,{torre:'Flechas da torre',bautr:'Baú trancado'});
+/* Diário: ataques à base */
+const _bagRows10=bagRows,_bagDet10=bagDet;
+bagRows=function(){const o=_bagRows10();if(scr.tab===2&&flags.raidLog&&flags.raidLog.length){const i=o.findIndex(r=>r.k==='stats');const add=flags.raidLog.map(l=>({cat:'Ataques à base',k:'raid',l,h:`${ic('bandeira')}<span class="n">Dia ${l.d}</span>`}));o.splice(i<0?o.length:i,0,...add)}return o};
+bagDet=function(r){if(scr.tab===2&&r.k==='raid')return`<h3>Ataque no dia ${r.l.d}</h3><p>${r.l.t}</p><p class="mut">Muros, torres e estacas deixam a base mais forte. O baú trancado nunca é saqueado.</p>`;return _bagDet10(r)};

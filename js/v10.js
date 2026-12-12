@@ -56,7 +56,7 @@ function buildOk(id,tx,ty){if(TRAVEL.has(id))return true;const il=islT[ty*W+tx];
 function buildMsg(id){if(id==='bandeira')return 'A bandeira vai numa ilhota de base';return flags.base?'Só na sua ilhota ('+ISLB[flags.base].n+')':'Finque uma Bandeira de base numa ilhota'}
 function onBuilt(id,n){if(DEF[id])defInit(n);if(id!=='bandeira')return;const il=islT[n.ty*W+n.tx],old=flags.base;
  if(old&&old!==il){for(const f of furn.filter(f=>f.type==='bandeira'&&islT[f.ty*W+f.tx]===old)){removeNode(f);furn.splice(furn.indexOf(f),1)}give('bandeira',1);if(typeof raidCancel==='function')raidCancel()}
- flags.base=il;learn(BASE_LEARN.filter(i=>!known[i]),'Coisas que só se fazem na base');hudDirty=true;save();toast(old&&old!==il?`A base mudou para a <b>${ISLB[il].n}</b>. A bandeira antiga voltou para a mochila.`:`<b>${ISLB[il].n}</b> agora é a sua base. Estações, defesas e móveis só se constroem aqui.`);sfx('level')}
+ flags.base=il;flags.baseAt=gameNow();learn(BASE_LEARN.filter(i=>!known[i]),'Coisas que só se fazem na base');hudDirty=true;save();toast(old&&old!==il?`A base mudou para a <b>${ISLB[il].n}</b>. A bandeira antiga voltou para a mochila.`:`<b>${ISLB[il].n}</b> agora é a sua base. Estações, defesas e móveis só se constroem aqui.`);sfx('level')}
 IT.bandeira={n:'Bandeira de base',place:1,d:'Finque numa ilhota de base: ela vira sua ilha.'};
 ICON.bandeira=r=>{r(1,0,1,8,'#6b4423');r(2,1,5,3,'#a83a2a');r(2,1,5,1,'#d8604a');r(3,2,1,1,'#efe8d4')};
 ND.bandeira={solid:1,r:3,sh:4,fur:1,mc:'#a83a2a'};
@@ -189,3 +189,46 @@ DN.torre=n=>{const x=Math.round(n.x),y=Math.round(n.y);shadow(x,y,9,3);px(x-7,y-
  px(x-9,y-30,18,4,'#8a6038');px(x-9,y-30,18,1,'#a8803a');px(x-9,y-34,2,4,'#6b4423');px(x+7,y-34,2,4,'#6b4423');const g=n.grid&&gCount(n.grid,'flecha');px(x-3,y-34,7,2,'#3a3a40');px(x+3,y-35,2,4,'#3a3a40');if(g)px(x-6,y-33,1,3,'#d8345f');defBar(n,38);return true};
 DN.sino=n=>{const x=Math.round(n.x),y=Math.round(n.y),sw=Math.round(Math.sin(T*2)*.6);shadow(x,y,5,2);px(x-5,y-18,2,18,'#6b4423');px(x+3,y-18,2,18,'#6b4423');px(x-5,y-19,10,2,'#8a6038');px(x-2+sw,y-16,4,5,'#d8b060');px(x-3+sw,y-12,6,1,'#c8a040');px(x-1+sw,y-11,2,1,'#8a6a2a');defBar(n,20);return true};
 DN.bautr=n=>{const x=Math.round(n.x),y=Math.round(n.y);shadow(x,y,7,2);px(x-7,y-10,14,10,'#7a5030');px(x-7,y-10,14,2,'#a8803a');px(x-7,y-6,14,1,'#3a3a40');px(x-4,y-10,1,10,'#3a3a40');px(x+3,y-10,1,10,'#3a3a40');px(x-2,y-7,4,4,'#c8c8d0');px(x-1,y-5,2,1,'#3a3a40');return true};
+
+/* ---------- ataques à base (estilo Kenshi: acontecem mesmo com você longe) ---------- */
+const HOUR=DAY/24;
+const raidStr=()=>4+1.6*(flags.raidN||0)+(day>12?2:0);
+function raidCancel(){flags.raid=null;$('raidT').hidden=true}
+function raidNext(from){flags.raid={at:from+(3+Math.random()*2)*DAY}}
+function raidWarn(){const sino=furn.some(f=>f.type==='sino'&&islT[f.ty*W+f.tx]===flags.base);return (sino&&flags.sino2?4:2)*HOUR}
+function baseChests(){return furn.filter(f=>(f.type==='arca'||f.type==='baugrande')&&islT[f.ty*W+f.tx]===flags.base)}
+function raidComp(){const b=flags.base,n=Math.min(8,3+(flags.raidN||0)),o=[];const pool=b===23?['saqf','saqf','saqa','saql']:b===20?['saq','saq','saqa']:['saq','saq','saqa','saql'];for(let i=0;i<n;i++)o.push(pool[i%pool.length]);return o}
+function raidLand(){const b=flags.base,I=ISLB[b];let k=0;for(const t of raidComp()){let x,y,ok=false;for(let a=0;a<60&&!ok;a++){const tx=I.cx+ri(-I.rx-2,I.rx+2),ty=I.cy+ri(-I.ry-2,I.ry+2),kk=ty*W+tx;if(islT[kk]!==b||tiles[kk]!==2||nodeGrid[kk])continue;x=tx*TS+8;y=ty*TS+10;ok=hyp(x-P.x,y-P.y)>90}
+  if(!ok)continue;const e=spawnEnemy(t,x,y,{noElite:1});e.raid=true;e.state='alert';e.t=.4+k*.2;k++;burst(x,y,'#9fd8ff',8,50)}
+ flags.raid.live=1;shake=Math.max(shake,4);sfx('bell');toast('Os bandidos desembarcaram! Defenda a base.')}
+function raidLog(t){(flags.raidLog=flags.raidLog||[]).unshift({d:day,t});flags.raidLog.length=Math.min(flags.raidLog.length,10)}
+/* resolve por números quando você está longe: atk é a força dos bandidos */
+function raidResolve(atk){if(atk==null)atk=raidStr();const def=defPower(),out={ok:def>=atk,lost:[]};flags.raidN=(flags.raidN||0)+1;
+ for(const f of defList())if(islT[f.ty*W+f.tx]===flags.base){f.dh-=Math.round(f.mhp*(out.ok?.15:.4));if(f.dh<=0)defBreak(f)}
+ if(out.ok){raidLog(`Bandidos atacaram a base e voltaram de mãos vazias (defesa ${def} contra ${Math.round(atk)}).`);flags.raidMsg='Bandidos atacaram a sua base enquanto você estava fora, mas as defesas aguentaram.'}
+ else{const frac=Math.min(.25,Math.max(.01,(atk-def)/atk*.25));out.lost=raidSteal(frac);
+  const tx=out.lost.length?out.lost.map(([id,n])=>n+' '+IT[id].n.toLowerCase()).join(', '):'nada (os baús estavam vazios)';
+  raidLog(`Bandidos saquearam a base e levaram ${tx}.${out.camp?'':''} A trouxa deles está num acampamento de saqueadores.`);flags.raidMsg=`Bandidos saquearam a sua base! Levaram: ${tx}. Dizem que a trouxa foi para um acampamento de saqueadores.`}
+ raidNext(gameNow());save();return out}
+/* leva uma parte dos itens dos baús da base (nunca lendária, item de missão, baú trancado ou o lote) */
+function raidSteal(frac){const pool=[];for(const c of baseChests()){const g=contGrid(c);for(const it of g.items)if(!LEG[it.id]&&!isQuest(it.id))pool.push([g,it])}
+ const total=pool.reduce((s,[,it])=>s+it.n,0);if(!total)return[];let want=Math.max(1,Math.round(total*frac));const got={};const dset={};
+ while(want>0&&pool.length){const i=ri(0,pool.length-1),[g,it]=pool[i],n=Math.min(want,it.n,ri(1,Math.max(1,Math.ceil(it.n*frac*1.5))));const d=it.d&&Object.keys(it.d).length?it.d:null;
+  const k=d?(gTake(g,it),1):gRemove(g,it.id,n);got[it.id]=(got[it.id]||0)+k;if(d)dset[it.id]=d;want-=k;if(!g.items.includes(it))pool.splice(i,1)}
+ const lost=Object.entries(got);raidBundle(lost,dset);return lost}
+function raidBundle(lost,dset){if(!lost.length)return;const b=ISLB[flags.base];let best=null,bd=1e9;for(const G of GROUPS){if(!G.camp)continue;const d=hyp(G.tx-b.cx,G.ty-b.cy);if(d<bd){bd=d;best=G}}if(!best)return;
+ for(let r=1;r<6;r++)for(let a=0;a<12;a++){const tx=best.tx+Math.round(Math.cos(a/12*6.283)*r),ty=best.ty+Math.round(Math.sin(a/12*6.283)*r),k=ty*W+tx;if(nodeGrid[k]||tiles[k]<2||tiles[k]===7||tiles[k]===14)continue;
+  const n=placeFurn('trouxaroubo',tx,ty,{});const g=contGrid(n);for(const[id,q]of lost){const l=gAdd(g,id,q,dset[id]);if(l)gAdd(g,id,l)}return n}}
+Object.assign(ND,{trouxaroubo:{solid:0,r:4,sh:4,mc:'#8a6a3a'}});CONT.trouxaroubo=[8,6];NLAB.trouxaroubo=()=>'Recuperar o que roubaram';
+NACT.trouxaroubo=n=>openScr('chest',{node:n});DN.trouxaroubo=n=>{const x=Math.round(n.x),y=Math.round(n.y);shadow(x,y,7,2);pel(x,y-5,7,5,'#8a6a3a');pel(x-1,y-6,5,3,'#a8834a');px(x-1,y-11,3,2,'#6b4423');px(x+3,y-8,2,2,'#c8553d');return true};
+function raidTick(dt){const r=flags.raid;
+ if(!settings.raids||!flags.base){if(r)raidCancel();return}
+ const now=gameNow();if(!r){flags.raid={at:Math.max(now+DAY,(flags.baseAt||now)+3*DAY)};return}
+ const onIsl=P&&!P.boat&&islAt(P.x,P.y)===flags.base;
+ if(flags.raidMsg&&onIsl&&state==='play'&&!r.live&&!r.warned){dialog('Sua base',flags.raidMsg,[{t:'Ver o Diário',f:()=>openScr('bag',{tab:2})},{t:'Ok',f:()=>{}}]);flags.raidMsg=null}
+ if(r.live){const alive=enemies.filter(e=>e.raid&&!e.dead);if(!alive.length){flags.raidN=(flags.raidN||0)+1;raidLog('Você defendeu a base de um ataque.');toast('<b style="color:var(--gold)">Você defendeu a base!</b>');sfx('level');raidNext(now);$('raidT').hidden=true;save()}
+  else if(!onIsl&&islAt(P.x,P.y)!==flags.base){enemies=enemies.filter(e=>!e.raid);flags.raid=r;r.live=0;raidResolve(raidStr()*alive.length/raidComp().length)}return}
+ if(!r.warned&&now>=r.at-raidWarn()){r.warned=1;sfx('bell');toast('<b style="color:#ff8a6a">Barcos à vista na sua ilha!</b> '+ISLB[flags.base].n);rumble(.3,.5,.5)}
+ if(r.warned&&onIsl&&r.at-now>20)r.at=now+20;
+ if(r.warned){const el=$('raidT'),left=Math.max(0,r.at-now),h=Math.floor(left/HOUR),m=Math.floor(left%HOUR/HOUR*60);el.hidden=false;const tt=`Barcos chegando à base: ${h?h+'h':''}${String(m).padStart(2,'0')}min`;if(el.textContent!==tt)el.textContent=tt}
+ if(now>=r.at){$('raidT').hidden=true;if(onIsl)raidLand();else raidResolve()}}
