@@ -126,7 +126,7 @@ function resetBag(){bag=mkGrid(5,4);eq={a1:null,a2:null,cab:null,arm:null,per:nu
 
 function bagDims(){const b=eq.moch&&BAGS[eq.moch.id];return b?[b[0],b[1]]:[5,4]}
 function kgNow(){let s=gKg(bag);for(const k of EQS)if(eq[k])s+=itemInfo(eq[k].id).kg;return s}
-function kgMax(){const b=eq.moch&&BAGS[eq.moch.id];return 60+(b?b[2]:0)+gKgPlus()}
+function kgMax(){const b=eq.moch&&BAGS[eq.moch.id];return 60+(b?b[2]:0)+gKgPlus()+attrKg()}
 const overKg=()=>kgNow()>kgMax();
 function wSpeed(){const w=kgNow(),l=kgMax();return(w<=l?1:Math.max(.5,1-(w-l)/l*.5))*gSpd()}
 

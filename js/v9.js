@@ -57,8 +57,8 @@ function armor(src){const need=((src&&src.arm)||0)+1;let s=0;for(const k of GEAR
 /* --- estilos (pontos de 0 a 4) e conjuntos (4 peças iguais) --- */
 function gearPts(){const o={p:0,l:0,e:0};for(const k of GEAR){const it=eq[k],a=it&&APC[it.id];if(a&&a.sty)o[a.sty]++}return o}
 function setOn(s){return GEAR.every(k=>eq[k]&&APC[eq[k].id]&&APC[eq[k].id].set===s)}
-function gSpd(){const g=gearPts();let m=1-.04*g.p+.03*g.e;if(P&&!P.boat&&setOn('rec')){const t=tileAt(P.x,P.y);if(t===1||t===2||t===12)m*=1.2}return m}
-const gRollCost=()=>1+.08*gearPts().p,gRollIF=()=>.02*gearPts().l,gRegen=()=>1+.1*gearPts().l,gHunger=()=>1-.08*gearPts().e,gKb=()=>1-.15*gearPts().p,gKgPlus=()=>5*gearPts().e;
+function gSpd(){const g=gearPts();let m=1-.04*g.p+.03*g.e;if(P&&!P.boat&&setOn('rec')){const t=tileAt(P.x,P.y);if(t===1||t===2||t===12)m*=1.2}return m*injSpd()*attrSpd()}
+const gRollCost=()=>(1+.08*gearPts().p)*injRoll()*attrRoll(),gRollIF=()=>.02*gearPts().l,gRegen=()=>(1+.1*gearPts().l)*injRegen(),gHunger=()=>1-.08*gearPts().e,gKb=()=>1-.15*gearPts().p,gKgPlus=()=>5*gearPts().e;
 const UNDEAD=new Set(['skel','shade','wshade']);
 function gBackMul(e){if(!setOn('saq')||e.fa===undefined)return 1;const a=Math.atan2(P.y-e.y,P.x-e.x);return Math.abs(angDiff(e.fa,a))>1.745?1.25:1}
 const gCoin=()=>setOn('cap')?1.2:1,gBoat=()=>(setOn('cap')?1.25:1)*(flags.velag?1.3:1)*(flags.cascof?1.15:1),gLine=()=>setOn('rec')?.8:1,gUndead=src=>src&&UNDEAD.has(src.type)&&setOn('oss')?.8:1;
