@@ -53,7 +53,7 @@ DN.cabana=n=>{const x=Math.round(n.x),y=Math.round(n.y);shadow(x,y+2,22,5);px(x-
 /* ---------- bandeira e regras da base ---------- */
 const TRAVEL=new Set(['fogueira','acamp','armadilha','covo','jangada']);
 function buildOk(id,tx,ty){if(TRAVEL.has(id))return true;const il=islT[ty*W+tx];if(id==='bandeira')return !!(ISLB[il]&&ISLB[il].kind==='base');return !!flags.base&&il===flags.base}
-function buildMsg(id){if(id==='bandeira')return 'A bandeira vai numa ilhota de base';return flags.base?'Só na sua ilhota ('+ISLB[flags.base].n+')':'Finque uma Bandeira de base numa ilhota'}
+function buildMsg(id){if(id==='bandeira'){let best=null,bd=1e9;for(const k in ISLB){const I=ISLB[k];if(!I||I.kind!=='base'||I.cx==null)continue;const d=hyp(I.cx*TS-P.x,I.cy*TS-P.y);if(d<bd){bd=d;best=I}}return 'A bandeira vai numa ilhota de base'+(best?' (a mais perto: '+best.n+')':'')}return flags.base?'Só na sua ilhota ('+ISLB[flags.base].n+')':'Finque uma Bandeira de base numa ilhota'}
 function onBuilt(id,n){if(DEF[id])defInit(n);if(id!=='bandeira')return;const il=islT[n.ty*W+n.tx],old=flags.base;
  if(old&&old!==il){for(const f of furn.filter(f=>f.type==='bandeira'&&islT[f.ty*W+f.tx]===old)){removeNode(f);furn.splice(furn.indexOf(f),1)}give('bandeira',1);if(typeof raidCancel==='function')raidCancel()}
  flags.base=il;flags.baseAt=gameNow();learn(BASE_LEARN.filter(i=>!known[i]),'Coisas que só se fazem na base');hudDirty=true;save();toast(old&&old!==il?`A base mudou para a <b>${ISLB[il].n}</b>. A bandeira antiga voltou para a mochila.`:`<b>${ISLB[il].n}</b> agora é a sua base. Estações, defesas e móveis só se constroem aqui.`);sfx('level')}
@@ -324,3 +324,5 @@ NACT.desertor=()=>{const m=flags.myst||(flags.myst={});const first=!m.des;m.des=
  const ch=[{t:'Ver o que ele vende',f:desShop},{t:'Perguntar sobre o Ferreiro',f:()=>{const f=m.fer||(m.fer={});if(f[3]){dialog('Desertor','Já te contei o que sei. Os outros bilhetes estão nas Cinzas e nos Ossos.');return}f[3]=1;addClue('c_ferr');addClue('c_forjaab');addClue('c_porao');sfx('page');
   dialog('Desertor','O chefe do meu bando guardava isto. Um bilhete do Ferreiro: <i>"Se eu não voltar, a chave é a minha história. Três pedaços: o fogo, os mortos e o farol."</i><br><br><span style="color:var(--gold)">Bilhete do Ferreiro (3 de 3) anotado no Diário.</span>');save()}},{t:'Até mais',f:()=>{}}];
  dialog('Desertor',first?'Calma! Não estou mais com eles. Larguei o bando faz um ano. Eles atacam quem tem o que perder... se você tem uma base, cuide dos muros.<br><br>Tenho umas roupas do bando. Vendo barato.':'De volta? Fique à vontade.',ch);save()};
+/* tudo que se coloca no chão aparece na barra de atalhos (antes a bandeira, as estações e as defesas ficavam de fora e não dava para fincar) */
+for(const id in IT)if(IT[id].place){if(!HOT.includes(id))HOT.push(id);if(id!=='jangada'&&!BUILDH.includes(id))BUILDH.push(id)}
