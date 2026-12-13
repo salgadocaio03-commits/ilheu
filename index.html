@@ -93,6 +93,18 @@ button.main{background:var(--coral);border-color:#ffb19e;color:#2a0d05}
 .ctl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;font-size:15px;margin:10px 0;align-items:center;overflow:auto}
 .ctl .h{color:var(--mute);font-size:12px}
 @media(max-width:700px){#goal{top:auto;bottom:190px}#info{font-size:12px}#bars{width:46vw}#mini{width:110px;height:110px}#minik{bottom:130px}}
+#hotwrap.none{display:none}
+#toasts{top:23%}.toast{font-size:14px}
+#bars,#info,#goal{transition:opacity .8s}
+body.calm #info,body.calm #goal{opacity:.3}body.calm #bars{opacity:.5}
+#bossCard{position:absolute;left:0;right:0;bottom:27%;text-align:center;pointer-events:none;opacity:0;color:#f3e6c4;text-shadow:0 3px 0 #10141a,0 0 18px rgba(0,0,0,.8)}
+#bossCard b{display:block;font-family:"Pixelify Sans",monospace;font-size:46px;letter-spacing:2px}
+#bossCard small{display:block;font-size:17px;color:#d8b060;font-style:italic;margin-top:2px}
+#bossCard.on{animation:bcard 2.6s forwards}#bossCard.phase b{font-size:34px;color:#ffb340}#bossCard.phase{animation-duration:1.6s}
+#bossCard.down small{color:#ff8a6a;font-size:22px;font-style:normal;text-transform:uppercase;letter-spacing:6px}
+@keyframes bcard{0%{opacity:0;transform:scale(1.25)}12%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0}}
+#raidT{position:absolute;right:14px;top:160px;padding:6px 12px;font-size:14px;color:#ffb3a0;border-color:#a83a2a!important;animation:rpulse 1.4s infinite}
+@keyframes rpulse{50%{box-shadow:0 0 12px rgba(255,90,60,.6)}}
 @media(prefers-reduced-motion:reduce){.toast,#area.on{animation-duration:.01s}}
 
 #buffs{display:flex;gap:4px;flex-wrap:wrap}#buffs:empty{display:none}
@@ -283,6 +295,7 @@ b,strong{font-weight:800}
  </div>
  <div id="info" class="panel"><div id="clock"></div><div class="row" id="coins"></div><div id="cmf"></div><div class="row" id="res"></div><div class="row" id="eq"></div></div>
  <div id="goal" class="panel"></div>
+ <div id="raidT" class="panel" hidden></div>
  <div id="boss" class="panel" hidden><span id="bossN">Guardião</span><div class="bar"><i id="bossI"></i></div><div class="bar thin post"><i id="bossPI" style="width:0"></i></div></div>
  <div id="fishui" class="panel" hidden><div class="bar thin"><i id="fprog" style="width:0"></i></div><div class="bar thin"><i id="ften" style="width:0"></i></div><span id="fhint"></span></div>
  <div id="prompt" class="panel" hidden></div>
@@ -290,11 +303,11 @@ b,strong{font-weight:800}
  <div id="hotwrap"><span id="hl"></span><div id="hotbar" class="panel"></div><span id="hr"></span></div>
  <canvas id="mini" width="162" height="162"></canvas><div id="minik"></div>
 </div>
-<div id="toasts"></div>
+<div id="toasts"></div><div id="bossCard"></div>
 <div id="area"><b id="areaN"></b><span id="areaS"></span></div>
 <div id="vig"></div>
 <div id="title">
- <h1>Ilhéu<small>v0.9.1</small></h1>
+ <h1>Ilhéu<small>v0.11.1</small></h1>
  <p class="sub">Sobreviva ao naufrágio, siga as trilhas para o interior das ilhas e encontre abrigo em Porto Remendo.</p>
  <div class="btns"><button id="bCont" class="main" hidden>Continuar</button><button id="bSlots" hidden>Jogos salvos</button><button id="bNew">Novo jogo</button><button id="bHelp">Controles</button><button id="bImp">Importar save</button></div>
  <p class="note" id="tnote"></p>
@@ -306,22 +319,25 @@ b,strong{font-weight:800}
 <div id="dead" class="modal" hidden><div class="box panel" style="text-align:center"><h2>Você desmaiou</h2><p>Você acorda no último lugar onde descansou. Nada foi perdido.</p><div class="foot" style="justify-content:center" id="xfoot"></div></div></div>
 <div id="fade"></div>
 </div>
-<script src="js/core.js?v=0.9.1"></script>
-<script src="js/data.js?v=0.9.1"></script>
-<script src="js/data5.js?v=0.9.1"></script>
-<script src="js/sprites.js?v=0.9.1"></script>
-<script src="js/world.js?v=0.9.1"></script>
-<script src="js/entities.js?v=0.9.1"></script>
-<script src="js/city.js?v=0.9.1"></script>
-<script src="js/fish.js?v=0.9.1"></script>
-<script src="js/foes.js?v=0.9.1"></script>
-<script src="js/v6.js?v=0.9.1"></script>
-<script src="js/render.js?v=0.9.1"></script>
-<script src="js/v66.js?v=0.9.1"></script>
-<script src="js/v7.js?v=0.9.1"></script><script src="js/v8.js?v=0.9.1"></script><script src="js/v9.js?v=0.9.1"></script>
-<script src="js/ui.js?v=0.9.1"></script>
-<script src="js/ui5.js?v=0.9.1"></script>
-<script src="js/ui7.js?v=0.9.1"></script>
-<script src="js/main.js?v=0.9.1"></script>
+<script src="js/core.js?v=0.11.1"></script>
+<script src="js/data.js?v=0.11.1"></script>
+<script src="js/data5.js?v=0.11.1"></script>
+<script src="js/sprites.js?v=0.11.1"></script>
+<script src="js/world.js?v=0.11.1"></script>
+<script src="js/entities.js?v=0.11.1"></script>
+<script src="js/city.js?v=0.11.1"></script>
+<script src="js/fish.js?v=0.11.1"></script>
+<script src="js/foes.js?v=0.11.1"></script>
+<script src="js/v6.js?v=0.11.1"></script>
+<script src="js/render.js?v=0.11.1"></script>
+<script src="js/v66.js?v=0.11.1"></script>
+<script src="js/v7.js?v=0.11.1"></script><script src="js/v8.js?v=0.11.1"></script><script src="js/v9.js?v=0.11.1"></script>
+<script src="js/v10.js?v=0.11.1"></script><script src="js/feel.js?v=0.11.1"></script>
+<script src="js/som.js?v=0.11.1"></script><script src="js/hd.js?v=0.11.1"></script>
+<script src="js/ui.js?v=0.11.1"></script>
+<script src="js/ui5.js?v=0.11.1"></script>
+<script src="js/ui7.js?v=0.11.1"></script>
+<script src="js/ui10.js?v=0.11.1"></script>
+<script src="js/main.js?v=0.11.1"></script>
 </body>
 </html>

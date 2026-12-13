@@ -67,7 +67,7 @@ function bossPhaseCheck(e){if(['sleep','return','wake'].includes(e.state))return
  if(e.state==='phaseT'){e.trans=true;if(Math.random()<.3)parts.push({x:e.x+rnd(-20,20),y:e.y-rnd(0,30),vx:rnd(-30,30),vy:rnd(-50,-10),g:0,life:.5,max:.5,col:'#ffd23f',s:2});if(e.t<=0){e.trans=false;e.state='idle';e.t=.4}return true}
  const np=e.hp<e.max*.33?3:e.hp<e.max*.66?2:1;if(np>e.phase){e.phase=np;e.state='phaseT';e.t=1.6;e.trans=true;e.z=0;e.sub=false;e.alpha=1;e.tl=0;e.wave=null;shake=9;rumble(.6,1,1);sfx('boom');ring(e.x,e.y,'#ffd23f');setTimeout(()=>ring(e.x,e.y,'#ff6b4a'),300);
   if(P.state!=='dead'){const k=Math.atan2(P.y-e.y,P.x-e.x);P.kbx=Math.cos(k)*260;P.kby=Math.sin(k)*260}toast(`<b style="color:var(--gold)">Fase ${np}:</b> ${PHM[e.type][np]}`);onPhase(e,np);return true}return false}
-function onPhase(e,np){if(e.type==='toad'&&np===2){for(let i=0;i<3;i++){const f=spawnEnemy('fly',e.x+rnd(-24,24),e.y-12+rnd(-10,10),{noElite:1});f.summoned=true;f.ttl=12;f.state='chase'}}
+function onPhase(e,np){phaseFx(e,np);if(e.type==='toad'&&np===2){for(let i=0;i<3;i++){const f=spawnEnemy('fly',e.x+rnd(-24,24),e.y-12+rnd(-10,10),{noElite:1});f.summoned=true;f.ttl=12;f.state='chase'}}
  if(e.type==='warden'&&np===2)spawnShades(e,2);if(e.type==='golem'&&np===2){e.shield=6;e.shieldCD=12}}
 function spawnShades(e,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=spawnEnemy('wshade',e.x+Math.cos(a)*50,e.y+Math.sin(a)*34,{noElite:1});s.state='chase';s.clone=1;s.dir={x:1,y:0};s.si=0;s.phase=1;s.alpha=.8;s.owner=e;burst(s.x,s.y-12,'#3a3050',14,60)}}
 EN.wshade={n:'Sombra do Vigia',hp:16,r:7,spd:46,dmg:10,no:400,drop:[],coin:[0,0],gore:'#3a3050',pm:10,h:30};

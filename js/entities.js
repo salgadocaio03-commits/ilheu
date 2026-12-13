@@ -137,25 +137,25 @@ function damageEnemy(e,dmg,crit,fx,fy,A,label){
  if(e.sub)return;if(e.trans){ftext(e.x,e.y-(EN[e.type].h||20),'Imune','#cfe3e8',8);return}
  if(e.state==='bones'){e.crushed=true;killEnemy(e,true);ftext(e.x,e.y-12,'Esmagado!','#e8e2cc',9);return}
  if(e.type==='dummy'){e.sum=(e.sum||0)+dmg;e.sumN=(e.sumN||0)+1;e.sumT=T}
- e.hp-=dmg;e.flash=.12;if(e.type==='dummy')e.hp=e.max;{const k=Math.atan2(e.y-fy,e.x-fx);camKick.x+=Math.cos(k)*(A&&A.heavy?3:1.6);camKick.y+=Math.sin(k)*(A&&A.heavy?3:1.6)}
+ e.hp-=dmg;e.flash=.12;lastFight=T;if(e.type==='dummy')e.hp=e.max;{const k=Math.atan2(e.y-fy,e.x-fx);camKick.x+=Math.cos(k)*(A&&A.heavy?3:1.6);camKick.y+=Math.sin(k)*(A&&A.heavy?3:1.6)}
  if(!EN[e.type].boss&&e.type!=='dummy'){e.hs=T-e.hsT<1.3?e.hs+1:1;e.hsT=T;const gt=GUARDT[e.type];if(gt&&e.hs>=gt&&e.state!=='stun'&&!e.broken){e.wantGuard=true;e.hs=0}if(MELEE.has(e.type))e.wait=Math.max(e.wait,.8)}const ang=Math.atan2(e.y-fy,e.x-fx),kb=A?A.kb:160,heavy=A&&A.heavy,bossE=EN[e.type].boss;
  const armored=bossE||(!heavy&&((e.type==='boar'&&e.state==='atk')||(e.type==='crab'&&e.state==='atk')||(e.type==='hermit'&&e.state==='atk')||(e.type==='saql'&&e.state==='swing')));const km=bossE?.1:armored?.25:1;
  e.kbx=Math.cos(ang)*kb*km;e.kby=Math.sin(ang)*kb*km;if(!armored&&e.state!=='stun'){e.state='hurt';e.t=heavy?.45:.25;e.z=0}
  if(!bossE){groupAlert(e)}if(bossE&&e.state==='sleep')wakeBoss(e);
  const st=(A?A.stop:.07)*1.3;hitstop=Math.max(hitstop,st+(crit?.05:0));if(A&&(A.heavy||A.spec))ring(e.x,e.y-6,'#fff3b0');shake=Math.max(shake,A?A.shake:3);rumble(.08,.25+(A&&A.mul?A.mul*.15:.3),.5);
- burst(e.x,e.y-6,crit?'#ffd23f':'#ffffff',crit?10:6,90);burst(e.x,e.y-6,EN[e.type].gore,4,60,1);
+ burst(e.x,e.y-6,crit?'#ffd23f':'#ffffff',crit?10:6,90);hitSpark(e.x,e.y-8,ang+1.57+rnd(-.5,.5),crit||heavy);burst(e.x,e.y-6,EN[e.type].gore,4,60,1);
  ftext(e.x+rnd(-4,4),e.y-(EN[e.type].h||18),label||String(dmg),label&&label.startsWith('Resistente')?'#9aa6ad':crit?'#ffd23f':label?'#6ff3ff':'#fff',crit?11:9);sfx('hit',crit);
  if(e.hp<=0)killEnemy(e,heavy);
 }
 function killEnemy(e,heavy){
  if(e.type==='skel'&&!heavy&&!e.crushed){e.state='bones';e.t=5;e.hp=0;e.kbx=e.kby=0;burst(e.x,e.y-6,'#e8e2cc',12,70,1);sfx('clank');if(!flags.tipBones){flags.tipBones=1;toast('O Ossudo desmontou. Bata nos ossos antes que ele se remonte!')}if(P.lock===e)P.lock=null;return}
- e.dead=true;hitstop=Math.max(hitstop,.1);sfx('die');burst(e.x,e.y-6,EN[e.type].gore,18,110,1,.7);burst(e.x,e.y-6,'#fff',8,60);
+ e.dead=true;hitstop=Math.max(hitstop,.1);sfx('die');if(e.type!=='dummy'&&!EN[e.type].boss&&!enemies.some(o=>o!==e&&!o.dead&&o.type!=='dummy'&&o.state!=='sleep'&&hyp(o.x-P.x,o.y-P.y)<220)){slow=Math.max(slow,.32);hitstop=Math.max(hitstop,.14)}burst(e.x,e.y-6,EN[e.type].gore,18,110,1,.7);burst(e.x,e.y-6,'#fff',8,60);
  const d=EN[e.type],dm=e.elite?2:1,lt=[];for(const[id,a,b]of d.drop)lt.push([id,ri(a,b)*dm]);if(e.elite)lt.push([pick(['couro','ferro','osso','pedralua']),ri(1,2)]);if(e.loot)for(const k of e.loot)lt.push([k,1]);const lq=lt.filter(x=>x[1]>0);
  if(!(e.type.startsWith('saq')&&raiderBundle(e,lq)))for(const[id,q]of lq)drop(id,e.x,e.y-4,q);if(bless('vampiro')&&e.type!=='dummy'&&!e.summoned&&!e.clone)P.hp=Math.min(P.maxHp,P.hp+4);
  wLoot(e);const c=Math.round((ri(d.coin[0],d.coin[1])*(e.elite?2:1)+(e.raid?2:0))*gCoin());if(c>0)drop('concha',e.x,e.y-4,Math.min(c,12)),c>12&&(coinsPending(c-12));if(stats){stats.kills[e.type]=(stats.kills[e.type]||0)+1;const w=curWeapon();stats.wk[w]=(stats.wk[w]||0)+1}
  if(P.lock===e)P.lock=null;xp(curWeapon()==='punho'?'espada':wset(),d.boss?40:e.elite?10:4);
  for(const ct of contracts){if(ct.claimed)continue;if(ct.k==='caca'&&ct.ty===e.type)ct.prog=Math.min(ct.n,ct.prog+1);if(ct.k==='elite'&&e.elite)ct.prog=1}
- const bi=d.boss;if(bi){flags['boss'+bi]=true;setTimeout(()=>{give('trofeu'+bi,1,true);toast(`Você ganhou: <b>${IT['trofeu'+bi].n}</b>. Pendure em casa.`)},2600);shake=10;rumble(.6,1,1);sfx('boom');bossBar(null);setTimeout(()=>toast(`${d.n} caiu! Leve o fragmento até o totem.`),600);save()}}
+ const bi=d.boss;if(bi){bossDown(e);flags['boss'+bi]=true;setTimeout(()=>{give('trofeu'+bi,1,true);toast(`Você ganhou: <b>${IT['trofeu'+bi].n}</b>. Pendure em casa.`)},2600);shake=10;rumble(.6,1,1);sfx('boom');bossBar(null);setTimeout(()=>toast(`${d.n} caiu! Leve o fragmento até o totem.`),600);save()}}
 function coinsPending(n){earn(n)}
 function die(){if(bless('segundoFolego')&&flags.sfDay!==day&&P.state!=='dead'){flags.sfDay=day;P.hp=Math.round(P.maxHp*.3);P.inv=1.6;P.state='idle';ftext(P.x,P.y-30,'Segundo fôlego!','#ffd23f',11);sfx('level');burst(P.x,P.y-10,'#ffd23f',20,90);return}if(stats){const c=P.lastSrc||'?';stats.deaths[c]=(stats.deaths[c]||0)+1}P.hp=0;P.state='dead';deadT=1.3;slow=0;sfx('die');rumble(.5,1,1);P.lock=null;if(P.fish)endFish()}
 function hurtPlayer(dmg,sx,sy,src,o){if(bless('pele'))dmg=Math.round(dmg*.85);
@@ -171,7 +171,7 @@ function hurtPlayer(dmg,sx,sy,src,o){if(bless('pele'))dmg=Math.round(dmg*.85);
  if(o.train){if(src)dummyChal(0,src);P.state='hurt';P.t=.15;const k=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(k)*110;P.kby=Math.sin(k)*110;ftext(P.x,P.y-24,'Pego!','#ffcf6e',9);sfx('block');P.inv=.4;return true}
  P.lastSrc=src?src.type:(o.cause||'?');dmg=Math.max(1,Math.round(dmg*(1-armor(src))*gUndead(src)));
  P.hp-=dmg;P.inv=.75;P.lastHurt=T;const a=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(a)*170*gKb();P.kby=Math.sin(a)*170*gKb();P.state='hurt';P.t=.18;P.full=false;
- hitstop=Math.max(hitstop,.08);shake=Math.max(shake,5);rumble(.25,1,.6);sfx('hurt');ftext(P.x,P.y-24,'-'+dmg,'#ff6b4a',10);burst(P.x,P.y-8,'#ff6b4a',8,80);
+ hitstop=Math.max(hitstop,.08);shake=Math.max(shake,5);rumble(.25,1,.6);sfx('hurt');hurtFlash=1;lastFight=T;ftext(P.x,P.y-24,'-'+dmg,'#ff6b4a',10);burst(P.x,P.y-8,'#ff6b4a',8,80);
  const v=$('vig');v.style.opacity=1;setTimeout(()=>v.style.opacity=0,180);
  if(P.hp<=0)die();return true;
 }
@@ -184,7 +184,7 @@ function spawnGroup(gr){gr.members=(gr.members||[]).filter(m=>!m.dead);const nee
  for(const ty of need){let x=gr.x+rnd(-22,22),y=gr.y+rnd(-16,16);const t=tileAt(x,y);if(ty!=='fly'&&(t<2||t===7&&ty!=='frog')||ty==='eel'&&t>1){x=gr.x;y=gr.y}spawnEnemy(ty,x,y,{grp:gr,zone:gr.zone})}}
 function refillGroups(force){for(const gr of GROUPS){if(!force&&P&&hyp(gr.x-P.x,gr.y-P.y)<380)continue;spawnGroup(gr)}}
 function spawnBosses(){for(const i of JOURNEY){if(flags['boss'+i])continue;const A=ARENA[i],e=spawnEnemy(BOSST[i],A.hx,A.hy,{noElite:1});e.hx=A.hx;e.hy=A.hy;e.state='sleep';e.phase=1;e.tx=0;e.ty=0;e.boss=true;e.alpha=1}}
-function wakeBoss(e){e.state='wake';e.t=1.3;shake=6;rumble(.5,.8,.6);sfx(e.type==='toad'?'croak':'boom');toast(`${EN[e.type].n} desperta!`);bossBar(e)}
+function wakeBoss(e){e.state='wake';e.t=1.3;shake=6;rumble(.5,.8,.6);sfx(e.type==='toad'?'croak':'boom');bossIntro(e);bossBar(e)}
 function bossBar(e){activeBoss=e;if(e){$('boss').hidden=false;$('bossN').textContent=EN[e.type].n}else $('boss').hidden=true}
 function inHome(o){if(!homeSet)return false;const k=Math.floor(o.y/TS)*W+Math.floor(o.x/TS);return homeSet.has(k)}
 const DASH={crab:170,boar:205,shade:155,hermit:150,fly:210,saqa:130};
@@ -315,13 +315,13 @@ function ring(x,y,col){for(let i=0;i<24;i++){const a=i/24*6.283;parts.push({x:x+
 
 /* ===== coisas do mundo ===== */
 function drop(id,x,y,n){for(let i=0;i<n;i++)items.push({id,x:x+rnd(-3,3),y:y+rnd(-3,3),vx:rnd(-45,45),vy:rnd(-30,30),z:2,vz:rnd(50,90),t:0})}
-function give(id,n,quiet,d){if(id==='concha'){earn(n);sfx('coin')}else{const l=bagAdd(id,n,d);if(l){dropFull(id,l,d);n-=l;if(n<=0)return}if(!quiet)sfx('pick');if(!flags['got_'+id]){flags['got_'+id]=1;firstGot(id)}}hudDirty=true;if(quiet)return;const ex=texts.find(t=>t.key===id&&t.t<.6);const nm=IT[id].n;if(ex){ex.n+=n;ex.t=0;ex.txt=`+${ex.n} ${nm}`;ex.x=P.x;ex.y=P.y-26}else texts.push({x:P.x,y:P.y-26,txt:`+${n} ${nm}`,col:id==='concha'?'#f6e6d4':'#fff3b0',size:8,t:0,key:id,n})}
+function give(id,n,quiet,d){if(id!=='concha'&&!IT[id]){console.warn('item desconhecido: '+id);return}if(id==='concha'){earn(n);sfx('coin')}else{const l=bagAdd(id,n,d);if(l){dropFull(id,l,d);n-=l;if(n<=0)return}if(!quiet)sfx('pick');if(!flags['got_'+id]){flags['got_'+id]=1;firstGot(id)}}hudDirty=true;if(quiet)return;const ex=texts.find(t=>t.key===id&&t.t<.6);const nm=IT[id].n;if(ex){ex.n+=n;ex.t=0;ex.txt=`+${ex.n} ${nm}`;ex.x=P.x;ex.y=P.y-26}else texts.push({x:P.x,y:P.y-26,txt:`+${n} ${nm}`,col:id==='concha'?'#f6e6d4':'#fff3b0',size:8,t:0,key:id,n})}
 function firstGot(id){const L=LEARN.item[id];if(L)setTimeout(()=>learn(L,'Com '+IT[id].n.toLowerCase()+' na mão, você entende o que dá pra fazer.'),500);
  if(id==='ferro'&&!flags.ruteT2)setTimeout(()=>toast('Ferro do brejo! A <b>Rute</b>, no porto, sabe forjar armas de nível 2 com ele.'),1200);
  if((id==='osso'||id==='pedralua')&&!flags.ruteT3&&!flags.got_osso_pl){flags.got_osso_pl=1;setTimeout(()=>toast('Leve osso e pedra-lua até a <b>Rute</b>: dá pra forjar armas de nível 3.'),1200)}}
 function burst(x,y,col,n,spd,gr,life,s){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rnd(spd*.3,spd);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(gr?40:0),g:gr?220:0,life:rnd((life||.4)*.6,life||.4),max:life||.4,col,s:s||(Math.random()<.5?1:2)})}}
-function ftext(x,y,txt,col,size){texts.push({x,y,txt,col:col||'#fff',size:size||9,t:0})}
-function toast(msg){const d=document.createElement('div');d.className='toast panel';d.innerHTML=msg;const box=$('toasts');box.appendChild(d);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>d.remove(),3300)}
+function ftext(x,y,txt,col,size){const num=/^[-+]?\d+$/.test(String(txt));texts.push({x,y,txt,col:col||'#fff',size:size||9,t:0,vx:num?rnd(-14,14):0,vy:num?-52:-16,g:num?80:0})}
+function toast(msg){const box=$('toasts');for(const o of box.children)if(o.innerHTML===msg)o.remove();const d=document.createElement('div');d.className='toast panel';d.innerHTML=msg;box.appendChild(d);while(box.children.length>2)box.firstChild.remove();setTimeout(()=>d.remove(),3300)}
 function areaTitle(n,s){const a=$('area');$('areaN').textContent=n;$('areaS').textContent=s||'';a.classList.remove('on');void a.offsetWidth;a.classList.add('on')}
 const hour=()=>(6+dayT*24)%24,isNight=()=>{const h=hour();return h>=19||h<5};
 function darkness(){const h=hour();let d;if(h>=19.5||h<4)d=.74;else if(h<6.5)d=.74*(1-(h-4)/2.5);else if(h<17.5)d=0;else d=.74*(h-17.5)/2;return Math.min(.82,d+weather.rain*.12)}
@@ -342,16 +342,16 @@ function eat(id){const it=IT[id];const[f0,h0,b]=it.eat,cm=1+.04*(sk('culinaria')
  ftext(P.x,P.y-26,h<0?'Argh, carne crua...':(f?`+${f} fome`:'')+(h>0?` +${h} vida`:''),h<0?'#ffb3a0':'#b6f59a',8);burst(P.x,P.y-10,'#fff3b0',5,30);hudDirty=true}
 function useSel(){const id=curSel();if(!id){sfx('deny');return}const it=IT[id];
  if(it.eat){eat(id);return}
- if(!it.place)return;if(P.boat){sfx('deny');return}const{tx,ty}=frontTile();if(!canPlace(id,tx,ty)){sfx('deny');ftext(P.x,P.y-24,id==='jangada'?'A jangada vai na água':(id==='covo'||id==='armadilha')?'Vai na água rasa':islT[ty*W+tx]===4?(flags.lot?'Só dentro do seu lote':'Compre um lote com a Iara'):'Não cabe aí','#ffb3a0',8);return}inv[id]--;
+ if(!it.place)return;if(P.boat){sfx('deny');return}const{tx,ty}=frontTile();if(!canPlace(id,tx,ty)){sfx('deny');ftext(P.x,P.y-24,id==='jangada'?'A jangada vai na água':(id==='covo'||id==='armadilha')?'Vai na água rasa':islT[ty*W+tx]===4?(flags.lot?'Só dentro do seu lote':'Compre um lote com a Iara'):!buildOk(id,tx,ty)?buildMsg(id):'Não cabe aí','#ffb3a0',8);return}inv[id]--;
  if(id==='jangada'){raft={x:tx*TS+8,y:ty*TS+10};flags.raftPlaced=1;sfx('splash');burst(raft.x,raft.y,'#cdeef6',12,50);toast(`Jangada na água! Chegue perto e aperte ${g('act')} para embarcar`);save();hudDirty=true;return}
  if(id==='piso'){floorG[ty*W+tx]=1;sfx('place');burst(tx*TS+8,ty*TS+10,'#c08a50',6,30,1);hudDirty=true;return}
  if(id==='galinha'){animals.push({type:'galinha',x:tx*TS+8,y:ty*TS+10,hx:tx*TS+8,hy:ty*TS+10,r:3,t:0,st:'walk',vx:0,vy:0,f:1});sfx('hen');toast('A galinha bota um ovo por dia perto de onde você a soltou');hudDirty=true;save();return}
- const n=placeFurn(IT[id].node||id,tx,ty,Object.assign(FURNX(id)||{},IT[id].node?{it:id,v:IT[id].nv}:{}));sfx(id==='porta'?'door':'place');if(stats)stats.built++;
+ const n=placeFurn(IT[id].node||id,tx,ty,Object.assign(FURNX(id)||{},IT[id].node?{it:id,v:IT[id].nv}:{}));sfx(id==='porta'?'door':'place');if(stats)stats.built++;onBuilt(id,n);
  if(id==='acamp'){toast('Acampamento montado: descanse, renasça e viaje daqui.');}if(id==='armadilha')toast('A armadilha pesca sozinha ao longo do dia.');if(id==='arca')toast('Baú pronto: guarde o que não precisa carregar.');if(id==='covo')toast('O covo pega camarão e siri ao longo do dia.');if(id==='aquario')toast('Aquário pronto: interaja para soltar peixes nele.');burst(n.x,n.y-4,'#e9e2cf',8,40,1);if(id==='cama'&&!known.jangada)setTimeout(()=>learnEv('wreck','Com um lugar pra voltar, você lembra das tábuas do avião: dá pra fazer uma jangada.'),1400);if(id==='cama'){spawnPoint={x:n.x,y:n.y+14};toast('Cama pronta: este é seu ponto de renascimento')}
  if(id==='parede'||id==='porta'||id==='cama'){const was=!!homeSet;calcComfort();if(!was&&homeSet)toast('Casa fechada! +4 de conforto, e as criaturas não entram')}else calcComfort();save();hudDirty=true}
 function grabThing(){if(P.boat)return;if(raft&&hyp(raft.x-P.x,raft.y-P.y)<26){raft=null;give('jangada',1);save();return}
  for(let i=0;i<animals.length;i++){const a=animals[i];if(hyp(a.x-P.x-P.fx*9,a.y-P.y-P.fy*9)<14){animals.splice(i,1);give('galinha',1);save();return}}
- const{tx,ty}=frontTile(),k=ty*W+tx,n=nodeGrid[k];if(n&&(ND[n.type].fur||ND[n.type].build)){if(n.type==='canteiro'&&n.crop){toast('Colha ou espere o canteiro esvaziar');return}if(n.type==='defumador'&&n.cook){toast('Espere o defumador terminar');return}if((n.type==='arca'||n.type==='baugrande')&&n.grid)for(const it of n.grid.items.splice(0))give(it.id,it.n,true,Object.keys(it.d).length?it.d:undefined);if(n.type==='aquario'&&n.aq)for(const f of n.aq)give(f,1,true);if(n.type==='covo'&&n.cat)NACT.covo(n);if(n.type==='armadilha'&&n.fish)collectTrap(n);removeNode(n);furn.splice(furn.indexOf(n),1);give(n.it||n.type,1);calcComfort();save();return}
+ const{tx,ty}=frontTile(),k=ty*W+tx,n=nodeGrid[k];if(n&&(ND[n.type].fur||ND[n.type].build)){if(n.type==='canteiro'&&n.crop){toast('Colha ou espere o canteiro esvaziar');return}if(n.type==='defumador'&&n.cook){toast('Espere o defumador terminar');return}if((n.type==='arca'||n.type==='baugrande'||n.type==='torre'||n.type==='bautr')&&n.grid)for(const it of n.grid.items.splice(0))give(it.id,it.n,true,Object.keys(it.d).length?it.d:undefined);if(n.type==='aquario'&&n.aq)for(const f of n.aq)give(f,1,true);if(n.type==='covo'&&n.cat)NACT.covo(n);if(n.type==='armadilha'&&n.fish)collectTrap(n);removeNode(n);furn.splice(furn.indexOf(n),1);give(n.it||n.type,1);if(n.type==='bandeira')onUnflag(n);calcComfort();save();return}
  if(floorG[k]){floorG[k]=0;give('piso',1);save()}}
 function landSpot(){for(const r of[14,20,27])for(let k=0;k<12;k++){const a=Math.atan2(P.fy,P.fx)+(k%2?1:-1)*Math.ceil(k/2)*.5,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,t=tileAt(x,y);if(t>=2&&t!==7){const n=nodeGrid[Math.floor(y/TS)*W+Math.floor(x/TS)];if(!n||n.gone||!ND[n.type].solid)return{x,y}}}return null}
 const nearRaft=()=>raft&&!P.boat&&hyp(raft.x-P.x,raft.y-P.y)<26;
@@ -409,7 +409,7 @@ function interactWith(it){
 function restAt(n){P.hp=P.maxHp;P.sta=P.maxSta;spawnPoint={x:n.x,y:n.y+16};burst(n.x,n.y-10,'#ffb340',14,50,1);sfx('bell');const h=hour();if(n.type==='acamp'&&(h>=18||h<5)){sleepAt(n,true);return}toast('Você descansou. Este lugar agora é seu ponto de renascimento.');save()}
 function sleepAt(bed,camp){spawnPoint={x:bed.x,y:bed.y+14};const h=hour();if(!(h>=18||h<5)){toast(bed.type==='rede'?'Ponto de renascimento definido. A rede custa 10 conchas por noite, a partir das 18h.':'Ponto de renascimento definido. Dá pra dormir a partir das 18h.');save();return}
  if(bed.type==='rede'){if(coins<10){toast('A pousada cobra 10 conchas pela noite na rede');sfx('deny');return}spend(10)}
- const f=$('fade');f.classList.add('on');state='fade';setTimeout(()=>{dayT=0;if(bed.type==='cama'){buffs.descansado=DAY*10/24*(1+.25*comfortLv)}applyStats();P.hp=P.maxHp;P.fome=Math.max(5,P.fome-18);enemies=enemies.filter(e=>e.type!=='shade'&&!e.raid);P.x=spawnPoint.x;P.y=spawnPoint.y;newDay();refillGroups(true);save();setTimeout(()=>{f.classList.remove('on');state='play';toast(bed.type==='cama'?`Bom dia! <b style="color:${BUFF.descansado.c}">Bem descansado</b>: mais vida e fôlego até a noite.`:'Bom dia! Vida recuperada.')},500)},700)}
+ const f=$('fade');f.classList.add('on');state='fade';setTimeout(()=>{dayT=0;if(islT[bed.ty*W+bed.tx]===flags.base)defRest();if(bed.type==='cama'){buffs.descansado=DAY*10/24*(1+.25*comfortLv)}applyStats();P.hp=P.maxHp;P.fome=Math.max(5,P.fome-18);enemies=enemies.filter(e=>e.type!=='shade'&&!e.raid);P.x=spawnPoint.x;P.y=spawnPoint.y;newDay();refillGroups(true);save();setTimeout(()=>{f.classList.remove('on');state='play';toast(bed.type==='cama'?`Bom dia! <b style="color:${BUFF.descansado.c}">Bem descansado</b>: mais vida e fôlego até a noite.`:'Bom dia! Vida recuperada.')},500)},700)}
 function travelTo(d){const f=$('fade');f.classList.add('on');state='fade';setTimeout(()=>{P.x=d.x;P.y=d.y;P.boat=false;P.lock=null;P.state='idle';cam.x=P.x;cam.y=P.y;
  if(raft){let best=null,bd=1e9;const tx=Math.floor(d.x/TS),ty=Math.floor(d.y/TS);for(let r=1;r<14&&!best;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const k=(ty+j)*W+tx+i;if(tiles[k]===0||tiles[k]===1){const q=hyp(i,j);if(q<bd){bd=q;best=[tx+i,ty+j]}}}if(best)raft={x:best[0]*TS+8,y:best[1]*TS+10}}
  dayT+=1.5/24;if(dayT>=1){dayT-=1;newDay()}enemies=enemies.filter(e=>e.type!=='shade'&&!e.raid);explore();save();setTimeout(()=>{f.classList.remove('on');state='play';areaTitle(d.n,'')},400)},600)}
@@ -451,7 +451,4 @@ function rollWeather(){if(Math.random()<.32){const s=rnd(8,19);weather.from=s;we
 function newDay(){day++;rollWeather();cityDay();for(const a of animals)drop('ovo',a.x+rnd(-6,6),a.y+rnd(-4,4),1);contracts=contracts.map(c=>c.claimed?genContract():c);for(const k in flags)if(k.startsWith('raid'))delete flags[k]}
 function hourTick(h){for(const n of furn){if(n.type==='armadilha'&&(n.fish||0)<3&&Math.random()<.3)n.fish=(n.fish||0)+1;if(n.type==='defumador'&&n.cook&&!n.ready&&absH()>=n.at){n.ready=1}}
  for(const n of furn)if(n.type==='canteiro'&&n.crop&&n.g<1&&(n.wd>=day||weather.rain>.5)){n.g=Math.min(1,n.g+1/CROP[n.crop].h*(1+.03*(sk('agricultura')-1)));if(n.g>.995)n.g=1;if(n.g>=1&&!n.ready){n.ready=1}}
- cityHour(Math.floor(h));if(Math.floor(h)===20)checkRaid();if(Math.floor(h)===6)refillGroups(false)}
-function checkRaid(){if(!settings.raids||P.boat)return;const bed=furn.find(f=>f.type==='cama');if(!bed||islAt(bed.x,bed.y)===4||day<4||day%3!==1||flags['raid'+day])return;if(hyp(P.x-bed.x,P.y-bed.y)>320)return;flags['raid'+day]=1;
- const bi=islAt(bed.x,bed.y);for(let k=0;k<3;k++){let x=0,y=0,ok=false;for(let t=0;t<24&&!ok;t++){const a=Math.random()*6.283,r=rnd(170,260);x=bed.x+Math.cos(a)*r;y=bed.y+Math.sin(a)*r;const tt=tileAt(x,y);ok=tt>=2&&tt!==7&&islAt(x,y)===bi&&!(homeSet&&homeSet.has(Math.floor(y/TS)*W+Math.floor(x/TS)))}if(!ok)continue;const e=spawnEnemy(k===2?'saqa':'saq',x,y,{noElite:1});e.raid=true;e.state='alert';e.t=.5}
- toast('Tochas se aproximam da sua casa...');sfx('bell')}
+ cityHour(Math.floor(h));if(Math.floor(h)===6)refillGroups(false)}

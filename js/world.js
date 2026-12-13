@@ -147,7 +147,7 @@ const EC={};for(const[k,h]of Object.entries({
  f1:'#b4dbe6',f1b:'#5ea6c8',f0:'#2f6f96',f7:'#4d6e58',fl:'#ffb040',cr:'#2a1410'}))EC[k]=rgbI(h);
 const WN=(()=>{const R=mulberry(91731),a=new Float32Array(4096);for(let i=0;i<4096;i++)a[i]=R()*2-1;return a})();
 function wn(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=WN[((yi&63)<<6)|(xi&63)],b=WN[((yi&63)<<6)|((xi+1)&63)],c=WN[(((yi+1)&63)<<6)|(xi&63)],d=WN[(((yi+1)&63)<<6)|((xi+1)&63)];return a+(b-a)*u+(c-a+(a-b-c+d)*u)*v}
-function chunkCanvas(cx,cy){const k=cx*1000+cy;let c=chunks.get(k);if(!c){c={cv:renderChunk(cx,cy),u:0};chunkMade++;chunks.set(k,c);if(chunks.size>70){let ok=-1,ou=Infinity;for(const[kk,v]of chunks)if(v.u<ou){ou=v.u;ok=kk}chunks.delete(ok)}}c.u=chunkTick;return c.cv}
+function chunkCanvas(cx,cy){const k=cx*1000+cy;let c=chunks.get(k);if(!c){c={cv:renderChunk(cx,cy),u:chunkTick};chunkMade++;chunks.set(k,c);if(chunks.size>70){let ok=-1,ou=Infinity;for(const[kk,v]of chunks)if(kk!==k&&v.u<ou){ou=v.u;ok=kk}chunks.delete(ok)}}c.u=chunkTick;return c.cv}
 /* prepara um pedaço vizinho por quadro, para andar sem travadas */
 function prefetchChunks(cx0,cy0,cx1,cy1){if(chunkMade)return;for(let cy=cy0-1;cy<=cy1+1;cy++)for(let cx=cx0-1;cx<=cx1+1;cx++){if(cx<-1||cy<-1||cx*CS>W||cy*CS>H)continue;if(!chunks.has(cx*1000+cy)){chunkCanvas(cx,cy);return}}}
 function renderChunk(cx,cy){

@@ -5,14 +5,14 @@
    desenha num quadro à parte, faz a silhueta deslocada 1px nas 4 direções e cola no mundo */
 const MCTX=ctx,OLB={};
 function olBuf(w,h){const k=w+'x'+h;if(!OLB[k]){const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=w;a.height=b.height=h;OLB[k]=[a,a.getContext('2d'),b,b.getContext('2d')]}return OLB[k]}
-function outlined(x,y,fn,w,h,col,oy){w=w||64;h=h||64;x=Math.round(x);y=Math.round(y);
+function outlined(x,y,fn,w,h,col,oy,k){w=w||64;h=h||64;k=k||1;x=Math.round(x);y=Math.round(y);
  if(ctx!==MCTX){fn();return}
- const[a,ax,b,bx]=olBuf(w,h),ox=w>>1;oy=oy||h-Math.round(h*.22);
- ax.setTransform(1,0,0,1,0,0);ax.globalAlpha=1;ax.clearRect(0,0,w,h);ax.imageSmoothingEnabled=false;ax.translate(ox-x,oy-y);
+ const W2=w*k,H2=h*k,[a,ax,b,bx]=olBuf(W2,H2),ox=w>>1;oy=oy||h-Math.round(h*.22);
+ ax.setTransform(1,0,0,1,0,0);ax.globalAlpha=1;ax.clearRect(0,0,W2,H2);ax.imageSmoothingEnabled=false;ax.setTransform(k,0,0,k,(ox-x)*k,(oy-y)*k);
  ctx=ax;try{fn()}finally{ctx=MCTX;ax.globalAlpha=1}
- bx.globalCompositeOperation='source-over';bx.clearRect(0,0,w,h);bx.drawImage(a,-1,0);bx.drawImage(a,1,0);bx.drawImage(a,0,-1);bx.drawImage(a,0,1);
- bx.globalCompositeOperation='source-in';bx.fillStyle=col||'#1a120a';bx.fillRect(0,0,w,h);bx.globalCompositeOperation='source-over';bx.drawImage(a,0,0);
- MCTX.drawImage(b,x-ox,y-oy)}
+ bx.globalCompositeOperation='source-over';bx.clearRect(0,0,W2,H2);bx.drawImage(a,-1,0);bx.drawImage(a,1,0);bx.drawImage(a,0,-1);bx.drawImage(a,0,1);
+ bx.globalCompositeOperation='source-in';bx.fillStyle=col||'#1a120a';bx.fillRect(0,0,W2,H2);bx.globalCompositeOperation='source-over';bx.drawImage(a,0,0);
+ if(k===1)MCTX.drawImage(b,x-ox,y-oy);else MCTX.drawImage(b,x-ox,y-oy,w,h)}
 
 /* --- tons: clarear (k>0) ou escurecer (k<0) uma cor --- */
 const SHC={};
@@ -40,7 +40,7 @@ Object.assign(SAQP.saqa,{hs:'short',hood:'#4a4030',mask:'#3a3428',ts:'torn'});
 Object.assign(SAQP.saql,{hs:'short',beard:'#1d1410',coat:'#3a1410',hatS:'wide',ts:'vest'});
 
 /* --- pessoa no mundo: mesmo tamanho de antes (8 de largura, ~18 de altura), com sombreado --- */
-function drawHuman(x,y,pal,dir,ph,o){o=o||{};const side=dir==='l'||dir==='r',F=o.flash,C=c=>F?'#ffffff':c,D=(c,k)=>F?'#ffffff':sh(c,k);x=Math.round(x);y=Math.round(y);
+function drawHuman(x,y,pal,dir,ph,o){o=o||{};if(HD&&!o.lo)return drawHumanHD(x,y,pal,dir,ph,o);const side=dir==='l'||dir==='r',F=o.flash,C=c=>F?'#ffffff':c,D=(c,k)=>F?'#ffffff':sh(c,k);x=Math.round(x);y=Math.round(y);
  ctx.save();if(dir==='l'){ctx.translate(x*2,0);ctx.scale(-1,1)}
  const l1=ph>.3?-1:0,l2=ph<-.3?-1:0,pc=pal.pants||'#35506e',bt=pal.boots||'#3b2616',sk=pal.skin,tp=pal.top,t2=pal.top2||tp,hr=pal.hair,EY=pal.eye||'#1d1410',ps=pal.pantsS,bs=pal.bootS;
  /* pernas e botas */

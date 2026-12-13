@@ -1,0 +1,56 @@
+"""v0.11 Som: fundo contínuo por lugar, instrumentos, pausas na música, tema de chefe, passos, opções."""
+from h7 import *
+async def main():
+    async with async_playwright() as p:
+        b,pg,errs=await boot(p)
+        await pg.wait_for_timeout(1500)
+        r=await ev(pg,"[AC.state,!!AMBG,!!MUSB,settings.amb,settings.passos,OPT.some(o=>o[0]==='amb'),OPT.some(o=>o[0]==='passos')]")
+        check('áudio ligado, volume do ambiente e passos nas opções',r==['running',True,True,0.7,True,True,True],r)
+        # fundo por lugar
+        async def zone(js):
+            await ev(pg,f"(()=>{{{js};P.boat=false;enemies.length=0;combatT=0;weather.rain=0;return 0}})()"); await pg.wait_for_timeout(1200)
+            return await ev(pg,"[SOM.zone,SOM.lv,SOM.water]")
+        r=await zone("const I=ISLB[3];__dev.tp(I.cx*TS+8,I.cy*TS+8)")
+        check('Ilha dos Ossos: vento forte',r[0]=='ossos' and r[1]['wind']>.2 and r[1]['rumble']==0,r)
+        r=await zone("const I=ISLB[6];__dev.tp(I.cx*TS+8,I.cy*TS+8)")
+        check('Ilha das Cinzas: ronco grave',r[0]=='cinzas' and r[1]['rumble']>.3,r)
+        r=await zone("const I=ISLB[2];__dev.tp(I.cx*TS+8,I.cy*TS+8)")
+        check('Brejo: som de brejo',r[0]=='brejo' and r[1]['marsh']>.2,r)
+        r=await zone("dayT=.5;__dev.tp(VIL.x,VIL.y)")
+        check('Porto Remendo de dia: burburinho da cidade',r[0]=='porto' and r[1]['town']>.1,r)
+        r=await zone("let b=null;for(let k=0;k<tiles.length&&!b;k++){const tx=k%W,ty=k/W|0;if(tiles[k]===2&&islT[k]===1&&tiles[k+2]<=1)b=[tx,ty]}__dev.tp(b[0]*TS+8,b[1]*TS+8)")
+        check('na praia o mar fica mais alto',r[2]>.15 and r[1]['surf']>.05,r)
+        r=await ev(pg,"(()=>{const a=SOM.lv.wind;combatT=3;bedTick(.016);const b=SOM.lv.wind;combatT=0;return [a,b]})()")
+        check('em luta o fundo abaixa',r[1]<r[0],r)
+        # música
+        r=await ev(pg,"(()=>{dayT=.5;const I=ISLB[3];__dev.tp(I.cx*TS+8,I.cy*TS+8);P.boat=false;return 0})()"); await pg.wait_for_timeout(2600)
+        r=await ev(pg,"[MU.mood,MOODS.ossos.inst,MOODS.porto.inst,MOODS.brejo.inst,MOODS.mar.inst]")
+        check('troca de música com fade e instrumento de cada região',r==['ossos','bell','pluck','reed','flute'],r)
+        r=await ev(pg,"(()=>{MU.on=AC.currentTime-1;return 0})()"); await pg.wait_for_timeout(600)
+        r=await ev(pg,"[!!MU.rest]")
+        check('a música da exploração faz pausas',r==[True],r)
+        r=await ev(pg,"(()=>{combatT=30;return 0})()"); await pg.wait_for_timeout(1200)
+        r=await ev(pg,"[MU.mood,!!MU.rest]")
+        check('luta acaba com a pausa e entra rápido',r==['combate',False],r)
+        r=await ev(pg,"(()=>{const e=__dev.spawnEnemy('ferreiro',P.x+120,P.y,{});return bossMood(e)})()")
+        check('cada chefe tem o seu tema',r=='chefe_ferreiro',r)
+        r=await ev(pg,"(()=>{enemies=enemies.filter(e=>e.type!=='ferreiro');combatT=0;return 0})()")
+        # passos
+        await ev(pg,"(()=>{const I=ISLB[1];__dev.tp(startPt.x,startPt.y);SOM.steps=0;return 0})()"); await pg.wait_for_timeout(300)
+        await pg.keyboard.down('KeyD'); await pg.wait_for_timeout(900); await pg.keyboard.up('KeyD')
+        r=await ev(pg,"SOM.steps")
+        check('andar faz som de passos',r>=3,r)
+        await ev(pg,"(()=>{settings.passos=false;SOM.steps=0;return 0})()")
+        await pg.keyboard.down('KeyA'); await pg.wait_for_timeout(700); await pg.keyboard.up('KeyA')
+        r=await ev(pg,"SOM.steps"); await ev(pg,"settings.passos=true;0")
+        check('a opção desliga os passos',r==0,r)
+        # opções
+        r=await ev(pg,"(()=>{openScr('opts');const i=scr.rows.findIndex(r=>r.opt==='amb');const ok=SCR.opts.lr(scr.rows[i],-1);const v=settings.amb;closeScr();return [ok,v,Math.round(AMBG.gain.value*100)/100]})()")
+        check('baixar o volume do ambiente nas opções',r[0] and abs(r[1]-.6)<.01 and abs(r[2]-.3)<.01,r)
+        # desempenho com tudo tocando
+        await ev(pg,"(()=>{__dev.tp(VIL.x,VIL.y);return 0})()"); await pg.wait_for_timeout(3000)
+        f=await ev(pg,"""new Promise(r=>{let n=0;const t0=performance.now();function f(){n++;if(performance.now()-t0<3000)requestAnimationFrame(f);else r(n/3)}requestAnimationFrame(f)})""")
+        check('60 fps com música, fundo e passos',f>=55,f)
+        check('t22: sem erros',not errs,errs[:3])
+        await b.close()
+run(main)

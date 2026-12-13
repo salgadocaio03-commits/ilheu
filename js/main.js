@@ -10,11 +10,12 @@ function navAxes(dt){
  return[dv,dh]}
 function updFx(dt){
  for(const p of parts){p.life-=dt;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const k=1-Math.min(1,dt*3);p.vx*=k;if(!p.g)p.vy*=k}parts=parts.filter(p=>p.life>0);if(parts.length>700)parts.splice(0,parts.length-700);
- for(const t of texts){t.t+=dt;t.y-=dt*16}texts=texts.filter(t=>t.t<.9);
+ for(const t of texts){t.t+=dt;t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy+=t.g*dt}texts=texts.filter(t=>t.t<.9);
  for(const s of slashes)s.t+=dt;slashes=slashes.filter(s=>s.t<.6);
  shake=Math.max(0,shake-dt*22)}
 function shadeSpot(){for(let i=0;i<10;i++){const a=Math.random()*6.283,r=rnd(190,260),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,t=tileAt(x,y);if(t<2||t===7||t===10)continue;if(zoneAt(x,y)<1||islAt(x,y)===4)continue;return{x,y}}return null}
-const AMB={verde:[['chirp','chirp','wind'],['cricket','cricket','wind']],porto:[['gull','wave','bell','chirp'],['cricket','wave']],brejo:[['frogA','frogA','wind'],['frogA','cricket','cricket']],ossos:[['wind','wind','gull'],['wind','cricket']],mar:[['wave','wave','gull'],['wave','wave']]};
+const AMB={verde:[['chirp','chirp','wind'],['cricket','cricket','wind']],porto:[['gull','wave','bell','chirp','hammer','creak'],['cricket','wave']],brejo:[['frogA','frogA','wind'],['frogA','cricket','cricket']],ossos:[['wind','wind','gull'],['wind','cricket']],mar:[['wave','wave','gull'],['wave','wave']],
+ recife:[['gull','wave','drip','gull'],['wave','drip','cricket']],cinzas:[['crackle','crackle','rumble','hiss'],['crackle','hiss','rumble']]};
 /* o que corre mesmo durante a contemplação: tempo, clima, fauna, música */
 function ambient(dt){
  T+=dt;playTime+=dt;dayT+=dt/DAY;if(dayT>=1){dayT-=1;newDay();toast(`Amanhece o dia ${day}`)}
@@ -24,11 +25,11 @@ function ambient(dt){
  if(stats){const il=islAt(P.x,P.y);if(il&&!P.boat)stats.isl[il]=(stats.isl[il]||0)+dt}
  if((tick.sch=(tick.sch||0)-dt)<=0){tick.sch=rnd(20,40);schools=schools.filter(c=>T-c.t<150);if(schools.length<3){for(let i=0;i<14;i++){const a=Math.random()*6.283,r=rnd(60,300),x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,t=tileAt(x,y);if(t!==1&&t!==7&&!(t===0&&Math.random()<.4))continue;let land=false;for(const[ox,oy]of[[24,0],[-24,0],[0,24],[0,-24],[40,0],[-40,0],[0,40],[0,-40]]){const q=tileAt(x+ox,y+oy);if(q>=2&&q!==7){land=true;break}}if(land){schools.push({x,y,t:T});break}}}}
  if(buffs.regen>0&&P.state!=='dead')P.hp=Math.min(P.maxHp,P.hp+dt);
- updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);v7Tick(dt);v8Tick(dt);
+ updCritters(dt);updAnimals(dt);if(VIL&&hyp(P.x-VIL.x,P.y-VIL.y)<900)updNPCs(dt);v5Tick(dt);updLobs(dt);v6Tick(dt);v7Tick(dt);v8Tick(dt);feelTick(dt);defTick(dt);raidTick(dt);secretTick(dt);
  for(const n of shaking){n.shake-=dt;if(n.shake<=0){n.shake=0;shaking.delete(n)}}
- if((tick.amb-=dt)<=0){tick.amb=rnd(3.5,7.5);const il=islAt(P.x,P.y),bio=P.boat||!il?'mar':ISLB[il].bio,pool=AMB[bio]||AMB.mar;if(weather.rain<.6||Math.random()<.3)sfx(pick(pool[isNight()?1:0]))}
+ if((tick.amb-=dt)<=0){tick.amb=rnd(3.5,7.5);const il=islAt(P.x,P.y),bio=P.boat||!il?'mar':ISLB[il].bio,pool=AMB[bio]||AMB.mar;if(weather.rain<.6||Math.random()<.3)ambSfx(pick(pool[isNight()?1:0]))}
  if((tick.mood-=dt)<=0){tick.mood=.5;const il=islAt(P.x,P.y);
-  MU.want=state==='contemplate'?'mirante':activeBoss&&!activeBoss.dead?'chefe':combatT>0?'combate':P.boat||!il?'mar':il===4?'porto':isNight()?'noite':ISLB[il].bio}}
+  MU.want=state==='contemplate'?'mirante':activeBoss&&!activeBoss.dead?bossMood(activeBoss):combatT>0?'combate':P.boat||!il?'mar':il===4?'porto':isNight()?'noite':ISLB[il].bio}}
 function update(dt){
  ambient(dt);
  updPlayer(dt);
@@ -49,7 +50,7 @@ function update(dt){
   else for(const e of enemies){if(e.dead||e.sub||e.state==='sleep')continue;if(hyp(e.x-p.x,e.y-(EN[e.type].boss?12:4)-p.y)<p.r+e.r){
    if((e.type==='hermit'||e.type==='reicrab'||e.state==='guard')&&e.state!=='stun'&&Math.abs(angDiff(e.fa,Math.atan2(-p.vy,-p.vx)))<1.05){sfx('clank');ftext(e.x,e.y-20,'Bloqueado','#cfe3e8',8);p.gone=true;break}
    if(e.broken&&e.state==='stun'&&p.pl){p.gone=true;break}const crit=e.state==='stun'||e.state==='stuck',tm=p.pl?tierMul(e,p.tier||1):1,dd=Math.max(1,Math.round(p.dmg*(crit?1.6:1)*tm));if(p.pl&&tm<1)tierNote(e,p.tier||1);damageEnemy(e,dd,crit||p.kind==='rock'||p.kind==='glob'||p.kind==='wisp'||p.kind==='spit',p.x,p.y,null);posture(e,dd*(e.type==='fly'?3:.5));if(p.pl&&e.type!=='dummy')xp('pontaria',3);p.gone=true;break}}
-  const n=nodeGrid[Math.floor((p.y+8)/TS)*W+Math.floor(p.x/TS)];if(n&&!n.gone&&ND[n.type].solid&&hyp(n.x-p.x,n.y-6-p.y)<(ND[n.type].r||6)+4)p.gone=true;if(p.life<=0)p.gone=true;
+  const n=nodeGrid[Math.floor((p.y+8)/TS)*W+Math.floor(p.x/TS)];if(n&&!n.gone&&!p.tw&&ND[n.type].solid&&hyp(n.x-p.x,n.y-6-p.y)<(ND[n.type].r||6)+4)p.gone=true;if(p.life<=0)p.gone=true;
   if(p.kind==='wisp'&&Math.random()<.5)parts.push({x:p.x,y:p.y,vx:rnd(-6,6),vy:rnd(-6,6),g:0,life:.3,max:.3,col:p.friendly?'#6ff3ff':'#9fffe0',s:1});
   if(p.gone){burst(p.x,p.y,p.kind==='glob'||p.kind==='spit'?'#8fb04f':p.kind==='wisp'?'#9fffe0':'#9a9ea6',6,50,1);if(p.puddle&&!p.friendly&&tileAt(p.x,p.y+6)>=2)puddles.push({x:p.x,y:p.y+6,r:14,life:4})}}
  if(projs.some(p=>p.gone))projs=projs.filter(p=>!p.gone);
@@ -64,7 +65,7 @@ function update(dt){
  if((tick.save-=dt)<=0){tick.save=20;save()}
 }
 function titleCam(rdt){titleA+=rdt*.03;const I1=ISLB[1];cam.x=I1.cx*TS+Math.cos(titleA)*I1.r*TS*.45;cam.y=I1.cy*TS+Math.sin(titleA*1.3)*I1.r*TS*.3}
-function camFollow(rdt){let tx,ty;if(P.lock){tx=P.x+(P.lock.x-P.x)*.35;ty=P.y-8+(P.lock.y-P.y)*.35}else{tx=P.x+P.fx*12;ty=P.y-8+P.fy*10}const k=1-Math.pow(.002,rdt);cam.x+=(tx-cam.x)*k+camKick.x;cam.y+=(ty-cam.y)*k+camKick.y;camKick.x*=Math.pow(.0005,rdt);camKick.y*=Math.pow(.0005,rdt);cam.z+=(1-cam.z)*(1-Math.pow(.02,rdt));if(Math.abs(cam.z-1)<.002)cam.z=1}
+function camFollow(rdt){let tx,ty;if(P.lock){tx=P.x+(P.lock.x-P.x)*.35;ty=P.y-8+(P.lock.y-P.y)*.35}else{tx=P.x+P.fx*12;ty=P.y-8+P.fy*10}bossShowTick(rdt);if(bossShow&&bossShow.k){const b=bossShow.e;tx+=(b.x-tx)*bossShow.k;ty+=(b.y-20-ty)*bossShow.k}const k=1-Math.pow(.002,rdt);cam.x+=(tx-cam.x)*k+camKick.x;cam.y+=(ty-cam.y)*k+camKick.y;camKick.x*=Math.pow(.0005,rdt);camKick.y*=Math.pow(.0005,rdt);cam.z+=(1-cam.z)*(1-Math.pow(.02,rdt));if(Math.abs(cam.z-1)<.002)cam.z=1}
 function scrInput(dt){const D=SCR[scr.id];if(D.gin&&D.grid&&D.grid(true)&&!scr.wait){D.gin(dt);return}
  if(scr.wait){if(I.p.esc||I.p.back&&lastInput==='kb'){scr.wait=null;drawScr();return}
   if(padNew>=0){const b=padNew;if(b===9||(b>=12&&b<=16)){sfx('deny');return}const a=scr.wait,old=settings.pad[a];for(const k in settings.pad)if(k!==a&&settings.pad[k]===b)settings.pad[k]=old;settings.pad[a]=b;scr.wait=null;saveSettings();sfx('craft');hudDirty=true;drawScr()}return}
@@ -104,13 +105,13 @@ function frame(now){
  else if(state==='help'){if(I.p.ok||I.p.back||I.p.help)closeHelp()}
  else if(state==='dead'){updFx(rdt);if(I.p.ok)respawn()}
  else updFx(rdt);
- musicTick();
+ musicTick();somTick(rdt);
  render();hud();requestAnimationFrame(frame);
 }
 addEventListener('keydown',e=>{if(e.code==='Enter')e.preventDefault()},true);
 addEventListener('pointerdown',()=>unlock());
 (function boot(){applyVol();genWorld(12345);titleNote();MU.want='titulo';requestAnimationFrame(frame)})();
-if(location.hash==='#dev')window.__dev={get P(){return P},get enemies(){return enemies},get raft(){return raft},set raft(v){raft=v},get ARENA(){return ARENA},get inv(){return inv},get tools(){return tools},get state(){return state},set state(v){state=v},get dayT(){return dayT},set dayT(v){dayT=v},get day(){return day},get flags(){return flags},get explored(){return explored},get tiles(){return tiles},get islT(){return islT},get zoneP(){return zoneP},get nodes(){return nodes},get puddles(){return puddles},get projs(){return projs},get items(){return items},
+if(/^#dev\b/.test(location.hash))window.__dev={get P(){return P},get enemies(){return enemies},get raft(){return raft},set raft(v){raft=v},get ARENA(){return ARENA},get inv(){return inv},get tools(){return tools},get state(){return state},set state(v){state=v},get dayT(){return dayT},set dayT(v){dayT=v},get day(){return day},get flags(){return flags},get explored(){return explored},get tiles(){return tiles},get islT(){return islT},get zoneP(){return zoneP},get nodes(){return nodes},get puddles(){return puddles},get projs(){return projs},get items(){return items},
  get GROUPS(){return GROUPS},get TRAILS(){return TRAILS},get VIL(){return VIL},get POIS(){return POIS},get TOTEMS(){return TOTEMS},get npcs(){return npcs},get critters(){return critters},get animals(){return animals},get contracts(){return contracts},get skills(){return skills},get coins(){return coins},set coins(v){coins=v;hudDirty=true},get weather(){return weather},get buffs(){return buffs},get furn(){return furn},get floorG(){return floorG},get scr(){return scr},get dlg(){return dlg},get cam(){return cam},get settings(){return settings},get wlvl(){return wlvl},get homeSet(){return homeSet},get comfort(){return comfort},get slot(){return slot},get startPt(){return startPt},get chunks(){return chunks},get contemplate(){return contemplate},
  get known(){return known},get knownC(){return knownC},get newRec(){return newRec},get stats(){return stats},get schools(){return schools},spawnEnemy,give:(k,n)=>give(k,n),learn,save:()=>save(),openScr,closeScr,findInteract,interactWith,hourTick,newDay,placeFurn,calcComfort,genContract,xp,readSlot,zoneAt,islAt,tileAt,progAt,ISL,ISLB,W,H,TS,
  tp:(x,y)=>{P.x=x;P.y=y;cam.x=x;cam.y=y;P.boat=false}};
