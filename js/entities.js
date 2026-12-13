@@ -127,8 +127,8 @@ function hitNode(n){
  hitstop=Math.max(hitstop,.025);rumble(.04,0,.25);
  if(n.hp<=0){n.gone=true;n.regrowAt=T+d0.regrow;const extra=Math.random()<(sk(skn)-1)*(skn==='coleta'?.05:.04)?1:0;for(const[id,a,b]of d0.drop)drop(id,n.x,n.y-6,ri(a,b)+extra);xp(skn,d0.tool==='any'?1:3);burst(n.x,n.y-8,d0.tool==='pick'?'#9a9ea6':'#8a5a2e',10,70,1,.6);shake=Math.max(shake,2)}
 }
-function stunEnemy(e,t){if(e.dead)return;e.state='stun';e.t=t;e.z=0;e.tl=0;e.ambush=false;if(e.type==='warden')e.alpha=1;ftext(e.x,e.y-(EN[e.type].h||20)-6,'Atordoado!','#ffd23f',9)}
-function posture(e,a,par){if(!e||e.dead||!e.pm||e.state==='bones'||e.broken||e.state==='sleep')return;if(e.type==='ferreiro'&&!par)a*=.35;e.pos+=a;e.posT=0;if(e.pos>=e.pm)breakPosture(e)}
+function stunEnemy(e,t){if(e.dead||e.state==='phaseT')return;e.trans=false;e.sub=false;e.alpha=1;e.state='stun';e.t=t;e.z=0;e.tl=0;e.ambush=false;if(e.type==='warden')e.alpha=1;ftext(e.x,e.y-(EN[e.type].h||20)-6,'Atordoado!','#ffd23f',9)}
+function posture(e,a,par){if(!e||e.dead||!e.pm||e.state==='bones'||e.broken||e.state==='sleep'||e.trans||e.sub||e.state==='phaseT')return;if(e.type==='ferreiro'&&!par)a*=.35;e.pos+=a;e.posT=0;if(e.pos>=e.pm)breakPosture(e)}
 function breakPosture(e){const boss=EN[e.type].boss;e.pos=e.pm;stunEnemy(e,boss?3.6:2.2);if(boss){e.dbl=T+3.6;e.shield=0;setTimeout(()=>ftext(e.x,e.y-(EN[e.type].h||20)-26,'Dano em dobro!','#ffd23f',10),250)}e.broken=true;e.tl=0;ftext(e.x,e.y-(EN[e.type].h||20)-14,'Postura quebrada!','#fff3b0',10);ring(e.x,e.y-8,'#fff3b0');sfx('perfect');rumble(.15,.4,.8);hitstop=Math.max(hitstop,.08);if(!flags.tipBreak){flags.tipBreak=1;toast(`Postura quebrada! Ataque agora para um <b>golpe de misericórdia</b>.`)}}
 function execHit(e){const boss=EN[e.type].boss,t=wtier(),dmg=Math.max(1,Math.round(wdmg()*(boss?3:4)*tierMul(e,t)));e.broken=false;e.pos=0;e.t=boss?Math.max(e.t,2.2):Math.min(e.t,.35);hitstop=.22;slow=.45;shake=10;rumble(.35,1,1);ring(e.x,e.y-8,'#ffd23f');sfx('boom');if(stats)stats.exec++;
  damageEnemy(e,dmg,true,P.x,P.y,{kb:260,stop:.2,shake:9,mul:3,heavy:1},'Misericórdia! '+dmg);if(e.type!=='dummy')xp(curWeapon()==='punho'?'espada':wset(),boss?8:5)}
@@ -342,7 +342,7 @@ function eat(id){const it=IT[id];const[f0,h0,b]=it.eat,cm=1+.04*(sk('culinaria')
  ftext(P.x,P.y-26,h<0?'Argh, carne crua...':(f?`+${f} fome`:'')+(h>0?` +${h} vida`:''),h<0?'#ffb3a0':'#b6f59a',8);burst(P.x,P.y-10,'#fff3b0',5,30);hudDirty=true}
 function useSel(){const id=curSel();if(!id){sfx('deny');return}const it=IT[id];
  if(it.eat){eat(id);return}
- if(!it.place)return;if(P.boat){sfx('deny');return}const{tx,ty}=frontTile();if(!canPlace(id,tx,ty)){sfx('deny');ftext(P.x,P.y-24,id==='jangada'?'A jangada vai na água':(id==='covo'||id==='armadilha')?'Vai na água rasa':islT[ty*W+tx]===4?(flags.lot?'Só dentro do seu lote':'Compre um lote com a Iara'):!buildOk(id,tx,ty)?buildMsg(id):'Não cabe aí','#ffb3a0',8);return}inv[id]--;
+ if(!it.place)return;if(P.boat){sfx('deny');return}const{tx,ty}=frontTile();if(!canPlace(id,tx,ty)){sfx('deny');if(id==='bandeira'&&!buildOk(id,tx,ty)){toast(buildMsg(id)+'. Veja as ilhotas no mapa.');return}ftext(P.x,P.y-24,id==='jangada'?'A jangada vai na água':(id==='covo'||id==='armadilha')?'Vai na água rasa':islT[ty*W+tx]===4?(flags.lot?'Só dentro do seu lote':'Compre um lote com a Iara'):!buildOk(id,tx,ty)?buildMsg(id):'Não cabe aí','#ffb3a0',8);return}inv[id]--;
  if(id==='jangada'){raft={x:tx*TS+8,y:ty*TS+10};flags.raftPlaced=1;sfx('splash');burst(raft.x,raft.y,'#cdeef6',12,50);toast(`Jangada na água! Chegue perto e aperte ${g('act')} para embarcar`);save();hudDirty=true;return}
  if(id==='piso'){floorG[ty*W+tx]=1;sfx('place');burst(tx*TS+8,ty*TS+10,'#c08a50',6,30,1);hudDirty=true;return}
  if(id==='galinha'){animals.push({type:'galinha',x:tx*TS+8,y:ty*TS+10,hx:tx*TS+8,hy:ty*TS+10,r:3,t:0,st:'walk',vx:0,vy:0,f:1});sfx('hen');toast('A galinha bota um ovo por dia perto de onde você a soltou');hudDirty=true;save();return}
