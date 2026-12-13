@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'),dark=document.createElement('canvas'),dctx=dark.getContext('2d');
 let ctx=cv.getContext('2d');/* v0.6.6: let, para o contorno poder desenhar num quadro à parte */
-const TS=16,W=600,H=440,DAY=720,CS=32,VERSION='v0.11';
+const TS=16,W=600,H=440,DAY=720,CS=32,VERSION='v0.11.1';
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,hyp=Math.hypot,rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
 function angDiff(a,b){let d=b-a;while(d>Math.PI)d-=6.2832;while(d<-Math.PI)d+=6.2832;return d}
 function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -13,6 +13,7 @@ function fbm(n,x,y){let a=0,f=1,m=.5;for(let i=0;i<4;i++){a+=n(x*f,y*f)*m;f*=2;m
 /* pixel helpers */
 function rr(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
 function pe(c,cx,cy,rx,ry,col){c.fillStyle=col;cx=Math.round(cx);cy=Math.round(cy);rx=Math.round(rx);ry=Math.max(1,Math.round(ry));for(let dy=-ry;dy<=ry;dy++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-dy*dy/(ry*ry))));c.fillRect(cx-w,cy+dy,w*2+1,1)}}
+let HD=false;try{HD=localStorage.getItem('ilheu-hd')==='1'||/(^#|&)hd\b/.test(location.hash)}catch(e){}
 const px=(x,y,w,h,col)=>rr(ctx,x,y,w,h,col),pel=(x,y,a,b,col)=>pe(ctx,x,y,a,b,col);
 function mk(w,h,ax,ay,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');fn((a,b,cc,d,e)=>rr(x,a,b,cc,d,e),(a,b,cc,d,e)=>pe(x,a,b,cc,d,e),x);return{c,ax,ay}}
 function tri(r,cx,top,h,w,col){for(let y=0;y<=h;y++){const hw=Math.round(w/2*y/h);r(cx-hw,top+y,hw*2+1,1,col)}}

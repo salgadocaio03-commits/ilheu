@@ -108,7 +108,7 @@ const LOOK={
  beard:{n:'Barba',v:[0,1,2,3,4],l:['Nenhuma','Cheia','Cavanhaque','Bigode','Costeletas']},
  eye:{n:'Olhos',v:['#1d1410','#5a3418','#3a6a8a','#4a7a4a','#7d848c']}};
 const LOOKK=['skin','hs','hair','beard','eye'];
-function lookImg(lk){const c=document.createElement('canvas');c.width=78;c.height=30;const old=ctx;ctx=c.getContext('2d');
+function lookImg(lk){const c=document.createElement('canvas'),k=HD?2:1;c.width=78*k;c.height=30*k;const old=ctx;ctx=c.getContext('2d');ctx.scale(k,k);
  try{const pal=gearPal(lk);['d','r','u'].forEach((d,i)=>drawHuman(13+26*i,27,pal,d,0,{torn:pal.torn}))}finally{ctx=old}return c.toDataURL()}
 function openLook(mode){openScr('look',{mode,lk:Object.assign({},curLook())})}
 function rollLook(lk){for(const k of LOOKK){const v=LOOK[k].v;lk[k]=v[(Math.random()*v.length)|0]}}
