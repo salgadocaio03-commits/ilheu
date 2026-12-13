@@ -63,7 +63,7 @@ function chainBolt(src){let from=src,n=0;const hit=new Set([src]);while(n<3){let
 /* ----- chefes: três fases ----- */
 const PHM={golem:{2:'O Guardião ergue o braço-escudo, e o teto da ruína começa a cair!',3:'O Guardião perde o controle: investidas em sequência e tremores!'},toad:{2:'O brejo sobe! Pise nas vitórias-régias.',3:'Bocarra entra em fúria! Cuidado com a língua.'},
  warden:{2:'O Vigia se divide em sombras. Só o verdadeiro carrega a lanterna acesa.',3:'Fogos-fátuos fecham o círculo!'},arraia:{2:'A Arraia chama as enguias!',3:'A lagoa vira redemoinho!'},ferreiro:{2:'O martelo do Ferreiro incandesce!',3:'A cratera transborda de lava!'}};
-function bossPhaseCheck(e){if(['sleep','return','wake'].includes(e.state))return false;
+function bossPhaseCheck(e){if(e.trans&&e.state!=='phaseT')e.trans=false;if(['sleep','return','wake'].includes(e.state))return false;
  if(e.state==='phaseT'){e.trans=true;if(Math.random()<.3)parts.push({x:e.x+rnd(-20,20),y:e.y-rnd(0,30),vx:rnd(-30,30),vy:rnd(-50,-10),g:0,life:.5,max:.5,col:'#ffd23f',s:2});if(e.t<=0){e.trans=false;e.state='idle';e.t=.4}return true}
  const np=e.hp<e.max*.33?3:e.hp<e.max*.66?2:1;if(np>e.phase){e.phase=np;e.state='phaseT';e.t=1.6;e.trans=true;e.z=0;e.sub=false;e.alpha=1;e.tl=0;e.wave=null;shake=9;rumble(.6,1,1);sfx('boom');ring(e.x,e.y,'#ffd23f');setTimeout(()=>ring(e.x,e.y,'#ff6b4a'),300);
   if(P.state!=='dead'){const k=Math.atan2(P.y-e.y,P.x-e.x);P.kbx=Math.cos(k)*260;P.kby=Math.sin(k)*260}toast(`<b style="color:var(--gold)">Fase ${np}:</b> ${PHM[e.type][np]}`);onPhase(e,np);return true}return false}
