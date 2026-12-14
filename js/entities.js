@@ -31,9 +31,9 @@ function curWeapon(){const it=curItem();return it&&WP[it.id]?it.id:'punho'}
 const wset=()=>WP[curWeapon()].set;
 function moveset(){const s=wset(),m=MS[s].slice();if(s==='espada'&&curWeapon()!=='punho'&&sk('espada')>=10)m.push(MS4);if(s==='lanca'&&sk('lanca')>=10)m[2]=Object.assign({},m[2],{range:52});if(s==='clava'&&sk('clava')>=10)m[m.length-1]=Object.assign({},m[m.length-1],{quake:1});return wMods(m)}
 const dmgMul=()=>(flags.totem3?1.15:1)*(flags.totem6?1.1:1)*(buffs.forca>0?1.15:1);
-function wdmg(){const w=curWeapon(),s=WP[w].set;return wBase(curItem(),w)*(1+.03*(sk(s)-1))*(1+.12*((curItem()&&curItem().d.sh)||0))*dmgMul()}
+function wdmg(){const w=curWeapon(),s=WP[w].set;return wBase(curItem(),w)*(1+.03*(sk(s)-1))*(1+.12*((curItem()&&curItem().d.sh)||0))*dmgMul()*injDmgMul()*attrClava(s)}
 function armorId(){return eq.arm?eq.arm.id:null}
-function applyStats(){if(!P)return;const rs=buffs.descansado>0;P.maxHp=100+(flags.totem1?20:0)+(flags.totem5?20:0)+(comfortLv>=3?20:0)+(setOn('oss')?20:0)+(rs?10+5*comfortLv:0);P.maxSta=100+(flags.totem2?25:0)+(rs?20:0);P.hp=Math.min(P.hp,P.maxHp);P.sta=Math.min(P.sta,P.maxSta)}
+function applyStats(){if(!P)return;const rs=buffs.descansado>0;P.maxHp=100+(flags.totem1?20:0)+(flags.totem5?20:0)+(comfortLv>=3?20:0)+(setOn('oss')?20:0)+(rs?10+5*comfortLv:0)+attrHp();P.maxSta=100+(flags.totem2?25:0)+(rs?20:0)+attrSta();P.hp=Math.min(P.hp,P.maxHp);P.sta=Math.min(P.sta,P.maxSta)}
 function dirIn(){return(I.mx||I.my)?{x:I.mx/Math.hypot(I.mx,I.my),y:I.my/Math.hypot(I.mx,I.my)}:null}
 function faceLock(){if(!P.lock)return false;const dx=P.lock.x-P.x,dy=P.lock.y-P.y,d=hyp(dx,dy)||1;P.fx=dx/d;P.fy=dy/d;return true}
 const lockable=e=>!e.dead&&!e.sub&&e.state!=='bones'&&e.state!=='sleep'&&(e.alpha===undefined||e.alpha>.3);
@@ -47,7 +47,7 @@ function startAttack(i,dir){
  P.state='atk';P.combo=i;P.t=0;P.queued=false;P.qRoll=false;P.hitSet=new Set();let lg=A.lunge;if(tgt&&!A.spin){const d=hyp(tgt.x-P.x,tgt.y-P.y);if(d>A.range*.75)lg+=Math.min(170,(d-A.range*.6)*5)}P.vx=P.fx*lg;P.vy=P.fy*lg;P.atkA=A;P.quaked=false;
  slashes.push({a:Math.atan2(P.fy,P.fx),A,t:0});sfx('swing',A.heavy?1:0);
 }
-function startRoll(dir){if(P.sta<1){ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);sfx('deny');return}P.sta=Math.max(0,P.sta-(sk('esquiva')>=5?11:15)*(bless('folego')?.5:1)*(overKg()?1.5:1)*gRollCost());P.staDelay=.6;const d=dir||{x:P.fx,y:P.fy};P.rdx=d.x;P.rdy=d.y;P.fx=d.x;P.fy=d.y;P.state='roll';P.t=0;P.rollIF=(sk('esquiva')>=10?.38:.3)+gRollIF();P.perfect=false;P.qAtk=false;sfx('roll')}
+function startRoll(dir){if(P.sta<1){ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);sfx('deny');return}P.sta=Math.max(0,P.sta-(sk('esquiva')>=5?11:15)*(bless('folego')?.5:1)*(overKg()?1.5:1)*gRollCost());P.staDelay=.6;attrGain('agi',1);const d=dir||{x:P.fx,y:P.fy};P.rdx=d.x;P.rdy=d.y;P.fx=d.x;P.fy=d.y;P.state='roll';P.t=0;P.rollIF=(sk('esquiva')>=10?.38:.3)+gRollIF();P.perfect=false;P.qAtk=false;sfx('roll')}
 function startSpin(q){if(P.sta<4){P.state='idle';ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);return}P.sta=Math.max(0,P.sta-18);P.staDelay=.7;const A={dur:.42,act:[.03,.22],arc:7,range:31,mul:1.6+1.2*q,kb:340,cost:0,lunge:0,stop:.12,shake:6,heavy:1,big:1,spin:1};P.atkA=A;P.state='spin';P.t=0;P.hitSet=new Set();P.counterOn=P.counterT>0;P.counterT=0;slashes.push({a:0,A,t:0});sfx('spin');rumble(.15,.4,.6)}
 function shoot(){
  if(P.rcd>0)return;let kind=null;if(tools.arco&&(inv.flecha||0)>0)kind='arrow';else if(tools.estilingue&&(inv.pedra||0)>0)kind='pellet';
@@ -157,19 +157,19 @@ function killEnemy(e,heavy){
  for(const ct of contracts){if(ct.claimed)continue;if(ct.k==='caca'&&ct.ty===e.type)ct.prog=Math.min(ct.n,ct.prog+1);if(ct.k==='elite'&&e.elite)ct.prog=1}
  const bi=d.boss;if(bi){bossDown(e);flags['boss'+bi]=true;setTimeout(()=>{give('trofeu'+bi,1,true);toast(`Você ganhou: <b>${IT['trofeu'+bi].n}</b>. Pendure em casa.`)},2600);shake=10;rumble(.6,1,1);sfx('boom');bossBar(null);setTimeout(()=>toast(`${d.n} caiu! Leve o fragmento até o totem.`),600);save()}}
 function coinsPending(n){earn(n)}
-function die(){if(bless('segundoFolego')&&flags.sfDay!==day&&P.state!=='dead'){flags.sfDay=day;P.hp=Math.round(P.maxHp*.3);P.inv=1.6;P.state='idle';ftext(P.x,P.y-30,'Segundo fôlego!','#ffd23f',11);sfx('level');burst(P.x,P.y-10,'#ffd23f',20,90);return}if(stats){const c=P.lastSrc||'?';stats.deaths[c]=(stats.deaths[c]||0)+1}P.hp=0;P.state='dead';deadT=1.3;slow=0;sfx('die');rumble(.5,1,1);P.lock=null;if(P.fish)endFish()}
+function die(){if(bless('segundoFolego')&&flags.sfDay!==day&&P.state!=='dead'){flags.sfDay=day;P.hp=Math.round(P.maxHp*.3);P.inv=1.6;P.state='idle';ftext(P.x,P.y-30,'Segundo fôlego!','#ffd23f',11);sfx('level');burst(P.x,P.y-10,'#ffd23f',20,90);return}if(stats){const c=P.lastSrc||'?';stats.deaths[c]=(stats.deaths[c]||0)+1}P.defeat=defeatKind();deadText(P.defeat);P.hp=0;P.state='dead';deadT=1.3;slow=0;sfx('die');rumble(.5,1,1);P.lock=null;if(P.fish)endFish()}
 function hurtPlayer(dmg,sx,sy,src,o){if(bless('pele'))dmg=Math.round(dmg*.85);
  o=o||{};if(state!=='play'||P.state==='dead')return false;
- if(P.rollIF>0){if(!P.perfect){P.perfect=true;gainFury(8);ftext(P.x,P.y-24,'Esquiva!','#6ff3ff',10);P.sta=Math.min(P.maxSta,P.sta+25+sk('esquiva'));slow=.3;sfx('perfect');rumble(.05,0,.4);xp('esquiva',6);P.counterT=.9;if(stats)stats.dodge++;if(!flags.tipDodge){flags.tipDodge=1;toast('Esquiva perfeita! O próximo golpe vira contra-ataque.')}}return false}
+ if(P.rollIF>0){if(!P.perfect){P.perfect=true;gainFury(8);ftext(P.x,P.y-24,'Esquiva!','#6ff3ff',10);P.sta=Math.min(P.maxSta,P.sta+25+sk('esquiva'));slow=.3;sfx('perfect');rumble(.05,0,.4);xp('esquiva',6);attrGain('agi',4);P.counterT=.9;if(stats)stats.dodge++;if(!flags.tipDodge){flags.tipDodge=1;toast('Esquiva perfeita! O próximo golpe vira contra-ataque.')}}return false}
  if(P.inv>0)return false;if(P.fish)endFish();
  if(P.state==='block'&&!o.unb){const f=Math.atan2(P.fy,P.fx),a=Math.atan2(sy-(P.y-4),sx-P.x);if(Math.abs(angDiff(f,a))<1.6){
   if(P.blockT<.22+.007*(sk('defesa')-1)){ftext(P.x,P.y-26,'Aparo!','#6ff3ff',11);slow=.35;sfx('parry');rumble(.12,.6,.8);P.sta=Math.min(P.maxSta,P.sta+15);P.inv=.2;hitstop=Math.max(hitstop,.09);shake=Math.max(shake,3);burst((P.x+sx)/2,(P.y-6+sy)/2,'#d8ffff',12,90);
    if(src&&!o.proj){stunEnemy(src,EN[src.type].boss?1.2:1.4);posture(src,(src.pm||20)*.45*(flags.desafioOk?1.25:1),1);onParry(src)}xp('defesa',8);if(stats)stats.parry++;if(sk('defesa')>=10)P.counterT=1.2;if(!flags.tipParry){flags.tipParry=1;toast('Aparo perfeito! O inimigo fica atordoado e leva crítico.')}return'parry'}
-  if(src&&src.type==='dummy')dummyChal(0,src);P.sta-=dmg*1.5*(sk('defesa')>=5?.75:1);P.staDelay=.8;sfx('block');burst((P.x+sx)/2,(P.y-6+sy)/2,'#fff3b0',6,60);const k=Math.atan2(P.y-sy,P.x-sx);moveEnt(P,Math.cos(k)*5,Math.sin(k)*5,pWalk);P.inv=.25;xp('defesa',2);
+  if(src&&src.type==='dummy')dummyChal(0,src);P.sta-=dmg*1.5*(sk('defesa')>=5?.75:1)*injBlockMul();P.staDelay=.8;attrGain('res',dmg*.1);sfx('block');burst((P.x+sx)/2,(P.y-6+sy)/2,'#fff3b0',6,60);const k=Math.atan2(P.y-sy,P.x-sx);moveEnt(P,Math.cos(k)*5,Math.sin(k)*5,pWalk);P.inv=.25;xp('defesa',2);
   let d2;if(P.sta<0){P.sta=0;ftext(P.x,P.y-26,'Guarda quebrada!','#ffb3a0',9);P.state='hurt';P.t=.55;P.kbx=Math.cos(k)*120;P.kby=Math.sin(k)*120;d2=Math.round(dmg*.5)}else d2=Math.round(dmg*.12);
   d2=Math.round(d2*(1-armor(src)));if(d2>0){P.hp-=d2;ftext(P.x,P.y-24,'-'+d2,'#ffb3a0',9)}P.lastHurt=T;if(P.hp<=0)die();return'block'}}
  if(o.train){if(src)dummyChal(0,src);P.state='hurt';P.t=.15;const k=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(k)*110;P.kby=Math.sin(k)*110;ftext(P.x,P.y-24,'Pego!','#ffcf6e',9);sfx('block');P.inv=.4;return true}
- P.lastSrc=src?src.type:(o.cause||'?');dmg=Math.max(1,Math.round(dmg*(1-armor(src))*gUndead(src)));
+ P.lastSrc=src?src.type:(o.cause||'?');P.lastSrcE=src||null;dmg=Math.max(1,Math.round(dmg*(1-armor(src))*gUndead(src)));attrGain('res',dmg*.3);if(P.hp-dmg>0)injOnHit(dmg,src);
  P.hp-=dmg;P.inv=.75;P.lastHurt=T;const a=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(a)*170*gKb();P.kby=Math.sin(a)*170*gKb();P.state='hurt';P.t=.18;P.full=false;
  hitstop=Math.max(hitstop,.08);shake=Math.max(shake,5);rumble(.25,1,.6);sfx('hurt');hurtFlash=1;lastFight=T;ftext(P.x,P.y-24,'-'+dmg,'#ff6b4a',10);burst(P.x,P.y-8,'#ff6b4a',8,80);
  const v=$('vig');v.style.opacity=1;setTimeout(()=>v.style.opacity=0,180);
@@ -205,7 +205,7 @@ function updEnemy(e,dt){
  const d=EN[e.type],walk=walkFor(e),fl=flyer(e),em=(e.elite?1.3:1)*(e.grp&&e.grp.zone===2?1.12:1);e.flash=Math.max(0,e.flash-dt);e.t-=dt;e.bang=Math.max(0,e.bang-dt);e.gcd-=dt;
  e.posT+=dt;if(e.posT>1.6&&e.pos>0&&!e.broken)e.pos=Math.max(0,e.pos-e.pm*.22*dt);if(e.broken&&e.state!=='stun'){e.broken=false;e.pos=0}
  if(Math.abs(e.kbx)+Math.abs(e.kby)>1){moveEnt(e,e.kbx*dt,e.kby*dt,walk,fl);const k=1-Math.min(1,dt*9);e.kbx*=k;e.kby*=k}
- const dx=P.x-e.x,dy=P.y-e.y,dd=hyp(dx,dy)||1,alive=P.state!=='dead'&&(!P.boat||fl)&&!inHome(P),dm=Math.round(d.dmg*em),no=d.no*(isNight()&&e.type!=='shade'?1.15:1),fromHome=hyp(e.x-e.hx,e.y-e.hy);
+ const dx=P.x-e.x,dy=P.y-e.y,dd=hyp(dx,dy)||1,alive=P.state!=='dead'&&(!P.boat||fl)&&!inHome(P)&&!flags.cage,dm=Math.round(d.dmg*em),no=d.no*(isNight()&&e.type!=='shade'?1.15:1),fromHome=hyp(e.x-e.hx,e.y-e.hy);
  if(e.type==='shade'){const n=isNight();e.alpha=clamp(e.alpha+(n?dt:-dt*.8),0,1);if(!n&&e.alpha<=0){e.dead=true;return}}
  if(e.raid&&!isNight()&&hyp(e.x-P.x,e.y-P.y)>260){e.dead=true;return}
  if(e.state==='bones'){if(e.t<=0){e.state='chase';e.hp=Math.round(e.max*.5);e.t=.5;ftext(e.x,e.y-18,'Ele se remonta!','#e8e2cc',8);sfx('clank')}return}
@@ -336,7 +336,7 @@ function placeFurn(type,tx,ty,ex){const old=nodeGrid[ty*W+tx];if(old)removeNode(
 function curList(){return(P&&P.build?BUILDH:HOT).filter(id=>(inv[id]||0)>0)}
 function curSel(){const l=curList();if(!l.length)return null;if(!l.includes(selId))selId=l[0];return selId}
 function cycle(d){const l=curList();if(!l.length)return;let i=l.indexOf(curSel());i=(i+d+l.length)%l.length;selId=l[i];hudDirty=true;sfx('blip')}
-function eat(id){const it=IT[id];const[f0,h0,b]=it.eat,cm=1+.04*(sk('culinaria')-1),f=Math.round(f0*cm),h=h0>0?Math.round(h0*cm):h0;
+function eat(id){const it=IT[id];if((id==='tala'||id==='bandagem'||id==='pocao')&&injUse(id))return;const[f0,h0,b]=it.eat,cm=1+.04*(sk('culinaria')-1),f=Math.round(f0*cm),h=h0>0?Math.round(h0*cm):h0;
  if(P.fome>=99&&(h<=0||P.hp>=P.maxHp)&&!b){toast('Você está satisfeito');sfx('deny');return}inv[id]--;P.fome=Math.min(100,P.fome+f);P.hp=clamp(P.hp+h,1,P.maxHp);sfx('eat');
  if(b){buffs[b]=BUFF[b].t*(sk('culinaria')>=5?1.5:1);toast(`<b style="color:${BUFF[b].c}">${BUFF[b].n}</b>: ${BUFF[b].d}`)}
  ftext(P.x,P.y-26,h<0?'Argh, carne crua...':(f?`+${f} fome`:'')+(h>0?` +${h} vida`:''),h<0?'#ffb3a0':'#b6f59a',8);burst(P.x,P.y-10,'#fff3b0',5,30);hudDirty=true}
@@ -409,12 +409,12 @@ function interactWith(it){
 function restAt(n){P.hp=P.maxHp;P.sta=P.maxSta;spawnPoint={x:n.x,y:n.y+16};burst(n.x,n.y-10,'#ffb340',14,50,1);sfx('bell');const h=hour();if(n.type==='acamp'&&(h>=18||h<5)){sleepAt(n,true);return}toast('Você descansou. Este lugar agora é seu ponto de renascimento.');save()}
 function sleepAt(bed,camp){spawnPoint={x:bed.x,y:bed.y+14};const h=hour();if(!(h>=18||h<5)){toast(bed.type==='rede'?'Ponto de renascimento definido. A rede custa 10 conchas por noite, a partir das 18h.':'Ponto de renascimento definido. Dá pra dormir a partir das 18h.');save();return}
  if(bed.type==='rede'){if(coins<10){toast('A pousada cobra 10 conchas pela noite na rede');sfx('deny');return}spend(10)}
- const f=$('fade');f.classList.add('on');state='fade';setTimeout(()=>{dayT=0;if(islT[bed.ty*W+bed.tx]===flags.base)defRest();if(bed.type==='cama'){buffs.descansado=DAY*10/24*(1+.25*comfortLv)}applyStats();P.hp=P.maxHp;P.fome=Math.max(5,P.fome-18);enemies=enemies.filter(e=>e.type!=='shade'&&!e.raid);P.x=spawnPoint.x;P.y=spawnPoint.y;newDay();refillGroups(true);save();setTimeout(()=>{f.classList.remove('on');state='play';toast(bed.type==='cama'?`Bom dia! <b style="color:${BUFF.descansado.c}">Bem descansado</b>: mais vida e fôlego até a noite.`:'Bom dia! Vida recuperada.')},500)},700)}
+ const f=$('fade');f.classList.add('on');state='fade';setTimeout(()=>{dayT=0;injSleep();if(islT[bed.ty*W+bed.tx]===flags.base)defRest();if(bed.type==='cama'){buffs.descansado=DAY*10/24*(1+.25*comfortLv)}applyStats();P.hp=P.maxHp;P.fome=Math.max(5,P.fome-18);enemies=enemies.filter(e=>e.type!=='shade'&&!e.raid);P.x=spawnPoint.x;P.y=spawnPoint.y;newDay();refillGroups(true);save();setTimeout(()=>{f.classList.remove('on');state='play';toast(bed.type==='cama'?`Bom dia! <b style="color:${BUFF.descansado.c}">Bem descansado</b>: mais vida e fôlego até a noite.`:'Bom dia! Vida recuperada.')},500)},700)}
 function travelTo(d){const f=$('fade');f.classList.add('on');state='fade';setTimeout(()=>{P.x=d.x;P.y=d.y;P.boat=false;P.lock=null;P.state='idle';cam.x=P.x;cam.y=P.y;
  if(raft){let best=null,bd=1e9;const tx=Math.floor(d.x/TS),ty=Math.floor(d.y/TS);for(let r=1;r<14&&!best;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const k=(ty+j)*W+tx+i;if(tiles[k]===0||tiles[k]===1){const q=hyp(i,j);if(q<bd){bd=q;best=[tx+i,ty+j]}}}if(best)raft={x:best[0]*TS+8,y:best[1]*TS+10}}
  dayT+=1.5/24;if(dayT>=1){dayT-=1;newDay()}enemies=enemies.filter(e=>e.type!=='shade'&&!e.raid);explore();save();setTimeout(()=>{f.classList.remove('on');state='play';areaTitle(d.n,'')},400)},600)}
-function respawn(){const s=spawnPoint;P.x=s.x;P.y=s.y;P.state='idle';P.boat=false;P.hp=Math.round(P.maxHp*.6);P.fome=Math.max(P.fome,45);P.sta=P.maxSta;P.inv=1.5;P.lock=null;
- enemies=enemies.filter(e=>EN[e.type].boss||(!e.raid&&e.type!=='shade'));for(const e of enemies){if(EN[e.type].boss&&e.state!=='sleep')e.state='return';else if(e.grp&&e.state!=='idle'){e.state='return'}}projs=[];puddles=[];bossBar(null);$('dead').hidden=true;state='play';cam.x=P.x;cam.y=P.y;save()}
+function respawn(){const dk=P.defeat;P.defeat=null;for(const k in buf)buf[k]=false;cageClear();const s=spawnPoint;P.x=s.x;P.y=s.y;P.state='idle';P.boat=false;P.hp=Math.round(P.maxHp*.6);P.fome=Math.max(P.fome,45);P.sta=P.maxSta;P.inv=1.5;P.lock=null;
+ enemies=enemies.filter(e=>EN[e.type].boss||(!e.raid&&e.type!=='shade'));for(const e of enemies){if(EN[e.type].boss&&e.state!=='sleep')e.state='return';else if(e.grp&&e.state!=='idle'){e.state='return'}}projs=[];puddles=[];bossBar(null);$('dead').hidden=true;state='play';cam.x=P.x;cam.y=P.y;if(dk)defeatWake(dk);save()}
 function explore(){const R=P.boat?12:9,tx=Math.floor(P.x/TS),ty=Math.floor(P.y/TS),mc=mapCv.getContext('2d');for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){if(i*i+j*j>R*R)continue;const x=tx+i,y=ty+j;if(x<0||y<0||x>=W||y>=H)continue;const k=y*W+x;if(explored[k])continue;explored[k]=1;paintTile(mc,x,y)}}
 function paintTile(mc,x,y){const k=y*W+x,n=nodeGrid[k];mc.fillStyle=n&&ND[n.type].mc?ND[n.type].mc:MAPCOL[tiles[k]];mc.fillRect(x,y,1,1)}
 const isExp=(x,y)=>{const tx=Math.floor(x/TS),ty=Math.floor(y/TS);return tx>=0&&ty>=0&&tx<W&&ty<H&&explored[ty*W+tx]};

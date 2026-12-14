@@ -2,7 +2,7 @@
 /* ===== Ilhéu v0.7 · telas em grade: mochila (equipamento + grade) e troca lado a lado (baús, cais, lojas) ===== */
 const GCS=36,EQL=[['a1','Arma 1'],['a2','Arma 2'],['cab','Cabeça'],['arm','Tronco'],['per','Pernas'],['pes','Pés'],['moch','Mochila']];
 let cur={win:'bag',x:0,y:0},held=null,gMsg='',gMsgT=0,gDrag=null;
-const CONTN={arca:'Baú',baugrande:'Baú grande',baucais:'Baú do cais',bau:'Baú do tesouro',trouxasaq:'Trouxa de saqueador'};
+const CONTN={arca:'Baú',baugrande:'Baú grande',baucais:'Baú do cais',bau:'Baú do tesouro',trouxasaq:'Trouxa de saqueador',pertences:'Suas coisas'};
 
 /* --- quem é quem na tela --- */
 const isTrade=()=>scr&&scr.id==='trade';
