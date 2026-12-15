@@ -77,7 +77,7 @@ function drawScr(){if(!scr)return;const D=SCR[scr.id],gm=D.grid&&D.grid(true),ro
  $('uiHint').innerHTML=D.hint?D.hint():'';$('uiFoot').innerHTML=D.foot?D.foot():`<span>${g('ok')} Escolher</span><span>${g('back')} Voltar</span>`}
 $('uiList').addEventListener('click',e=>{const r=e.target.closest('.rc');if(!r||!scr)return;const i=+r.dataset.i;if(i!==scr.idx){scr.idx=i;drawScr();return}const D=SCR[scr.id];if(D.act)D.act(scr.rows[scr.idx]);if(scr)drawScr()});
 $('uiTabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t||!scr)return;scr.tab=+t.dataset.t;scr.idx=0;drawScr()});
-const OPT=[['mus','Volume da música'],['sfx','Volume dos efeitos'],['amb','Volume do ambiente (mar, vento, bichos)'],['passos','Som dos passos'],['vib','Vibração do controle'],['raids','Ataques de bandidos à sua base'],['guia','Seta-guia apontando o objetivo'],['morte','Morte clássica (cair não leva para a jaula nem fere)']];
+const OPT=[['mus','Volume da música'],['sfx','Volume dos efeitos'],['amb','Volume do ambiente (mar, vento, bichos)'],['passos','Som dos passos'],['vib','Vibração do controle'],['raids','Ataques de bandidos à sua base'],['guia','Seta-guia apontando o objetivo'],['morte','Morte clássica (cair não leva para a jaula nem fere)'],['efx','Vida no mundo (capim que balança, folhas, nuvens)'],['vin','Bordas da tela escurecidas']];
 const RMAP=[['atk','Atacar'],['shoot','Atirar'],['block','Bloquear / aparar'],['roll','Esquivar'],['act','Interagir'],['use','Usar item'],['wswap','Trocar de arma'],['lock','Travar mira'],['grab','Recolher'],['bag','Menu do sobrevivente']];
 const row=(o)=>o;
 function bagRows(){const t=scr.tab,out=[];

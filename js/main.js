@@ -105,7 +105,7 @@ function frame(now){
  else if(state==='help'){if(I.p.ok||I.p.back||I.p.help)closeHelp()}
  else if(state==='dead'){updFx(rdt);if(I.p.ok)respawn()}
  else updFx(rdt);
- musicTick();somTick(rdt);
+ musicTick();somTick(rdt);clTick(rdt);
  render();hud();requestAnimationFrame(frame);
 }
 addEventListener('keydown',e=>{if(e.code==='Enter')e.preventDefault()},true);
