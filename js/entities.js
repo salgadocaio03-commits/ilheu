@@ -40,31 +40,31 @@ const lockable=e=>!e.dead&&!e.sub&&e.state!=='bones'&&e.state!=='sleep'&&(e.alph
 function pickLock(){let best=null,bs=1e9;for(const e of enemies){if(!lockable(e))continue;const d=hyp(e.x-P.x,e.y-P.y);if(d>200)continue;const a=Math.abs(angDiff(Math.atan2(P.fy,P.fx),Math.atan2(e.y-P.y,e.x-P.x)));const s=d*(1+a*.6);if(s<bs){bs=s;best=e}}return best}
 function switchLock(ang){let best=null,bs=1e9;for(const e of enemies){if(e===P.lock||!lockable(e))continue;if(hyp(e.x-P.x,e.y-P.y)>210)continue;const a=Math.abs(angDiff(ang,Math.atan2(e.y-P.lock.y,e.x-P.lock.x)));if(a>1.2)continue;const s=hyp(e.x-P.lock.x,e.y-P.lock.y)*(1+a);if(s<bs){bs=s;best=e}}if(best){P.lock=best;sfx('blip')}}
 function startAttack(i,dir){
- const M=moveset(),A=M[i];if(P.sta<1){ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);sfx('deny');P.state='idle';return}
+ const M=moveset(),A=M[i];if(P.sta<1){ftext(P.x,P.y-32,'Sem fôlego','#ffcf6e',8);sfx('deny');P.state='idle';return}
  const cm=sk(wset())>=5?.85:1;P.sta=Math.max(0,P.sta-A.cost*cm);P.staDelay=.6;if(dir){P.fx=dir.x;P.fy=dir.y}
  let tgt=P.lock&&lockable(P.lock)?P.lock:null;if(!faceLock()){let bd=78;for(const e of enemies){if(!lockable(e))continue;const dx=e.x-P.x,dy=e.y-P.y,d=hyp(dx,dy);if(d<bd&&Math.abs(angDiff(Math.atan2(P.fy,P.fx),Math.atan2(dy,dx)))<1.25){bd=d;tgt=e}}if(tgt){const d=hyp(tgt.x-P.x,tgt.y-P.y)||1;P.fx=(tgt.x-P.x)/d;P.fy=(tgt.y-P.y)/d}}
  P.counterOn=P.counterT>0;P.counterT=0;
  P.state='atk';P.combo=i;P.t=0;P.queued=false;P.qRoll=false;P.hitSet=new Set();let lg=A.lunge;if(tgt&&!A.spin){const d=hyp(tgt.x-P.x,tgt.y-P.y);if(d>A.range*.75)lg+=Math.min(170,(d-A.range*.6)*5)}P.vx=P.fx*lg;P.vy=P.fy*lg;P.atkA=A;P.quaked=false;
  slashes.push({a:Math.atan2(P.fy,P.fx),A,t:0});sfx('swing',A.heavy?1:0);
 }
-function startRoll(dir){if(P.sta<1){ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);sfx('deny');return}P.sta=Math.max(0,P.sta-(sk('esquiva')>=5?11:15)*(bless('folego')?.5:1)*(overKg()?1.5:1)*gRollCost());P.staDelay=.6;attrGain('agi',1);const d=dir||{x:P.fx,y:P.fy};P.rdx=d.x;P.rdy=d.y;P.fx=d.x;P.fy=d.y;P.state='roll';P.t=0;P.rollIF=(sk('esquiva')>=10?.38:.3)+gRollIF();P.perfect=false;P.qAtk=false;sfx('roll')}
-function startSpin(q){if(P.sta<4){P.state='idle';ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);return}P.sta=Math.max(0,P.sta-18);P.staDelay=.7;const A={dur:.42,act:[.03,.22],arc:7,range:31,mul:1.6+1.2*q,kb:340,cost:0,lunge:0,stop:.12,shake:6,heavy:1,big:1,spin:1};P.atkA=A;P.state='spin';P.t=0;P.hitSet=new Set();P.counterOn=P.counterT>0;P.counterT=0;slashes.push({a:0,A,t:0});sfx('spin');rumble(.15,.4,.6)}
+function startRoll(dir){if(P.sta<1){ftext(P.x,P.y-32,'Sem fôlego','#ffcf6e',8);sfx('deny');return}P.sta=Math.max(0,P.sta-(sk('esquiva')>=5?11:15)*(bless('folego')?.5:1)*(overKg()?1.5:1)*gRollCost());P.staDelay=.6;attrGain('agi',1);const d=dir||{x:P.fx,y:P.fy};P.rdx=d.x;P.rdy=d.y;P.fx=d.x;P.fy=d.y;P.state='roll';P.t=0;P.rollIF=(sk('esquiva')>=10?.38:.3)+gRollIF();P.perfect=false;P.qAtk=false;sfx('roll')}
+function startSpin(q){if(P.sta<4){P.state='idle';ftext(P.x,P.y-32,'Sem fôlego','#ffcf6e',8);return}P.sta=Math.max(0,P.sta-18);P.staDelay=.7;const A={dur:.42,act:[.03,.22],arc:7,range:31,mul:1.6+1.2*q,kb:340,cost:0,lunge:0,stop:.12,shake:6,heavy:1,big:1,spin:1};P.atkA=A;P.state='spin';P.t=0;P.hitSet=new Set();P.counterOn=P.counterT>0;P.counterT=0;slashes.push({a:0,A,t:0});sfx('spin');rumble(.15,.4,.6)}
 function shoot(){
  if(P.rcd>0)return;let kind=null;if(tools.arco&&(inv.flecha||0)>0)kind='arrow';else if(tools.estilingue&&(inv.pedra||0)>0)kind='pellet';
- if(!kind){if(!tools.arco&&!tools.estilingue){if(T>denyT){denyT=T+3;toast('Fabrique um estilingue (aba Armas) para atirar')}}else ftext(P.x,P.y-22,'Sem munição','#ffcf6e',8);sfx('deny');return}
- if(P.sta<1){ftext(P.x,P.y-22,'Sem fôlego','#ffcf6e',8);return}
+ if(!kind){if(!tools.arco&&!tools.estilingue){if(T>denyT){denyT=T+3;toast('Fabrique um estilingue (aba Armas) para atirar')}}else ftext(P.x,P.y-32,'Sem munição','#ffcf6e',8);sfx('deny');return}
+ if(P.sta<1){ftext(P.x,P.y-32,'Sem fôlego','#ffcf6e',8);return}
  P.sta=Math.max(0,P.sta-6);P.staDelay=.5;P.rcd=(kind==='arrow'?.55:.4)*(sk('pontaria')>=5?.75:1);inv[kind==='arrow'?'flecha':'pedra']--;hudDirty=true;
  let a;if(I.rm>.35)a=Math.atan2(I.ry,I.rx);else if(P.lock)a=Math.atan2(P.lock.y-6-(P.y-7),P.lock.x-P.x);else{a=Math.atan2(P.fy,P.fx);let best=null,bd=200;for(const e of enemies){if(!lockable(e))continue;const d=hyp(e.x-P.x,e.y-P.y),ea=Math.atan2(e.y-6-(P.y-7),e.x-P.x);if(d<bd&&Math.abs(angDiff(a,ea))<.45){bd=d;best=ea}}if(best!==null)a=best}
  if(!P.boat){P.fx=Math.cos(a);P.fy=Math.sin(a)}const sp=kind==='arrow'?300:250,dm=Math.round((kind==='arrow'?9:5)*dmgMul()*(1+.03*(sk('pontaria')-1)));
  const shots=sk('pontaria')>=10?[-.07,.07]:[0];for(const o of shots){const b=a+o;projs.push({kind,x:P.x+Math.cos(b)*6,y:P.y-7+Math.sin(b)*6,vx:Math.cos(b)*sp,vy:Math.sin(b)*sp,r:2,dmg:dm,friendly:true,life:kind==='arrow'?.75:.6,pl:1,tier:kind==='arrow'?RT.arco:RT.estilingue})}sfx('shoot');
 }
-function swapWeapon(){if(!(eq.a1&&eq.a2)){ftext(P.x,P.y-24,eq.a1||eq.a2?'Só uma arma':'Sem armas','#ffcf6e',8);sfx('deny');return}P.ws=P.ws===2?1:2;ftext(P.x,P.y-24,IT[curWeapon()].n,'#fff3b0',8);sfx('blip');hudDirty=true}
+function swapWeapon(){if(!(eq.a1&&eq.a2)){ftext(P.x,P.y-34,eq.a1||eq.a2?'Só uma arma':'Sem armas','#ffcf6e',8);sfx('deny');return}P.ws=P.ws===2?1:2;ftext(P.x,P.y-34,IT[curWeapon()].n,'#fff3b0',8);sfx('blip');hudDirty=true}
 function updPlayer(dt){
  P.inv=Math.max(0,P.inv-dt);P.rollIF=Math.max(0,P.rollIF-dt);P.staDelay-=dt;P.rcd-=dt;P.lockCD-=dt;P.counterT=Math.max(0,P.counterT-dt);
  const busy=['roll','atk','charge','spin','block','fish','special'].includes(P.state);P.postRoll=Math.max(0,(P.postRoll||0)-dt);
  if(P.staDelay<=0&&!busy)P.sta=Math.min(P.maxSta,P.sta+38*gRegen()*(comfortLv>=1?1.25:1)*(P.fome<20?.5:1)*(buffs.folego>0?1.4:1)*(buffs.descansado>0?1.25:1)*dt);
  if(P.lock&&(!lockable(P.lock)||hyp(P.lock.x-P.x,P.lock.y-P.y)>240))P.lock=null;
- if(buf.lock&&P.state!=='dead'&&!P.boat){if(P.lock){P.lock=null;sfx('blip')}else{P.lock=pickLock();if(P.lock)sfx('blip');else ftext(P.x,P.y-22,'Nenhum alvo','#cfe3e8',8)}}
+ if(buf.lock&&P.state!=='dead'&&!P.boat){if(P.lock){P.lock=null;sfx('blip')}else{P.lock=pickLock();if(P.lock)sfx('blip');else ftext(P.x,P.y-32,'Nenhum alvo','#cfe3e8',8)}}
  if(P.lock&&I.rm>.75&&P.lockCD<=0){switchLock(Math.atan2(I.ry,I.rx));P.lockCD=.35}if(I.rm<.3)P.lockCD=0;
  const dir=dirIn();
  if(P.state==='dead'){deadT-=dt;if(deadT<=0&&state==='play'){state='dead';$('dead').hidden=false;$('xfoot').innerHTML=`${g('ok')} Acordar`}return}
@@ -160,18 +160,18 @@ function coinsPending(n){earn(n)}
 function die(){if(bless('segundoFolego')&&flags.sfDay!==day&&P.state!=='dead'){flags.sfDay=day;P.hp=Math.round(P.maxHp*.3);P.inv=1.6;P.state='idle';ftext(P.x,P.y-30,'Segundo fôlego!','#ffd23f',11);sfx('level');burst(P.x,P.y-10,'#ffd23f',20,90);return}if(stats){const c=P.lastSrc||'?';stats.deaths[c]=(stats.deaths[c]||0)+1}P.defeat=defeatKind();deadText(P.defeat);P.hp=0;P.state='dead';deadT=1.3;slow=0;sfx('die');rumble(.5,1,1);P.lock=null;if(P.fish)endFish()}
 function hurtPlayer(dmg,sx,sy,src,o){if(bless('pele'))dmg=Math.round(dmg*.85);
  o=o||{};if(state!=='play'||P.state==='dead')return false;
- if(P.rollIF>0){if(!P.perfect){P.perfect=true;gainFury(8);ftext(P.x,P.y-24,'Esquiva!','#6ff3ff',10);P.sta=Math.min(P.maxSta,P.sta+25+sk('esquiva'));slow=.3;sfx('perfect');rumble(.05,0,.4);xp('esquiva',6);attrGain('agi',4);P.counterT=.9;if(stats)stats.dodge++;if(!flags.tipDodge){flags.tipDodge=1;toast('Esquiva perfeita! O próximo golpe vira contra-ataque.')}}return false}
+ if(P.rollIF>0){if(!P.perfect){P.perfect=true;gainFury(8);ftext(P.x,P.y-34,'Esquiva!','#6ff3ff',10);P.sta=Math.min(P.maxSta,P.sta+25+sk('esquiva'));slow=.3;sfx('perfect');rumble(.05,0,.4);xp('esquiva',6);attrGain('agi',4);P.counterT=.9;if(stats)stats.dodge++;if(!flags.tipDodge){flags.tipDodge=1;toast('Esquiva perfeita! O próximo golpe vira contra-ataque.')}}return false}
  if(P.inv>0)return false;if(P.fish)endFish();
  if(P.state==='block'&&!o.unb){const f=Math.atan2(P.fy,P.fx),a=Math.atan2(sy-(P.y-4),sx-P.x);if(Math.abs(angDiff(f,a))<1.6){
-  if(P.blockT<.22+.007*(sk('defesa')-1)){ftext(P.x,P.y-26,'Aparo!','#6ff3ff',11);slow=.35;sfx('parry');rumble(.12,.6,.8);P.sta=Math.min(P.maxSta,P.sta+15);P.inv=.2;hitstop=Math.max(hitstop,.09);shake=Math.max(shake,3);burst((P.x+sx)/2,(P.y-6+sy)/2,'#d8ffff',12,90);
+  if(P.blockT<.22+.007*(sk('defesa')-1)){ftext(P.x,P.y-36,'Aparo!','#6ff3ff',11);slow=.35;sfx('parry');rumble(.12,.6,.8);P.sta=Math.min(P.maxSta,P.sta+15);P.inv=.2;hitstop=Math.max(hitstop,.09);shake=Math.max(shake,3);burst((P.x+sx)/2,(P.y-6+sy)/2,'#d8ffff',12,90);
    if(src&&!o.proj){stunEnemy(src,EN[src.type].boss?1.2:1.4);posture(src,(src.pm||20)*.45*(flags.desafioOk?1.25:1),1);onParry(src)}xp('defesa',8);if(stats)stats.parry++;if(sk('defesa')>=10)P.counterT=1.2;if(!flags.tipParry){flags.tipParry=1;toast('Aparo perfeito! O inimigo fica atordoado e leva crítico.')}return'parry'}
   if(src&&src.type==='dummy')dummyChal(0,src);P.sta-=dmg*1.5*(sk('defesa')>=5?.75:1)*injBlockMul();P.staDelay=.8;attrGain('res',dmg*.1);sfx('block');burst((P.x+sx)/2,(P.y-6+sy)/2,'#fff3b0',6,60);const k=Math.atan2(P.y-sy,P.x-sx);moveEnt(P,Math.cos(k)*5,Math.sin(k)*5,pWalk);P.inv=.25;xp('defesa',2);
-  let d2;if(P.sta<0){P.sta=0;ftext(P.x,P.y-26,'Guarda quebrada!','#ffb3a0',9);P.state='hurt';P.t=.55;P.kbx=Math.cos(k)*120;P.kby=Math.sin(k)*120;d2=Math.round(dmg*.5)}else d2=Math.round(dmg*.12);
-  d2=Math.round(d2*(1-armor(src)));if(d2>0){P.hp-=d2;ftext(P.x,P.y-24,'-'+d2,'#ffb3a0',9)}P.lastHurt=T;if(P.hp<=0)die();return'block'}}
- if(o.train){if(src)dummyChal(0,src);P.state='hurt';P.t=.15;const k=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(k)*110;P.kby=Math.sin(k)*110;ftext(P.x,P.y-24,'Pego!','#ffcf6e',9);sfx('block');P.inv=.4;return true}
+  let d2;if(P.sta<0){P.sta=0;ftext(P.x,P.y-36,'Guarda quebrada!','#ffb3a0',9);P.state='hurt';P.t=.55;P.kbx=Math.cos(k)*120;P.kby=Math.sin(k)*120;d2=Math.round(dmg*.5)}else d2=Math.round(dmg*.12);
+  d2=Math.round(d2*(1-armor(src)));if(d2>0){P.hp-=d2;ftext(P.x,P.y-34,'-'+d2,'#ffb3a0',9)}P.lastHurt=T;if(P.hp<=0)die();return'block'}}
+ if(o.train){if(src)dummyChal(0,src);P.state='hurt';P.t=.15;const k=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(k)*110;P.kby=Math.sin(k)*110;ftext(P.x,P.y-34,'Pego!','#ffcf6e',9);sfx('block');P.inv=.4;return true}
  P.lastSrc=src?src.type:(o.cause||'?');P.lastSrcE=src||null;dmg=Math.max(1,Math.round(dmg*(1-armor(src))*gUndead(src)));attrGain('res',dmg*.3);if(P.hp-dmg>0)injOnHit(dmg,src);
  P.hp-=dmg;P.inv=.75;P.lastHurt=T;const a=Math.atan2(P.y-sy,P.x-sx);P.kbx=Math.cos(a)*170*gKb();P.kby=Math.sin(a)*170*gKb();P.state='hurt';P.t=.18;P.full=false;
- hitstop=Math.max(hitstop,.08);shake=Math.max(shake,5);rumble(.25,1,.6);sfx('hurt');hurtFlash=1;lastFight=T;ftext(P.x,P.y-24,'-'+dmg,'#ff6b4a',10);burst(P.x,P.y-8,'#ff6b4a',8,80);
+ hitstop=Math.max(hitstop,.08);shake=Math.max(shake,5);rumble(.25,1,.6);sfx('hurt');hurtFlash=1;lastFight=T;ftext(P.x,P.y-34,'-'+dmg,'#ff6b4a',10);burst(P.x,P.y-8,'#ff6b4a',8,80);
  const v=$('vig');v.style.opacity=1;setTimeout(()=>v.style.opacity=0,180);
  if(P.hp<=0)die();return true;
 }
@@ -339,10 +339,10 @@ function cycle(d){const l=curList();if(!l.length)return;let i=l.indexOf(curSel()
 function eat(id){const it=IT[id];if((id==='tala'||id==='bandagem'||id==='pocao')&&injUse(id))return;const[f0,h0,b]=it.eat,cm=1+.04*(sk('culinaria')-1),f=Math.round(f0*cm),h=h0>0?Math.round(h0*cm):h0;
  if(P.fome>=99&&(h<=0||P.hp>=P.maxHp)&&!b){toast('Você está satisfeito');sfx('deny');return}inv[id]--;P.fome=Math.min(100,P.fome+f);P.hp=clamp(P.hp+h,1,P.maxHp);sfx('eat');
  if(b){buffs[b]=BUFF[b].t*(sk('culinaria')>=5?1.5:1);toast(`<b style="color:${BUFF[b].c}">${BUFF[b].n}</b>: ${BUFF[b].d}`)}
- ftext(P.x,P.y-26,h<0?'Argh, carne crua...':(f?`+${f} fome`:'')+(h>0?` +${h} vida`:''),h<0?'#ffb3a0':'#b6f59a',8);burst(P.x,P.y-10,'#fff3b0',5,30);hudDirty=true}
+ ftext(P.x,P.y-36,h<0?'Argh, carne crua...':(f?`+${f} fome`:'')+(h>0?` +${h} vida`:''),h<0?'#ffb3a0':'#b6f59a',8);burst(P.x,P.y-10,'#fff3b0',5,30);hudDirty=true}
 function useSel(){const id=curSel();if(!id){sfx('deny');return}const it=IT[id];
  if(it.eat){eat(id);return}
- if(!it.place)return;if(P.boat){sfx('deny');return}const{tx,ty}=frontTile();if(!canPlace(id,tx,ty)){sfx('deny');if(id==='bandeira'&&!buildOk(id,tx,ty)){toast(buildMsg(id)+'. Veja as ilhotas no mapa.');return}ftext(P.x,P.y-24,id==='jangada'?'A jangada vai na água':(id==='covo'||id==='armadilha')?'Vai na água rasa':islT[ty*W+tx]===4?(flags.lot?'Só dentro do seu lote':'Compre um lote com a Iara'):!buildOk(id,tx,ty)?buildMsg(id):'Não cabe aí','#ffb3a0',8);return}inv[id]--;
+ if(!it.place)return;if(P.boat){sfx('deny');return}const{tx,ty}=frontTile();if(!canPlace(id,tx,ty)){sfx('deny');if(id==='bandeira'&&!buildOk(id,tx,ty)){toast(buildMsg(id)+'. Veja as ilhotas no mapa.');return}ftext(P.x,P.y-34,id==='jangada'?'A jangada vai na água':(id==='covo'||id==='armadilha')?'Vai na água rasa':islT[ty*W+tx]===4?(flags.lot?'Só dentro do seu lote':'Compre um lote com a Iara'):!buildOk(id,tx,ty)?buildMsg(id):'Não cabe aí','#ffb3a0',8);return}inv[id]--;
  if(id==='jangada'){raft={x:tx*TS+8,y:ty*TS+10};flags.raftPlaced=1;sfx('splash');burst(raft.x,raft.y,'#cdeef6',12,50);toast(`Jangada na água! Chegue perto e aperte ${g('act')} para embarcar`);save();hudDirty=true;return}
  if(id==='piso'){floorG[ty*W+tx]=1;sfx('place');burst(tx*TS+8,ty*TS+10,'#c08a50',6,30,1);hudDirty=true;return}
  if(id==='galinha'){animals.push({type:'galinha',x:tx*TS+8,y:ty*TS+10,hx:tx*TS+8,hy:ty*TS+10,r:3,t:0,st:'walk',vx:0,vy:0,f:1});sfx('hen');toast('A galinha bota um ovo por dia perto de onde você a soltou');hudDirty=true;save();return}
@@ -356,7 +356,7 @@ function grabThing(){if(P.boat)return;if(raft&&hyp(raft.x-P.x,raft.y-P.y)<26){ra
 function landSpot(){for(const r of[14,20,27])for(let k=0;k<12;k++){const a=Math.atan2(P.fy,P.fx)+(k%2?1:-1)*Math.ceil(k/2)*.5,x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r,t=tileAt(x,y);if(t>=2&&t!==7){const n=nodeGrid[Math.floor(y/TS)*W+Math.floor(x/TS)];if(!n||n.gone||!ND[n.type].solid)return{x,y}}}return null}
 const nearRaft=()=>raft&&!P.boat&&hyp(raft.x-P.x,raft.y-P.y)<26;
 function board(){P.boat=true;P.x=raft.x;P.y=raft.y;P.state='idle';P.lock=null;sfx('splash');burst(P.x,P.y,'#cdeef6',10,40);if(!flags.tipBoat){flags.tipBoat=1;toast(`Navegue com ${lastInput==='pad'?'o analógico':'WASD'}. Perto da terra, ${g('act')} desembarca.`)}}
-function disembark(){const s=landSpot();if(!s){sfx('deny');ftext(P.x,P.y-22,'Chegue mais perto da terra','#cfe3e8',8);return}P.boat=false;raft.x=P.x;raft.y=P.y;P.x=s.x;P.y=s.y;sfx('splash');save()}
+function disembark(){const s=landSpot();if(!s){sfx('deny');ftext(P.x,P.y-32,'Chegue mais perto da terra','#cfe3e8',8);return}P.boat=false;raft.x=P.x;raft.y=P.y;P.x=s.x;P.y=s.y;sfx('splash');save()}
 const seedList=()=>['sem_milho','sem_abobora','sem_mandioca'].filter(s=>inv[s]>0);
 function nodeLabel(n){const d0=ND[n.type];if(NLAB[n.type])return NLAB[n.type](n);if(n.type==='bush')return n.empty?null:d0.act;if(n.type==='bau')return!n.open?'Abrir baú':n.grid&&n.grid.items.length?'Ver baú':null;
  if(n.type==='canteiro'){if(!n.crop)return seedList().length?'Plantar '+IT[selSeed()].n.toLowerCase():'Plantar (precisa de sementes)';if(n.g>=1)return'Colher '+CROP[n.crop].n.toLowerCase();if(n.wd<day&&weather.rain<.5)return'Regar';return null}

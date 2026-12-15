@@ -1,4 +1,4 @@
-# Proposta: Visual 3 "Clareira" (aguardando aprovação do Caio)
+# Proposta: Visual 3 "Clareira" (aprovada; etapa 1 feita na v0.12.5, etapa 2 na v0.12.6)
 
 Em 15/12/2026, o Caio fez um protótipo com outro estilo gráfico e gostou bastante: o artefato "Ilhéu — teste visual em pixel art", com uma clareira, uma cabana, uma caixa d'água, uma torre enferrujada e um andarilho. Ele pediu para analisar e aplicar no jogo. **Nada foi construído.** Esta proposta substitui o plano do Visual HD (pausado), se o Caio concordar.
 

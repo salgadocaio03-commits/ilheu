@@ -22,9 +22,9 @@ const injDmgMul=()=>1-.25*injS('br'),injBlockMul=()=>1+.25*injS('br'),injSpd=()=
 /* bandagem, tala e poção tratam ferimentos; devolve true se já cuidou de tudo (gastou o item) */
 function injUse(id){const m=injMap();
  if(id==='tala'){const ps=['pe','br'].filter(p=>m[p]>0&&!flags.injTr[p]);if(!ps.length){toast('Nenhum braço ou perna ferido sem tratar');sfx('deny');return true}
-  for(const p of ps)flags.injTr[p]=1;inv.tala--;sfx('craft');ftext(P.x,P.y-26,ps.map(p=>INJP[p]).join(' e ')+' na tala','#b6f59a',8);toast(`Tala no lugar: ${ps.map(p=>INJP[p].toLowerCase()).join(' e ')} sara mais rápido.`);hudDirty=true;return true}
+  for(const p of ps)flags.injTr[p]=1;inv.tala--;sfx('craft');ftext(P.x,P.y-36,ps.map(p=>INJP[p]).join(' e ')+' na tala','#b6f59a',8);toast(`Tala no lugar: ${ps.map(p=>INJP[p].toLowerCase()).join(' e ')} sara mais rápido.`);hudDirty=true;return true}
  if(id==='bandagem'){const ps=['tr','ca'].filter(p=>m[p]>0&&!flags.injTr[p]);if(!ps.length)return false;for(const p of ps)flags.injTr[p]=1;
-  if(P.hp>=P.maxHp){inv.bandagem--;sfx('eat');ftext(P.x,P.y-26,'Ferida enfaixada','#b6f59a',8);hudDirty=true;return true}toast('Ferida enfaixada: sara mais rápido.');return false}
+  if(P.hp>=P.maxHp){inv.bandagem--;sfx('eat');ftext(P.x,P.y-36,'Ferida enfaixada','#b6f59a',8);hudDirty=true;return true}toast('Ferida enfaixada: sara mais rápido.');return false}
  if(id==='pocao'){let w=null;for(const p in m)if(m[p]>0&&(!w||m[p]>m[w]))w=p;if(w){delete m[w];delete flags.injTr[w];toast(`A poção curou: ${INJN[w].toLowerCase()}.`);hudDirty=true;
   if(P.hp>=P.maxHp){inv.pocao--;sfx('eat');return true}}return false}
  return false}
@@ -77,8 +77,8 @@ function cageHit(){const c=flags.cage;if(!c)return;c.n++;sfx('clank');shake=Math
 Object.assign(ND,{jaula:{solid:0,r:7,act:'Arrombar',sh:0,mc:'#5a4630'},pertences:{solid:0,r:4,act:'Pegar',sh:4,mc:'#8a6a3a'}});CONT.pertences=[8,6];
 NLAB.jaula=()=>`Arrombar a jaula (${flags.cage?flags.cage.n:0}/10)`;NACT.jaula=()=>cageHit();
 NLAB.pertences=()=>'Pegar suas coisas';NACT.pertences=n=>openScr('chest',{node:n});
-DN.jaula=n=>{const x=Math.round(n.x),y=Math.round(n.y);pel(x,y,10,3,'rgba(0,0,0,.25)');px(x-10,y-2,21,3,'#4a3622');px(x-10,y-26,21,3,'#4a3622');px(x-10,y-25,21,1,'#6b4f30');
- for(let i=-9;i<=9;i+=3)px(x+i,y-24,1,22,i===-9||i===9?'#3a2a18':'#6b5a44');px(x-10,y-14,21,1,'#3a2a18');return true};
+DN.jaula=n=>{const x=Math.round(n.x),y=Math.round(n.y);pel(x,y,10,3,'rgba(0,0,0,.25)');px(x-10,y-2,21,3,'#4a3622');px(x-10,y-33,21,3,'#4a3622');px(x-10,y-32,21,1,'#6b4f30');
+ for(let i=-9;i<=9;i+=3)px(x+i,y-30,1,28,i===-9||i===9?'#3a2a18':'#6b5a44');px(x-10,y-17,21,1,'#3a2a18');return true};
 DN.pertences=n=>{const x=Math.round(n.x),y=Math.round(n.y);shadow(x,y,7,2);pel(x,y-5,7,5,'#7a5a32');pel(x-1,y-6,5,3,'#9a7a48');px(x-1,y-11,3,2,'#5b3a1d');px(x+3,y-8,2,2,'#3d6b8a');return true};
 LEARN.ev=LEARN.ev||{};
 Object.assign(IT,{tala:{n:'Tala',v:4,eat:[0,0]}});

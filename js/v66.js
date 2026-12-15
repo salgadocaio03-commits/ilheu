@@ -40,7 +40,7 @@ Object.assign(SAQP.saqa,{hs:'short',hood:'#4a4030',mask:'#3a3428',ts:'torn'});
 Object.assign(SAQP.saql,{hs:'short',beard:'#1d1410',coat:'#3a1410',hatS:'wide',ts:'vest'});
 
 /* --- pessoa no mundo: mesmo tamanho de antes (8 de largura, ~18 de altura), com sombreado --- */
-function drawHuman(x,y,pal,dir,ph,o){o=o||{};if(HD&&!o.lo)return drawHumanHD(x,y,pal,dir,ph,o);const side=dir==='l'||dir==='r',F=o.flash,C=c=>F?'#ffffff':c,D=(c,k)=>F?'#ffffff':sh(c,k);x=Math.round(x);y=Math.round(y);
+function drawHuman(x,y,pal,dir,ph,o){o=o||{};if(!o.lo)return drawHuman24(x,y,pal,dir,ph,o);const side=dir==='l'||dir==='r',F=o.flash,C=c=>F?'#ffffff':c,D=(c,k)=>F?'#ffffff':sh(c,k);x=Math.round(x);y=Math.round(y);
  ctx.save();if(dir==='l'){ctx.translate(x*2,0);ctx.scale(-1,1)}
  const l1=ph>.3?-1:0,l2=ph<-.3?-1:0,pc=pal.pants||'#35506e',bt=pal.boots||'#3b2616',sk=pal.skin,tp=pal.top,t2=pal.top2||tp,hr=pal.hair,EY=pal.eye||'#1d1410',ps=pal.pantsS,bs=pal.bootS;
  /* pernas e botas */
