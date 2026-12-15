@@ -138,9 +138,9 @@ BOSS.toad=function(e,dt,dx,dy,dd,sp,walk){
  if(e.state==='hopTele'&&e.phase>=3&&!e.hopF){e.hopF=1;e.hops=4}if(e.state==='idle')e.hopF=0;
  _B.toad(e,dt,dx,dy,dd,sp,walk)};
 BOSS.warden=function(e,dt,dx,dy,dd,sp,walk){if(e.state==='idle'&&e.t<=0&&e.phase>=2&&Math.random()<.22){e.state='fade';e.t=.45;return}_B.warden(e,dt,dx,dy,dd,sp,walk)};
-function toadGrab(e){P.grab={e,t:1.1};e.state='gulp';e.t=1.3;sfx('croak');ftext(P.x,P.y-28,`Role (${g('roll')}) para escapar!`,'#ffd23f',9)}
+function toadGrab(e){P.grab={e,t:1.1};e.state='gulp';e.t=1.3;sfx('croak');ftext(P.x,P.y-38,`Role (${g('roll')}) para escapar!`,'#ffd23f',9)}
 function updGrab(dt){const G=P.grab;if(!G)return;const e=G.e;if(e.dead||P.state==='dead'){P.grab=null;return}G.t-=dt;
- if(buf.roll){P.grab=null;e.state='stuck';e.t=1.2;e.tl=0;startRoll({x:-(e.x-P.x)/(hyp(e.x-P.x,e.y-P.y)||1),y:-(e.y-P.y)/(hyp(e.x-P.x,e.y-P.y)||1)});ftext(P.x,P.y-24,'Escapou!','#6ff3ff',10);return}
+ if(buf.roll){P.grab=null;e.state='stuck';e.t=1.2;e.tl=0;startRoll({x:-(e.x-P.x)/(hyp(e.x-P.x,e.y-P.y)||1),y:-(e.y-P.y)/(hyp(e.x-P.x,e.y-P.y)||1)});ftext(P.x,P.y-34,'Escapou!','#6ff3ff',10);return}
  const mx=e.x+(P.x<e.x?-10:10),my=e.y-4,d=hyp(mx-P.x,my-P.y);P.state='hurt';P.t=.2;if(d>8)moveEnt(P,(mx-P.x)/d*170*dt,(my-P.y)/d*170*dt,pWalk);
  if(d<10||G.t<=0){P.grab=null;e.tl=0;e.state='rec';e.t=.9;P.inv=0;P.rollIF=0;hurtPlayer(22,e.x,e.y,null,{unb:1,cause:'bocarra'});shake=8;sfx('croak');const k=Math.atan2(P.y-e.y,P.x-e.x);P.kbx=Math.cos(k)*300;P.kby=Math.sin(k)*300}}
 

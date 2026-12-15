@@ -108,8 +108,8 @@ const LOOK={
  beard:{n:'Barba',v:[0,1,2,3,4],l:['Nenhuma','Cheia','Cavanhaque','Bigode','Costeletas']},
  eye:{n:'Olhos',v:['#1d1410','#5a3418','#3a6a8a','#4a7a4a','#7d848c']}};
 const LOOKK=['skin','hs','hair','beard','eye'];
-function lookImg(lk){const c=document.createElement('canvas'),k=HD?2:1;c.width=78*k;c.height=30*k;const old=ctx;ctx=c.getContext('2d');ctx.scale(k,k);
- try{const pal=gearPal(lk);['d','r','u'].forEach((d,i)=>drawHuman(13+26*i,27,pal,d,0,{torn:pal.torn}))}finally{ctx=old}return c.toDataURL()}
+function lookImg(lk){const c=document.createElement('canvas'),k=1;c.width=78*k;c.height=36*k;const old=ctx;ctx=c.getContext('2d');ctx.scale(k,k);
+ try{const pal=gearPal(lk);['d','r','u'].forEach((d,i)=>drawHuman(13+26*i,33,pal,d,0,{torn:pal.torn,pack:packOf()}))}finally{ctx=old}return c.toDataURL()}
 function openLook(mode){openScr('look',{mode,lk:Object.assign({},curLook())})}
 function rollLook(lk){for(const k of LOOKK){const v=LOOK[k].v;lk[k]=v[(Math.random()*v.length)|0]}}
 function introDlg(){dialog('Ilhéu',`Você acorda na areia, ao lado dos destroços do hidroavião. A cabeça lateja e o rádio não responde.<br><br>Vá com calma: a praia é segura, e a ilha fica mais perigosa conforme a trilha entra no interior. Novas receitas aparecem conforme você joga.<br><br>${lastInput==='pad'?`Menu do sobrevivente no ${chip(BTN[settings.pad.bag])}, pausa no ${chip('Start')}.`:'Menu do sobrevivente no <b class="k">Tab</b>, mapa no <b class="k">M</b>, pausa no <b class="k">Esc</b>.'}`)}

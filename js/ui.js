@@ -77,7 +77,7 @@ function drawScr(){if(!scr)return;const D=SCR[scr.id],gm=D.grid&&D.grid(true),ro
  $('uiHint').innerHTML=D.hint?D.hint():'';$('uiFoot').innerHTML=D.foot?D.foot():`<span>${g('ok')} Escolher</span><span>${g('back')} Voltar</span>`}
 $('uiList').addEventListener('click',e=>{const r=e.target.closest('.rc');if(!r||!scr)return;const i=+r.dataset.i;if(i!==scr.idx){scr.idx=i;drawScr();return}const D=SCR[scr.id];if(D.act)D.act(scr.rows[scr.idx]);if(scr)drawScr()});
 $('uiTabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t||!scr)return;scr.tab=+t.dataset.t;scr.idx=0;drawScr()});
-const OPT=[['mus','Volume da música'],['sfx','Volume dos efeitos'],['amb','Volume do ambiente (mar, vento, bichos)'],['passos','Som dos passos'],['vib','Vibração do controle'],['raids','Ataques de bandidos à sua base'],['guia','Seta-guia apontando o objetivo'],['morte','Morte clássica (cair não leva para a jaula nem fere)']];
+const OPT=[['mus','Volume da música'],['sfx','Volume dos efeitos'],['amb','Volume do ambiente (mar, vento, bichos)'],['passos','Som dos passos'],['vib','Vibração do controle'],['raids','Ataques de bandidos à sua base'],['guia','Seta-guia apontando o objetivo'],['morte','Morte clássica (cair não leva para a jaula nem fere)'],['efx','Vida no mundo (capim que balança, folhas, nuvens)'],['vin','Bordas da tela escurecidas']];
 const RMAP=[['atk','Atacar'],['shoot','Atirar'],['block','Bloquear / aparar'],['roll','Esquivar'],['act','Interagir'],['use','Usar item'],['wswap','Trocar de arma'],['lock','Travar mira'],['grab','Recolher'],['bag','Menu do sobrevivente']];
 const row=(o)=>o;
 function bagRows(){const t=scr.tab,out=[];
@@ -151,7 +151,7 @@ det(r){if(r.lg)return lgDet(r);const w=r.w,l=r.it.d.sh||0,c=r.c;return`<div clas
   foot:()=>`<span>${g('ok')} ${scr.mode==='new'?'Começar':'Carregar'}</span>${scr.mode==='new'?'':`<span>${g('alt')} Apagar</span>`}<span>${g('back')} Voltar</span>`}};
 function travelDests(){const out=[],far=(x,y)=>hyp(x-P.x,y-P.y)>120;if(VIL&&flags.metIara&&far(VIL.x,VIL.y+30))out.push({n:'Porto Remendo',x:VIL.x,y:VIL.y+30,ic:'concha'});
  for(const f of furn){if(f.type==='cama'&&far(f.x,f.y))out.push({n:'Sua cama · '+(ISLB[islAt(f.x,f.y)]||{n:'?'}).n,x:f.x,y:f.y+14,ic:'cama'});if(f.type==='acamp'&&far(f.x,f.y))out.push({n:'Acampamento · '+(ISLB[islAt(f.x,f.y)]||{n:'?'}).n,x:f.x,y:f.y+16,ic:'acamp'})}return out}
-function shopDo(r,n){if(!r)return;if(r.sell){const q=Math.min(n,inv[r.id]||0);if(q<=0){sfx('deny');return}inv[r.id]-=q;earn(q*r.pr);sfx('coin');ftext(P.x,P.y-24,`+${q*r.pr} conchas`,'#f6e6d4',8)}
+function shopDo(r,n){if(!r)return;if(r.sell){const q=Math.min(n,inv[r.id]||0);if(q<=0){sfx('deny');return}inv[r.id]-=q;earn(q*r.pr);sfx('coin');ftext(P.x,P.y-34,`+${q*r.pr} conchas`,'#f6e6d4',8)}
  else{const id=r.id;if(coins<r.pr){sfx('deny');return}
   if(id.startsWith('proj:')){spend(r.pr);learn([id.slice(5)],'Projeto comprado');sfx('coin');drawScr();hudDirty=true;return}
   if(id.startsWith('up:')){spend(r.pr);flags[id.slice(3)]=1;toast(UPG[id.slice(3)].n+': '+UPG[id.slice(3)].d);sfx('craft');hudDirty=true;save();return}

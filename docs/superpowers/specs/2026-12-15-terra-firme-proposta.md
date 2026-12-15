@@ -38,6 +38,8 @@ Divisão em versões:
 - Estradas com marcos.
 - Mural de recompensas (chefes de bando com nome e lugar).
 
-## Perguntas em aberto para o Caio
-1. Liberar depois do 3º chefe (Vigia) ou só depois do Ferreiro? Sugestão: depois do Vigia.
-2. O calor fica? Sugestão: sim, porque é leve.
+## Respostas do Caio (15/12/2026)
+1. **Liberar depois do 3º chefe (Vigia).** O rádio dos destroços começa a chiar mais forte depois dessa vitória.
+2. **O calor fica.**
+
+A proposta ainda espera a aprovação para construir. Antes disso, o Caio pediu a análise das mecânicas do Kenshi: `2026-12-15-kenshi-mecanicas.md`.

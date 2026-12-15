@@ -54,7 +54,7 @@ function update(dt){
   if(p.kind==='wisp'&&Math.random()<.5)parts.push({x:p.x,y:p.y,vx:rnd(-6,6),vy:rnd(-6,6),g:0,life:.3,max:.3,col:p.friendly?'#6ff3ff':'#9fffe0',s:1});
   if(p.gone){burst(p.x,p.y,p.kind==='glob'||p.kind==='spit'?'#8fb04f':p.kind==='wisp'?'#9fffe0':'#9a9ea6',6,50,1);if(p.puddle&&!p.friendly&&tileAt(p.x,p.y+6)>=2)puddles.push({x:p.x,y:p.y+6,r:14,life:4})}}
  if(projs.some(p=>p.gone))projs=projs.filter(p=>!p.gone);
- for(const q of puddles){q.life-=dt;if(!P.boat&&P.state!=='dead'&&hyp(P.x-q.x,(P.y-q.y)*1.8)<q.r){P.poisonT-=dt;if(P.poisonT<=0){P.poisonT=.5;const dm=Math.max(1,Math.round(3*(1-armor()*.5)));P.hp-=dm;P.lastSrc='veneno';ftext(P.x,P.y-22,'-'+dm,'#b6f59a',8);if(P.hp<=0)die()}}}
+ for(const q of puddles){q.life-=dt;if(!P.boat&&P.state!=='dead'&&hyp(P.x-q.x,(P.y-q.y)*1.8)<q.r){P.poisonT-=dt;if(P.poisonT<=0){P.poisonT=.5;const dm=Math.max(1,Math.round(3*(1-armor()*.5)));P.hp-=dm;P.lastSrc='veneno';ftext(P.x,P.y-32,'-'+dm,'#b6f59a',8);if(P.hp<=0)die()}}}
  puddles=puddles.filter(q=>q.life>0);
  P.fome=Math.max(0,P.fome-dt*.2*gHunger()*(comfortLv>=2?.75:1)*(buffs.saciado>0?.5:1));if(P.fome<=0&&P.state!=='dead'){P.hp-=dt*1.2;P.lastSrc='fome';if(P.hp<=0)die()}
  else if(P.fome>60&&T-P.lastHurt>4&&P.state!=='dead')P.hp=Math.min(P.maxHp,P.hp+dt*.8);
@@ -105,7 +105,7 @@ function frame(now){
  else if(state==='help'){if(I.p.ok||I.p.back||I.p.help)closeHelp()}
  else if(state==='dead'){updFx(rdt);if(I.p.ok)respawn()}
  else updFx(rdt);
- musicTick();somTick(rdt);
+ musicTick();somTick(rdt);clTick(rdt);
  render();hud();requestAnimationFrame(frame);
 }
 addEventListener('keydown',e=>{if(e.code==='Enter')e.preventDefault()},true);
