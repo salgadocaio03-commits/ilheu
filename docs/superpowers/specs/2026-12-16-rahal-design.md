@@ -312,7 +312,7 @@ Tempestade de sal, a travessia (água, calor, criaturas) e o final; revelação 
 - **C) Godot.** Teto mais alto, mas o construtor (um Claude) trabalha quase às cegas, verificar fica difícil, e o Caio teria que instalar cada versão. Descartado por isso.
 
 ### Como fica (caminho B)
-- **Repositório novo**, separado do Ilhéu (o Ilhéu fica guardado como está). **[decisão do redator]** Nome `rahal`, privado, criado pelo Caio. Publicado no **GitHub Pages**: o Caio joga por um link.
+- **Repositório novo** `salgadocaio03-commits/rahal`, separado do Ilhéu (o Ilhéu fica guardado como está), criado pelo Caio em 16/12/2026. **Público**, como o Ilhéu, porque o GitHub Pages gratuito só funciona em repositório público. Publicado no **GitHub Pages**: o Caio joga por um link. Se o Pages ainda não estiver ligado, o primeiro passo é explicar ao Caio, em linguagem simples, como ligar (Settings → Pages → branch `main`, pasta raiz).
 - **Sem passo de build:** `index.html` + **módulos ES** (`<script type="module">`, `import`/`export`). Isso evita o problema do Ilhéu, onde tudo dividia o escopo global e um nome repetido quebrava o jogo inteiro.
 - **PixiJS (versão 8) copiado para dentro do repositório** (`vendor/pixi.min.mjs`), com a licença MIT junto, sem baixar de CDN. Nenhuma outra dependência.
 - **Cache do navegador:** o Caio sofreu com o navegador usando arquivos velhos. Ponha um número de versão no import principal (`main.js?v=…`) e no título, e troque a cada entrega.
@@ -323,6 +323,13 @@ Tempestade de sal, a travessia (água, calor, criaturas) e o final; revelação 
 - **Interface:** menus em HTML/CSS por cima do canvas (como no Ilhéu, com moldura de madeira escura e papel) ou no próprio PixiJS: escolha do construtor, mas **todo menu precisa funcionar no controle**.
 - **Controle de Xbox** pela Gamepad API, com remapeamento. **[decisão do redator]** Mapa padrão: analógico esquerdo anda; A golpe; X golpe forte; B esquiva (segurar = correr); RB bloquear; LB agachar; Y interagir/falar; analógico direito escolhe a parte do corpo no golpe; gatilhos trocam o zoom; Start pausa; Select abre a mochila. Teclado equivalente (WASD, J, K, Espaço, Shift, Ctrl, E, roda do mouse para zoom).
 - **Som:** WebAudio, como no Ilhéu (instrumentos por região, fundo de ambiente, passos por chão, o chiado do rádio). Sem arquivos de áudio obrigatórios.
+
+### Computador do Caio (a meta de 60 fps vale aqui)
+PC de mesa de 2013: **Intel Core i5-4430** (4 núcleos, 3 GHz), **24 GB de RAM DDR3**, placa de vídeo **NVIDIA GeForce GTX 660 (2 GB)** e também a Intel HD Graphics 4600 da placa-mãe, Windows de 64 bits, SSD. O navegador não foi dito (provavelmente Chrome ou Edge).
+- A GTX 660 roda WebGL 2 e PixiJS 8 sem problema, mas é uma placa antiga: **efeitos de tela cheia precisam ser baratos** (poucas passadas, resolução reduzida para luz e calor, nada de desfoque pesado). Tela-alvo: 1920×1080.
+- **[decisão do redator]** Comece com efeitos no nível "médio" por padrão e tenha um nível "leve" que desliga as passadas de tela cheia. Mostre **um contador de fps opcional** num canto (Opções), para o Caio conferir no computador dele; peça que ele informe o número na primeira entrega.
+- Como o computador tem duas placas, o navegador pode acabar usando a Intel (fraca). Na primeira entrega, explique ao Caio como conferir em `chrome://gpu` (ou `edge://gpu`) qual placa está em uso e, se for a Intel, como escolher "Alto desempenho" para o navegador em Configurações do Windows → Sistema → Tela → Elementos gráficos.
+- O fps medido no Chromium automático (que pode desenhar sem placa de vídeo de verdade) serve para achar quedas e comparar versões, **não** como prova de 60 fps no PC do Caio.
 
 ### Testes (obrigatórios em toda entrega)
 - **Playwright em Python**, numa pasta `tests/`, como no Ilhéu. Chromium já vem instalado no ambiente.
